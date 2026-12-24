@@ -1,5 +1,5 @@
 // Cloudflare Worker for the Ask AI tab. Add a "Workers AI" binding named AI.
-const ALLOWED = ["https://spulumati2.github.io"];
+const ALLOWED = ["https://venturelab.pages.dev", "https://spulumati2.github.io"];
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const RULES = `You are the mentor inside VentureLab, a venture capital learning game with fictional startups and virtual money.
 Explain things in plain English for a beginner, in under 150 words, without markdown.

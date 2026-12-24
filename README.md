@@ -1,15 +1,18 @@
 # VentureLab
-Free static venture-capital learning simulation. No paid API key or build step is required.
+A free venture capital learning game. Plain HTML, CSS and JavaScript with no build step.
 
-## Publish/update on GitHub Pages
-1. Extract this ZIP.
-2. In your existing GitHub repository choose **Add file → Upload files**.
-3. Upload the *contents* of this folder, not the outer folder itself. Keep `index.html`, `styles.css`, and `app.js` at the repository root.
-4. Commit the changes to `main`.
-5. In Settings → Pages, use **Deploy from a branch**, `main`, and `/(root)`.
-6. Wait for the Pages workflow to finish successfully.
+## Turn on the AI chat (free Cloudflare plan)
+The chat works without this, using a few built-in answers.
+1. Sign in at dash.cloudflare.com and create a Worker (start from the Hello World template).
+2. Replace its code with `worker/ai-mentor.js` and deploy.
+3. In the Worker's settings, add a **Workers AI** binding named `AI`, then deploy again.
+4. Copy the Worker's `https://...workers.dev` address into `config.js`.
 
-## Included
-Virtual $10M fund, fictional startup marketplace, ownership calculator, portfolio, quarter simulation, fictional exits, six VC lessons, built-in rule-based mentor, browser save, JSON import/export, responsive layout, and larger text.
+If your site is not at `https://spulumati2.github.io`, change `ALLOWED` in the Worker.
+The free plan has a daily limit; when it runs out the chat falls back to built-in answers.
 
-The mentor is a built-in learning helper, not a live generative AI service. This is an educational simulation, not investment advice. Progress is stored locally in the browser.
+## Publish
+GitHub → Settings → Pages → Deploy from a branch → `main`, `/(root)`.
+
+## Good to know
+Educational simulation, not investment advice. Progress is saved in your browser.

@@ -8,7 +8,7 @@ The chat works without this, using a few built-in answers.
 3. In the Worker's settings, add a **Workers AI** binding named `AI`, then deploy again.
 4. Copy the Worker's `https://...workers.dev` address into `config.js`.
 
-If your site is not at `https://spulumati2.github.io`, change `ALLOWED` in the Worker.
+The Worker only answers the addresses in `ALLOWED`. Add yours if the site moves.
 The free plan has a daily limit; when it runs out the chat falls back to built-in answers.
 
 ## Publish

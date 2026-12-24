@@ -1,7 +1,7 @@
 // Chat for the Ask AI tab. Uses the Worker when configured, built-in answers otherwise.
 const Mentor = (() => {
   const $ = id => document.getElementById(id);
-  const HELLO = "Hi! Ask me about valuation, dilution, due diligence or your current portfolio.";
+  const HELLO = "Hi! Let me know what I can help you with.";
   let history = [], busy = false, getGame = () => ({}), run = 0;
   const url = () => (window.VENTURELAB_AI_URL || "").trim();
 

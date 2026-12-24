@@ -15,4 +15,4 @@ The free plan has a daily limit; when it runs out the chat falls back to built-i
 GitHub → Settings → Pages → Deploy from a branch → `main`, `/(root)`.
 
 ## Good to know
-Educational simulation, not investment advice. Progress is saved in your browser.
+Educational simulation, not investment advice. Progress is saved in your browser. Fonts are Fraunces and Inter (licenses in `assets/fonts`); icons are from Lucide (ISC license).

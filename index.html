@@ -2,87 +2,96 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="Learn venture capital by building a virtual startup portfolio.">
-  <title>VentureLab — Learn to invest</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17392c">
+  <meta name="description" content="Run a pretend $10M venture fund. Research startups, invest, and see how your picks turn out.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://venturelab.pages.dev/">
+  <meta property="og:title" content="VentureLab: learn to invest">
+  <meta property="og:description" content="Run a pretend $10M venture fund and see how your picks turn out.">
+  <meta property="og:image" content="https://venturelab.pages.dev/assets/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>VentureLab: learn to invest</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script>try{const t=localStorage.getItem("venturelab-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
-  <div class="shell">
-    <aside class="sidebar">
-      <a class="brand" href="#"><span class="brand-mark">V</span><span>Venture<span class="muted">Lab</span><small>THE VC SIMULATOR</small></span></a>
-      <div class="nav-label">WORKSPACE</div>
-      <button class="nav active" data-view="overview">▦ <span>Overview</span></button>
-      <button class="nav" data-view="marketplace">⌕ <span>Startup marketplace</span></button>
-      <button class="nav" data-view="portfolio">▤ <span>My portfolio</span></button>
-      <button class="nav" data-view="howtoplay">ⓘ <span>How to Play</span></button>
-      <button class="nav" data-view="learnvc">▣ <span>Learn VC</span></button>
-      <button class="nav" data-view="academy">◇ <span>VC Academy</span></button>
-      <button class="nav" data-view="mentor">✦ <span>Ask AI</span></button>
-      <div class="sidebar-bottom">
-        <div class="level-card"><div class="level-top"><span>YOUR VC LEVEL</span><b id="levelName">Analyst I</b></div><div class="progress"><i id="xpBar"></i></div><small id="xpText">0 / 100 XP to next level</small></div>
-        <button class="reset-link" id="resetBtn">↻ Reset game</button>
-        <p class="side-note">Educational simulation · Virtual money only</p>
+  <svg xmlns="http://www.w3.org/2000/svg" hidden><symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-portfolio" viewBox="0 0 24 24"><path d="M12 12h.01" /> <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /> <path d="M22 13a18.15 18.15 0 0 1-20 0" /> <rect width="20" height="14" x="2" y="6" rx="2" /></symbol><symbol id="i-learn" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" /></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M18 5h4" /> <path d="M20 3v4" /> <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M12 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 12 18z" /> <path d="M2 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 2 18z" /></symbol><symbol id="i-award" viewBox="0 0 24 24"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /> <circle cx="12" cy="8" r="6" /></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /> <path d="M20.7 3.3 9.34 14.66" /></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /> <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /> <path d="M5 21h14" /></symbol></svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="sidebar">
+    <div class="brand">Venture<b>Lab</b></div>
+    <nav aria-label="Main"><button class="nav" data-view="overview"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Overview</span></button><button class="nav" data-view="marketplace"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Startups</span></button><button class="nav" data-view="portfolio"><svg class="icon" aria-hidden="true"><use href="#i-portfolio"/></svg><span>Portfolio</span></button><button class="nav" data-view="academy"><svg class="icon" aria-hidden="true"><use href="#i-learn"/></svg><span>Lessons</span></button><button class="nav" data-view="learnvc"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Concepts</span></button><button class="nav" data-view="howtoplay"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>How to play</span></button><button class="nav" data-view="mentor"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span>Ask AI</span></button></nav>
+    <div class="sidebar-bottom">
+      <div class="level-card"><div class="level-top"><span>Your level</span><b id="levelName">Analyst I</b></div><div class="progress"><i id="xpBar"></i></div><small id="xpText"></small></div>
+      <p class="side-note">A learning game. All money and companies are pretend.</p>
+    </div>
+  </aside>
+
+  <main class="main" id="main" tabindex="-1">
+    <header class="topbar">
+      <div><h1 id="pageTitle">Overview</h1><p id="dateLabel">Quarter 1, year 1</p></div>
+      <div class="top-actions">
+        <button class="ghost" id="installBtn" title="Install app"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Install</span></button>
+        <button class="ghost icon-only" id="themeBtn" aria-label="Switch light or dark mode"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
       </div>
-    </aside>
+    </header>
 
-    <main class="main">
-      <header class="topbar">
-        <div><div class="eyebrow" id="dateLabel">QUARTER 1 · YEAR 1</div><h1 id="pageTitle">Investment overview</h1></div>
-        <div class="top-actions"><div class="avatar">VC</div></div>
-      </header>
+    <section id="overview" class="view active">
+      <div class="hero">
+        <div class="hero-copy"><h2>You have $10 million and a lot of pitches.</h2><p>Research founders, decide who gets your money, then move time forward and see how you did.</p>
+          <div class="button-row"><button class="primary" data-go="marketplace">Meet the startups</button><button class="secondary" id="tourBtn">How it works</button></div></div>
+        <dl class="ledger">
+          <div><dt>Cash to invest</dt><dd id="cashMetric">$10.00M</dd></div>
+          <div><dt>Portfolio value</dt><dd id="portfolioMetric">$0</dd></div>
+          <div><dt>Companies you back</dt><dd id="investmentsMetric">0</dd></div>
+          <div class="total"><dt>Fund multiple</dt><dd id="multipleMetric">1.00x</dd></div>
+        </dl>
+      </div>
+      <div class="section-heading"><h3>Pitching this week</h3><button class="text-button" data-go="marketplace">See all</button></div>
+      <div id="featuredGrid" class="startup-grid"></div>
+      <div class="two-col">
+        <article class="panel"><div class="section-heading"><h3>Achievements</h3><span class="count" id="achievementCount"></span></div><ul id="achievements" class="achievements"></ul></article>
+        <article class="panel"><h3>Fund report card</h3><p class="soft">See a grade for your returns, spread, research and reserves. Most useful after a few years of play.</p><button class="secondary" id="reportBtn"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg>Show my report card</button><h3 class="spaced">Your progress</h3><div id="progressItems"></div></article>
+      </div>
+    </section>
 
-      <section id="overview" class="view active">
-        <div class="welcome">
-          <div><div class="eyebrow light">YOUR FUND. YOUR DECISIONS.</div><h2>Welcome to the<br><em>investment desk.</em></h2><p>Find promising founders, ask better questions, and build a portfolio designed for long-term returns.</p><button class="primary" data-go="marketplace">Explore startups <span>→</span></button></div>
-          <div class="welcome-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orb-core">VL</div><div class="float-tag tag-one">SEED</div><div class="float-tag tag-two">SERIES A</div><div class="float-tag tag-three">GROWTH</div></div>
-        </div>
-        <div class="metrics">
-          <article class="metric"><div class="metric-head">AVAILABLE CAPITAL <span>◈</span></div><strong id="cashMetric">$10.00M</strong><small>Ready to deploy</small></article>
-          <article class="metric"><div class="metric-head">PORTFOLIO VALUE <span>▥</span></div><strong id="portfolioMetric">$0</strong><small>Current estimated value</small></article>
-          <article class="metric"><div class="metric-head">ACTIVE INVESTMENTS <span>↗</span></div><strong id="investmentsMetric">0</strong><small>Companies backed</small></article>
-          <article class="metric"><div class="metric-head">FUND PERFORMANCE <span>◎</span></div><strong id="multipleMetric">0.00x</strong><small>(Cash + portfolio) ÷ $10M</small></article>
-        </div>
-        <div class="section-heading"><div><div class="eyebrow">THE OPPORTUNITY</div><h3>Today's deal flow</h3></div><button class="text-button" data-go="marketplace">View all startups →</button></div>
-        <div id="featuredGrid" class="startup-grid"></div>
-        <div class="bottom-grid">
-          <article class="panel"><div class="panel-heading"><div><div class="eyebrow">YOUR PROGRESS</div><h3>Investor development</h3></div><span class="pill">LEARNING PATH</span></div><div id="progressItems"></div></article>
-          <article class="panel quote-panel"><div class="quote-mark">“</div><p id="dailyTip">Venture capital is a portfolio business. One great outcome can matter, but disciplined decisions matter every time.</p><small>THE VC FIELD NOTES · DAILY PRINCIPLE</small></article>
-        </div>
-      </section>
+    <section id="marketplace" class="view">
+      <div class="intro-row"><p>Open a pitch and pick two things to research before you decide.</p><button class="secondary" id="generateBtn">Find a new startup</button></div>
+      <div class="filter-row"><label class="search-box"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="searchInput" placeholder="Search startups" aria-label="Search startups"></label><select id="sectorFilter" aria-label="Industry"><option value="All">All industries</option><option>AI &amp; Software</option><option>Healthcare</option><option>Climate</option><option>Fintech</option><option>Consumer</option><option>Education</option></select></div>
+      <div id="marketGrid" class="startup-grid"></div>
+    </section>
 
-      <section id="marketplace" class="view">
-        <div class="intro-row"><div><div class="eyebrow">DEAL FLOW</div><h2>Find the next breakout.</h2><p>Review founder pitches and decide which companies deserve a closer look.</p></div><button class="primary" id="generateBtn">✦ Generate new startups</button></div>
-        <div class="filter-row"><div class="search-box">⌕ <input id="searchInput" placeholder="Search startups or industries..."></div><select id="sectorFilter"><option value="All">All industries</option><option>AI & Software</option><option>Healthcare</option><option>Climate</option><option>Fintech</option><option>Consumer</option><option>Education</option></select></div>
-        <div id="marketGrid" class="startup-grid"></div>
-      </section>
+    <section id="portfolio" class="view">
+      <div class="stat-row"><div><span>Cash</span><strong id="cashPortfolio"></strong></div><div><span>Invested</span><strong id="investedMetric"></strong></div><div><span>Paper value</span><strong id="paperMetric"></strong></div><div><span>Gain or loss</span><strong id="gainMetric"></strong></div></div>
+      <div class="toolbar"><button class="primary" id="advanceBtn"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>Advance one quarter</button><div><button class="ghost" id="exportBtn">Export save</button><button class="ghost" id="importBtn">Import save</button><button class="ghost" id="resetBtn"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
+      <div id="quarterReport" class="quarter-report" role="status" hidden></div>
+      <div class="two-col wide-left">
+        <article class="panel"><h3>Fund value over time</h3><div id="chart"></div></article>
+        <article class="panel"><h3>Where your money is</h3><div id="allocation"></div></article>
+      </div>
+      <div class="panel"><div class="section-heading"><h3>Your companies</h3><span class="count" id="portfolioCount"></span></div><div id="portfolioTable"></div></div>
+      <div class="panel"><h3>History</h3><ol id="history" class="history"></ol></div>
+    </section>
 
-      <section id="portfolio" class="view">
-        <div class="intro-row"><div><div class="eyebrow">FUND MANAGEMENT</div><h2>Your investment portfolio.</h2><p>Track ownership, paper value, and available capital.</p></div><div class="fund-total"><small>AVAILABLE CAPITAL</small><strong id="cashPortfolio">$10.00M</strong></div></div>
-        <div class="metrics compact"><article class="metric"><div class="metric-head">INVESTED CAPITAL</div><strong id="investedMetric">$0</strong></article><article class="metric"><div class="metric-head">PAPER VALUE</div><strong id="paperMetric">$0</strong></article><article class="metric"><div class="metric-head">PAPER GAIN / LOSS</div><strong id="gainMetric">$0</strong></article></div>
-        <div class="panel table-panel"><div class="panel-heading portfolio-tools"><div><h3>Portfolio companies</h3><span class="pill" id="portfolioCount">0 COMPANIES</span><small id="quarterLabel" class="quarter-label">Quarter 1 · Year 1</small></div><div class="tool-buttons"><button class="small-button" id="exportBtn">Export save</button><button class="small-button" id="importBtn">Import save</button><button class="small-button" id="resetBtn2">Reset game</button><button class="primary" id="advanceBtn">Advance quarter →</button><input id="importFile" type="file" accept="application/json" hidden></div></div><div id="quarterReport" class="quarter-report" hidden></div><div id="portfolioTable" class="table-wrap"><div class="empty">You haven't made an investment yet. Explore the marketplace to find your first company.</div></div></div>
-      </section>
-
-      <section id="howtoplay" class="view">
-        <div class="subtabs"><button data-go="academy">Lessons</button><button data-go="learnvc">Concepts</button><button data-go="howtoplay" class="on">How to play</button></div>
-        <div class="intro-row"><div><div class="eyebrow">PLAYER GUIDE</div><h2>How to play VentureLab.</h2><p>You are managing a fictional venture capital fund. Your job is to find promising startups, decide how much virtual money to invest, and learn how a portfolio changes over time.</p></div><div class="pill">START HERE · 6 STEPS</div></div>
+    <section id="howtoplay" class="view"><div class="subtabs"><button data-go="academy">Lessons</button><button data-go="learnvc">Concepts</button><button data-go="howtoplay" class="on">How to play</button></div>
+      <div class="intro-row"><div><h2>How to play VentureLab.</h2><p>You are managing a fictional venture capital fund. Your job is to find promising startups, decide how much virtual money to invest, and learn how a portfolio changes over time.</p></div></div>
         <div class="guide-grid">
           <article class="guide-card"><span class="guide-number">01</span><h3>Start with your fund</h3><p>You begin with <b>$10,000,000 in virtual capital</b>. This is your fund budget. It is not real money and cannot be withdrawn or spent outside the game.</p></article>
-          <article class="guide-card"><span class="guide-number">02</span><h3>Explore the marketplace</h3><p>Open <b>Startup marketplace</b> to review fictional companies. Search by name or industry, read each pitch, and consider its product, customers, traction, team, and risks.</p></article>
+          <article class="guide-card"><span class="guide-number">02</span><h3>Explore the marketplace</h3><p>Open <b>Startup marketplace</b> to review fictional companies. Search by name or industry, read each pitch, and and pick two things to research before you invest: founders, customers, money or competition. What you learn hints at how likely the company is to survive.</p></article>
           <article class="guide-card"><span class="guide-number">03</span><h3>Review and invest</h3><p>Select <b>Review pitch</b>, enter an investment amount, and check the estimated ownership preview. Choose an amount you can afford, then confirm your virtual investment.</p></article>
           <article class="guide-card"><span class="guide-number">04</span><h3>Manage your portfolio</h3><p>Visit <b>My portfolio</b> to see what you invested, what you own now, the paper value and your gain or loss. You can export a save or import one later.</p></article>
           <article class="guide-card"><span class="guide-number">05</span><h3>Advance time</h3><p>Choose <b>Advance quarter</b> to move three months ahead. Companies may grow, stall, raise a new round or shut down.</p></article>
           <article class="guide-card"><span class="guide-number">06</span><h3>Sell a stake</h3><p>After four quarters you can <b>sell</b> a company that is still running, usually for a bit less than its paper value.</p></article>
         </div>
-        <div class="panel guide-panel"><div class="eyebrow">GAME RULES</div><h3>Rules to remember</h3><ul class="rules-list"><li><b>Virtual money only:</b> all companies, investments, valuations, market changes, and exits are fictional game simulations.</li><li><b>Stay within limits:</b> invest at least $10,000, and no more than your cash or the amount the company is asking for. You can back each company once.</li><li><b>Ownership is an estimate:</b> the game calculates it as investment ÷ (pre-money valuation + investment).</li><li><b>Outcomes are random:</b> some companies fail and you lose that money. None of it predicts how real companies perform.</li><li><b>Learn before you invest:</b> use the VC Academy and Ask AI to understand terms and think through risks.</li><li><b>Progress is saved in this browser:</b> use Export save to keep a backup before switching devices or clearing browser data.</li></ul></div>
-      </section>
+        <div class="panel guide-panel"><h3>Rules to remember</h3><ul class="rules-list"><li><b>Virtual money only:</b> all companies, investments, valuations, market changes, and exits are fictional game simulations.</li><li><b>Stay within limits:</b> invest at least $10,000, and no more than your cash or the amount the company is asking for. You can back each company once.</li><li><b>Ownership is an estimate:</b> the game calculates it as investment ÷ (pre-money valuation + investment).</li><li><b>Outcomes are random:</b> some companies fail and you lose that money. None of it predicts how real companies perform.</li><li><b>Learn before you invest:</b> use the VC Academy and Ask AI to understand terms and think through risks.</li><li><b>Progress is saved in this browser:</b> use Export save to keep a backup before switching devices or clearing browser data.</li></ul></div>
+    </section>
 
-      <section id="learnvc" class="view">
-        <div class="subtabs"><button data-go="academy">Lessons</button><button data-go="learnvc" class="on">Concepts</button><button data-go="howtoplay">How to play</button></div>
-        <div class="intro-row"><div><div class="eyebrow">THE REAL-WORLD CONCEPTS</div><h2>Learn venture capital.</h2><p>Venture capital (VC) is a type of investing that provides money to young companies with the potential to grow. In return, investors usually receive an ownership stake. The concepts below explain what your actions in VentureLab represent.</p></div><div class="pill">CONCEPTS IN CONTEXT</div></div>
+    <section id="learnvc" class="view"><div class="subtabs"><button data-go="academy">Lessons</button><button data-go="learnvc" class="on">Concepts</button><button data-go="howtoplay">How to play</button></div>
+      <div class="intro-row"><div><h2>Learn venture capital.</h2><p>Venture capital (VC) is a type of investing that provides money to young companies with the potential to grow. In return, investors usually receive an ownership stake. The concepts below explain what your actions in VentureLab represent.</p></div></div>
         <div class="guide-grid vc-grid">
           <article class="guide-card"><h3>What is a venture capitalist?</h3><p>A venture capitalist invests money from a fund into startups. The investor looks for companies that could grow significantly, while understanding that some startups may not succeed.</p><div class="game-connection"><b>In the game:</b> You act as the investor managing a $10M virtual fund.</div></article>
           <article class="guide-card"><h3>Deal flow</h3><p>Deal flow means the startups and investment opportunities an investor gets to review. Investors compare many opportunities before deciding which deserve attention.</p><div class="game-connection"><b>In the game:</b> The Startup marketplace is your deal flow. Search, compare, and review pitches.</div></article>
@@ -94,35 +103,32 @@
           <article class="guide-card"><h3>Exit</h3><p>An exit is a way investors may receive a return, often when a startup is acquired by another company or becomes publicly traded. Exits are uncertain and can take years.</p><div class="game-connection"><b>In the game:</b> You can sell a stake after four quarters. The price is random and is not a forecast.</div></article>
           <article class="guide-card"><h3>Dilution</h3><p>Dilution happens when a company issues additional shares, often during a later funding round. Earlier investors usually own a smaller percentage afterward, even if the company has become more valuable.</p><div class="game-connection"><b>In the game:</b> Learn this concept in VC Academy and ask the AI how future funding rounds can affect ownership.</div></article>
         </div>
-        <div class="panel guide-panel"><div class="eyebrow">A SIMPLE EXAMPLE</div><h3>How an investment can work</h3><p>Imagine a fictional startup has a <b>$4 million pre-money valuation</b>. You invest <b>$1 million</b>. Its post-money valuation becomes $5 million, so your estimated ownership is $1 million ÷ $5 million = <b>20%</b>.</p><p>This is a simplified example. Real investment agreements can include additional terms that affect ownership and returns.</p><button class="primary" data-go="marketplace">Practice in the startup marketplace →</button></div>
-      </section>
+        <div class="panel guide-panel"><h3>How an investment can work</h3><p>Imagine a fictional startup has a <b>$4 million pre-money valuation</b>. You invest <b>$1 million</b>. Its post-money valuation becomes $5 million, so your estimated ownership is $1 million ÷ $5 million = <b>20%</b>.</p><p>This is a simplified example. Real investment agreements can include additional terms that affect ownership and returns.</p><button class="primary" data-go="marketplace">Practice in the startup marketplace</button></div>
+    </section>
 
-      <section id="academy" class="view">
-        <div class="subtabs"><button data-go="academy" class="on">Lessons</button><button data-go="learnvc">Concepts</button><button data-go="howtoplay">How to play</button></div>
-        <div class="intro-row"><div><div class="eyebrow">LEARN BY DOING</div><h2>VC Academy.</h2><p>Build the knowledge to make thoughtful investment decisions.</p></div><div class="pill">SHORT LESSONS · EARN XP</div></div>
-        <div id="lessonGrid" class="lesson-grid"></div>
-      </section>
+    <section id="academy" class="view"><div class="subtabs"><button data-go="academy" class="on">Lessons</button><button data-go="learnvc">Concepts</button><button data-go="howtoplay">How to play</button></div>
+      <p class="soft">Read a lesson, then answer two questions to earn 25 XP.</p>
+      <div id="lessonGrid" class="lesson-grid"></div>
+    </section>
 
-      <section id="mentor" class="view">
-        <div class="intro-row"><div><div class="eyebrow">YOUR INVESTMENT COACH</div><h2>Ask AI.</h2><p>Ask about venture capital or your own portfolio.</p></div></div>
-        <div class="mentor-layout">
-          <div class="panel chat-panel">
-            <div class="chat-head"><div class="mentor-avatar">✦</div><div class="chat-title"><b>VentureLab Mentor</b><small id="chatMode">Built-in answers</small></div><button class="small-button" id="clearChat">Clear</button></div>
-            <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
-            <form id="mentorForm" class="chat-form"><input id="mentorInput" placeholder="Ask a question..." autocomplete="off" maxlength="600" aria-label="Your question"><button class="primary" type="submit" id="sendBtn">Send</button></form>
-          </div>
-          <div class="panel prompts"><div class="eyebrow">TRY ASKING</div><button data-prompt="Explain pre-money and post-money valuation with an example.">Pre-money vs. post-money</button><button data-prompt="How do I calculate my ownership percentage?">How does ownership work?</button><button data-prompt="What should I look for during due diligence?">Due diligence checklist</button><button data-prompt="Explain dilution in a future funding round.">What is dilution?</button><button data-prompt="Review my portfolio and tell me what I should learn from it.">Review my portfolio</button><div class="notice">AI answers can be wrong. This is a learning game, not investment advice.</div></div>
-        </div>
-      </section>
+    <section id="mentor" class="view">
+      <div class="chat-panel panel">
+        <div class="chat-head"><div><b>Ask AI</b><small id="chatMode"></small></div><button class="ghost" id="clearChat">Clear chat</button></div>
+        <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+        <div id="chips" class="chips"></div>
+        <form id="mentorForm" class="chat-form"><input id="mentorInput" placeholder="Type your question" autocomplete="off" maxlength="600" aria-label="Your question"><button class="primary" type="submit" id="sendBtn" aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></form>
+      </div>
+      <p class="soft center">AI answers can be wrong. This is a learning game, not investment advice.</p>
+    </section>
 
-      <footer>VENTURELAB <span><a href="privacy.html">Privacy</a> · Educational simulation only. Not investment advice.</span></footer>
-    </main>
-  </div>
+    <footer><span>VentureLab</span><span><a href="privacy.html">Privacy</a>. For learning only, not investment advice.</span></footer>
+  </main>
 
-  <dialog id="startupDialog" class="modal"><div id="dialogContent"></div><button class="modal-close" id="closeDialog" aria-label="Close">×</button></dialog>
-  <nav class="tabbar" aria-label="Main"><button class="nav active" data-view="overview">▦<span>Home</span></button><button class="nav" data-view="marketplace">⌕<span>Startups</span></button><button class="nav" data-view="portfolio">▤<span>Portfolio</span></button><button class="nav" data-view="academy">◇<span>Learn</span></button><button class="nav" data-view="mentor">✦<span>Ask AI</span></button></nav>
+  <nav class="tabbar" aria-label="Main"><button class="nav" data-view="overview"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button><button class="nav" data-view="marketplace"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Startups</span></button><button class="nav" data-view="portfolio"><svg class="icon" aria-hidden="true"><use href="#i-portfolio"/></svg><span>Portfolio</span></button><button class="nav" data-view="academy"><svg class="icon" aria-hidden="true"><use href="#i-learn"/></svg><span>Learn</span></button><button class="nav" data-view="mentor"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span>Ask AI</span></button></nav>
+  <dialog id="modal" class="modal" aria-labelledby="modalTitle"><button class="modal-close" id="closeDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><div id="dialogContent"></div></dialog>
   <div id="toast" class="toast" role="status"></div>
   <script src="config.js"></script>
+  <script src="data.js"></script>
   <script src="lessons.js"></script>
   <script src="mentor.js"></script>
   <script src="app.js"></script>

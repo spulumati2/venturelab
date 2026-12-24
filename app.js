@@ -1,66 +1,377 @@
-
 (() => {
-const $=id=>document.getElementById(id), FUND=10000000;
-const sectors=["AI & Software","Healthcare","Climate","Fintech","Consumer","Education"];
-const seed=[
-{id:"north",name:"Northstar AI",sector:sectors[0],stage:"Seed",desc:"Workflow automation for small businesses.",ask:500000,valuation:4000000,traction:"120 pilot users",team:"2 founders",icon:"✦"},
-{id:"green",name:"Verdant Grid",sector:sectors[2],stage:"Seed",desc:"Tools that help commercial buildings reduce energy waste.",ask:750000,valuation:6000000,traction:"3 paid pilots",team:"3 founders",icon:"♧"},
-{id:"well",name:"Wellnest",sector:sectors[1],stage:"Pre-seed",desc:"Care coordination tools for families.",ask:350000,valuation:2800000,traction:"500 waitlist signups",team:"2 founders",icon:"✚"},
-{id:"ledger",name:"Ledgerly",sector:sectors[3],stage:"Seed",desc:"Cash-flow tools for independent businesses.",ask:600000,valuation:5000000,traction:"40 active businesses",team:"3 founders",icon:"▤"},
-{id:"learn",name:"LearnLoop",sector:sectors[5],stage:"Pre-seed",desc:"Practice tools that help students learn through feedback.",ask:300000,valuation:2400000,traction:"8 school pilots",team:"2 founders",icon:"◇"},
-{id:"morrow",name:"Morrow Goods",sector:sectors[4],stage:"Seed",desc:"A refill-first household goods brand.",ask:450000,valuation:3600000,traction:"900 early customers",team:"3 founders",icon:"◎"}];
-const fresh=()=>({cash:FUND,investments:[],xp:0,completed:[],quarter:1,year:1,generated:[],report:""});
-const num=(v,d=0)=>Number.isFinite(+v)&&+v>=0?+v:d;
+const $ = id => document.getElementById(id);
+const FUND = 10000000, KEY = "venturelab-save", LEVELS = ["Analyst I", "Analyst II", "Associate", "Principal", "Partner"];
+const RESEARCH_LIMIT = 2;
+
+/* ---------- saved game ---------- */
+const fresh = () => ({ cash: FUND, investments: [], xp: 0, completed: [], quarter: 1, generated: [], report: "", research: {}, history: [FUND], log: [], exits: 0, wins: 0, seenTour: false });
+const num = (v, d = 0) => Number.isFinite(+v) && +v >= 0 ? +v : d;
+const list = v => Array.isArray(v) ? v : [];
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
 // Saves can come from an older version or an edited file, so clean every field.
-function normalize(d){if(!d||typeof d!=="object")return fresh();
-const quarter=Math.max(1,Math.floor(num(d.quarter,1)));
-return {cash:num(d.cash,FUND),xp:num(d.xp),quarter,year:Math.floor((quarter-1)/4)+1,report:String(d.report||""),
-completed:Array.isArray(d.completed)?[...new Set(d.completed.filter(i=>Number.isInteger(i)&&i>=0&&i<lessons.length))]:[],
-generated:(Array.isArray(d.generated)?d.generated:[]).slice(0,12).map(g=>({id:String(g.id),name:String(g.name),sector:sectors.includes(g.sector)?g.sector:sectors[0],stage:"Seed",desc:String(g.desc),ask:num(g.ask,300000),valuation:num(g.valuation,1500000),traction:String(g.traction),team:String(g.team),icon:"✦"})),
-investments:(Array.isArray(d.investments)?d.investments:[]).map(x=>({id:String(x.id||(seed.find(s=>s.name===x.name)||{}).id||x.name),name:String(x.name),sector:String(x.sector),amount:num(x.amount),value:num(x.value),ownership:Math.min(100,num(x.ownership)),since:Math.min(quarter,Math.max(1,Math.floor(num(x.since,quarter)))),failed:!!x.failed}))}}
-let state;try{state=normalize(JSON.parse(localStorage.getItem("venturelab-save")))}catch{state=fresh()}
-const startups=()=>[...state.generated,...seed];
-const save=()=>{try{localStorage.setItem("venturelab-save",JSON.stringify(state))}catch{toast("This browser is blocking saves. Use Export save.")}};
-const money=n=>"$"+Math.round(n).toLocaleString("en-US");
-const fmt=n=>{const sign=n<0?"-":"",v=Math.abs(n);return sign+(v>=1e6?"$"+(v/1e6).toFixed(2)+"M":v>=1e3?"$"+(v/1e3).toFixed(1)+"K":money(v))};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let toastTimer;function toast(s){let t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
-const titles={overview:"Investment overview",marketplace:"Startup marketplace",portfolio:"My portfolio",howtoplay:"How to play",learnvc:"Learn venture capital",academy:"VC Academy",mentor:"Ask AI"};
-function go(v){if(!titles[v])return;document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v));document.querySelectorAll(".nav").forEach(x=>{const learn=x.closest(".tabbar")&&x.dataset.view==="academy"&&["howtoplay","learnvc"].includes(v);x.classList.toggle("active",x.dataset.view===v||!!learn)});$("pageTitle").textContent=titles[v];window.scrollTo(0,0)}
-const backed=id=>state.investments.some(x=>x.id===id);
-function card(s){return `<article class="startup-card"><div class="card-top"><div class="company-icon">${s.icon}</div><span class="pill">${s.stage}</span></div><h3>${esc(s.name)}</h3><div class="company-desc">${esc(s.desc)}</div><div class="company-meta"><span><b>${esc(s.sector)}</b></span><span>${esc(s.traction)}</span></div><div class="card-foot"><span>Seeking <b>${fmt(s.ask)}</b></span><button class="small-button" data-detail="${esc(s.id)}">${backed(s.id)?"Backed ✓":"Review pitch"}</button></div></article>`}
-function cards(){let q=($("searchInput").value||"").toLowerCase(),sec=$("sectorFilter").value;let list=startups().filter(s=>(sec==="All"||s.sector===sec)&&(`${s.name} ${s.sector} ${s.desc}`).toLowerCase().includes(q));$("marketGrid").innerHTML=list.map(card).join("")||'<div class="empty">No startups match your search.</div>';$("featuredGrid").innerHTML=startups().slice(0,3).map(card).join("")}
-function portfolio(){let invested=state.investments.reduce((a,x)=>a+x.amount,0),value=state.investments.reduce((a,x)=>a+x.value,0);$("cashMetric").textContent=fmt(state.cash);$("cashPortfolio").textContent=fmt(state.cash);$("portfolioMetric").textContent=fmt(value);$("investmentsMetric").textContent=state.investments.filter(x=>!x.failed).length;$("multipleMetric").textContent=((state.cash+value)/FUND).toFixed(2)+"x";$("investedMetric").textContent=fmt(invested);$("paperMetric").textContent=fmt(value);$("gainMetric").textContent=fmt(value-invested);$("portfolioCount").textContent=state.investments.length+(state.investments.length===1?" COMPANY":" COMPANIES");const when=`Quarter ${((state.quarter-1)%4)+1} · Year ${state.year}`;$("quarterLabel").textContent=when;$("dateLabel").textContent=when.toUpperCase();$("quarterReport").hidden=!state.report;$("quarterReport").textContent=state.report;
-if(!state.investments.length){$("portfolioTable").innerHTML='<div class="empty">You have not made an investment yet. Explore the marketplace to find your first company.</div>';return}
-$("portfolioTable").innerHTML=`<table class="table"><thead><tr><th>COMPANY</th><th>INVESTED</th><th>OWNERSHIP</th><th>PAPER VALUE</th><th>GAIN / LOSS</th><th></th></tr></thead><tbody>${state.investments.map((x,i)=>{const gain=x.value-x.amount,wait=4-(state.quarter-x.since);return `<tr class="${x.failed?"failed":""}"><td><b>${esc(x.name)}</b><small>${esc(x.sector)}</small></td><td data-label="Invested">${fmt(x.amount)}</td><td data-label="Ownership">${x.failed?"—":x.ownership.toFixed(2)+"%"}</td><td data-label="Paper value">${fmt(x.value)}</td><td data-label="Gain / loss" class="${gain<0?"down":gain>0?"up":""}">${gain>0?"+":""}${fmt(gain)}</td><td class="actions">${x.failed?`<button class="exit-button" data-remove="${i}">Shut down · Remove</button>`:wait>0?`<span class="hold">Can sell in ${wait} quarter${wait>1?"s":""}</span>`:`<button class="exit-button sell" data-exit="${i}">Sell stake</button>`}</td></tr>`}).join("")}</tbody></table>`}
-function lessonsUI(){$("lessonGrid").innerHTML=lessons.map((x,i)=>`<article class="lesson ${state.completed.includes(i)?"done":""}"><div class="lesson-num">LESSON ${i+1}${state.completed.includes(i)?" · COMPLETED":""}</div><h3>${x.title}</h3><p>${x.summary}</p><details class="lesson-details"><summary>Open full lesson</summary><div class="lesson-content">${x.sections.map(([heading,body])=>`<h4>${heading}</h4><p>${body}</p>`).join("")}<div class="lesson-example"><b>Worked example</b><p>${x.example}</p></div><div class="lesson-game"><b>How this connects to the game</b><p>${x.game}</p></div><div class="lesson-check"><b>Check your understanding</b><p>${x.check}</p></div></div></details><button class="small-button" data-lesson="${i}" ${state.completed.includes(i)?"disabled":""}>${state.completed.includes(i)?"Completed":"Mark complete · +25 XP"}</button></article>`).join("")}
-function render(){cards();portfolio();lessonsUI();let n=Math.floor(state.xp/100);$("levelName").textContent=["Analyst I","Analyst II","Associate","Principal","Partner"][Math.min(n,4)];$("xpBar").style.width=(n>=4?100:state.xp%100)+"%";$("xpText").textContent=n>=4?"Top level reached":`${state.xp%100} / 100 XP to next level`;$("progressItems").innerHTML=`<div class="progress-row"><span>Lessons completed</span><b>${state.completed.length} / ${lessons.length}</b></div><div class="progress-row"><span>Companies backed</span><b>${state.investments.length}</b></div><div class="progress-row"><span>Virtual capital remaining</span><b>${fmt(state.cash)}</b></div><div class="progress-row"><span>Level</span><b>${$("levelName").textContent} · ${state.xp} XP</b></div>`}
-function showPitch(id){const s=startups().find(x=>x.id===id);if(!s)return;const max=Math.floor(Math.min(s.ask,state.cash));
-const form=backed(id)?`<p class="notice">You already backed this company. Check it in My portfolio.</p>`:max<10000?`<p class="notice">You need at least $10,000 in cash to invest.</p>`:`<label class="field"><span>YOUR INVESTMENT (USD, $10,000 to ${money(max)})</span><input id="investAmount" type="number" inputmode="numeric" min="10000" max="${max}" step="any" value="${max}"></label><p id="ownershipPreview"></p><button class="primary" id="investBtn">Invest virtual capital</button>`;
-$("dialogContent").innerHTML=`<div class="eyebrow">FOUNDER PITCH · ${esc(s.stage)}</div><h2>${esc(s.name)}</h2><p>${esc(s.desc)}</p><div class="detail-stats"><div class="detail-stat"><small>SECTOR</small><b>${esc(s.sector)}</b></div><div class="detail-stat"><small>ASKING</small><b>${fmt(s.ask)}</b></div><div class="detail-stat"><small>PRE-MONEY</small><b>${fmt(s.valuation)}</b></div></div><p><b>Early signal:</b> ${esc(s.traction)} · <b>Team:</b> ${esc(s.team)}.</p>${form}`;$("startupDialog").showModal();
-if(!$("investBtn"))return;const own=a=>100*a/(s.valuation+a);const preview=()=>{const a=Number($("investAmount").value);$("ownershipPreview").textContent=a>=10000&&a<=max?`Estimated ownership: ${own(a).toFixed(2)}%`:`Enter between $10,000 and ${money(max)}.`};$("investAmount").addEventListener("input",preview);preview();
-$("investBtn").addEventListener("click",()=>{const a=Number($("investAmount").value);if(!(a>=10000&&a<=max)||backed(id)){toast(`Enter between $10,000 and ${money(max)}.`);return}state.cash-=a;state.investments.push({id:s.id,name:s.name,sector:s.sector,amount:a,value:a,ownership:own(a),since:state.quarter,failed:false});state.xp+=15;save();$("startupDialog").close();render();toast("Virtual investment added.")})}
-// One quarter for one company. On average paper value grows about 1% a quarter, with a wide spread.
-function quarterFor(x){const r=Math.random();
-if(r<.06){x.value=0;x.failed=true;return `${x.name} shut down`}
-if(r<.15){const step=1.3+Math.random()*1.2;x.value*=step;x.ownership*=.8;return `${x.name} raised a new round: value up, your ownership down to ${x.ownership.toFixed(2)}%`}
-if(r<.18){x.value*=.6;x.ownership*=.8;return `${x.name} raised at a lower price (down round)`}
-const m=.92+Math.random()*.17;x.value*=m;return `${x.name} ${m>=1?"+":""}${((m-1)*100).toFixed(1)}%`}
-document.addEventListener("click",e=>{let n=e.target.closest("[data-view]");if(n)go(n.dataset.view);let j=e.target.closest("[data-go]");if(j)go(j.dataset.go);let d=e.target.closest("[data-detail]");if(d)showPitch(d.dataset.detail);let l=e.target.closest("[data-lesson]");if(l){let i=+l.dataset.lesson;if(!state.completed.includes(i)){state.completed.push(i);state.xp+=25;save();render();toast("Lesson completed · 25 XP earned!")}}let p=e.target.closest("[data-prompt]");if(p)Mentor.ask(p.dataset.prompt);let rm=e.target.closest("[data-remove]");if(rm){state.investments.splice(+rm.dataset.remove,1);save();render()}let ex=e.target.closest("[data-exit]");if(ex){let i=+ex.dataset.exit,x=state.investments[i];if(x&&!x.failed&&state.quarter-x.since>=4&&confirm("Sell your stake in "+x.name+"? Buyers usually pay a bit less than paper value.")){let proceeds=x.value*(.75+Math.random()*.3);state.cash+=proceeds;state.investments.splice(i,1);save();render();toast("You sold for "+fmt(proceeds))}}});
-$("searchInput").addEventListener("input",cards);$("sectorFilter").addEventListener("change",cards);
-$("generateBtn").addEventListener("click",()=>{const pick=a=>a[Math.floor(Math.random()*a.length)];const ideas={"AI & Software":"Software that cuts paperwork for small repair shops.","Healthcare":"Appointment and follow-up tools for small clinics.","Climate":"Sensors that catch water leaks in apartment buildings.","Fintech":"Simple invoicing and payments for freelancers.","Consumer":"Repairable everyday products sold directly to buyers.","Education":"Short practice sessions for adults learning job skills."};
-const used=new Set([...startups().map(s=>s.name),...state.investments.map(x=>x.name)]);let name,tries=0;do{name=pick(["Bright","Orbit","Pioneer","Atlas","Nova","Summit","Harbor","Juniper"])+" "+pick(["Labs","Works","Systems","Network","Studio","Collective"])}while(used.has(name)&&++tries<60);
-if(used.has(name)){toast("No new startups right now.");return}
-const sector=pick(sectors),ask=25000*(6+Math.floor(Math.random()*34));state.generated.unshift({id:"gen"+Date.now(),name,sector,stage:"Seed",desc:ideas[sector],ask,valuation:ask*(5+Math.floor(Math.random()*6)),traction:pick(["20 customer interviews","3 unpaid pilots","$2K monthly revenue","300 waitlist signups"]),team:pick(["1 founder","2 founders","3 founders"]),icon:"✦"});state.generated=state.generated.slice(0,12);save();cards();toast(name+" joined deal flow.")});
-$("closeDialog").addEventListener("click",()=>$("startupDialog").close());
-$("advanceBtn").addEventListener("click",()=>{state.quarter++;state.year=Math.floor((state.quarter-1)/4)+1;const changes=state.investments.filter(x=>!x.failed).map(quarterFor);state.report=changes.length?"Last quarter: "+changes.join(" · ")+".":"A quarter passed. You have no active investments.";if(changes.length)state.xp+=5;save();render();toast(changes.length?"Quarter advanced · +5 XP":"Quarter advanced")});
-$("exportBtn").addEventListener("click",()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.href=u;a.download="venturelab-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
-$("importBtn").addEventListener("click",()=>$("importFile").click());
-$("importFile").addEventListener("change",async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(typeof d.cash!=="number"||!Array.isArray(d.investments))throw Error();state=normalize(d);save();render();toast("Save imported.")}catch{toast("Could not read that save file.")}e.target.value=""});
-const reset=()=>{if(confirm("Reset all game progress saved in this browser?")){state=fresh();save();Mentor.clear();render();toast("Game reset.")}};
-$("resetBtn").addEventListener("click",reset);$("resetBtn2").addEventListener("click",reset);
-$("startupDialog").addEventListener("click",e=>{if(e.target===$("startupDialog"))$("startupDialog").close()});
-if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-Mentor.init(()=>({quarter:state.quarter,cash:Math.round(state.cash),investments:state.investments.map(x=>({name:x.name,sector:x.sector,invested:Math.round(x.amount),value:Math.round(x.value),ownership:+x.ownership.toFixed(2),shutDown:x.failed}))}));
-render();
+function normalize(d) {
+  if (!d || typeof d !== "object") return fresh();
+  const quarter = Math.max(1, Math.floor(num(d.quarter, 1)));
+  const generated = list(d.generated).slice(0, 12).map(g => ({
+    id: String(g.id), name: String(g.name), sector: SECTORS.includes(g.sector) ? g.sector : SECTORS[0], stage: "Seed",
+    desc: String(g.desc), ask: num(g.ask, 300000), valuation: num(g.valuation, 1500000), traction: String(g.traction), team: String(g.team),
+    research: list(g.research).length === 4 ? g.research.map(n => [String(n[0]), clamp(Math.round(+n[1] || 0), -1, 1)]) : randomNotes()
+  }));
+  const investments = list(d.investments).map(x => {
+    const known = SEED.find(s => s.id === x.id || s.name === x.name);
+    return { id: String(x.id || (known && known.id) || x.name), name: String(x.name), sector: String(x.sector), amount: num(x.amount), value: num(x.value),
+      ownership: clamp(num(x.ownership), 0, 100), since: clamp(Math.floor(num(x.since, quarter)), 1, quarter), failed: !!x.failed,
+      quality: clamp(Math.round(+x.quality || 0), -4, 4), researched: clamp(Math.floor(num(x.researched)), 0, 4) };
+  });
+  const research = {};
+  Object.entries(d.research && typeof d.research === "object" ? d.research : {}).forEach(([id, seen]) => {
+    research[id] = [...new Set(list(seen).filter(i => [0, 1, 2, 3].includes(i)))].slice(0, RESEARCH_LIMIT);
+  });
+  const history = list(d.history).map(v => num(v)).slice(-80);
+  return { cash: num(d.cash, FUND), investments, generated, research, quarter, xp: num(d.xp), report: String(d.report || ""),
+    completed: [...new Set(list(d.completed).filter(i => Number.isInteger(i) && i >= 0 && i < lessons.length))],
+    history: history.length ? history : [num(d.cash, FUND) + investments.reduce((a, x) => a + x.value, 0)],
+    log: list(d.log).map(String).slice(0, 40), exits: num(d.exits), wins: num(d.wins), seenTour: !!d.seenTour || investments.length > 0 };
+}
+
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function randomNotes() { return NOTE_POOL.map(options => [...pick(options)]); }
+
+let state;
+try { state = normalize(JSON.parse(localStorage.getItem(KEY))); } catch { state = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast("This browser is blocking saves. Use Export save."); } };
+
+/* ---------- helpers ---------- */
+const startups = () => [...state.generated, ...SEED];
+const find = id => startups().find(s => s.id === id);
+const backed = id => state.investments.some(x => x.id === id);
+const live = () => state.investments.filter(x => !x.failed);
+const portfolioValue = () => state.investments.reduce((a, x) => a + x.value, 0);
+const fundValue = () => state.cash + portfolioValue();
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const fmt = n => { const sign = n < 0 ? "-" : "", v = Math.abs(n); return sign + (v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + (v / 1e3).toFixed(0) + "K" : money(v)); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const when = q => `Quarter ${(q - 1) % 4 + 1}, year ${Math.floor((q - 1) / 4) + 1}`;
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const hue = sector => "s" + Math.max(0, SECTORS.indexOf(sector));
+const logEvent = text => { state.log.unshift(`${when(state.quarter)}: ${text}`); state.log = state.log.slice(0, 40); };
+
+let toastTimer;
+function toast(text) {
+  const t = $("toast"); t.textContent = text; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function openModal(html) {
+  $("dialogContent").innerHTML = html;
+  if (!$("modal").open) $("modal").showModal();
+  $("modal").scrollTop = 0;
+}
+
+/* ---------- navigation ---------- */
+const titles = { overview: "Overview", marketplace: "Startups", portfolio: "Portfolio", howtoplay: "How to play", learnvc: "Concepts", academy: "Lessons", mentor: "Ask AI" };
+function go(view) {
+  if (!titles[view]) return;
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === view));
+  document.querySelectorAll(".nav").forEach(b => {
+    const on = b.dataset.view === view || !!(b.closest(".tabbar") && b.dataset.view === "academy" && ["howtoplay", "learnvc"].includes(view));
+    b.classList.toggle("active", on);
+    on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  });
+  $("pageTitle").textContent = titles[view];
+  window.scrollTo(0, 0);
+}
+
+/* ---------- drawing the screen ---------- */
+const monogram = s => `<span class="monogram ${hue(s.sector)}" aria-hidden="true">${esc(s.name.charAt(0))}</span>`;
+const card = s => `<article class="startup-card">
+  <div class="card-top">${monogram(s)}<div><h3>${esc(s.name)}</h3><span>${esc(s.sector)}, ${esc(s.stage.toLowerCase())}</span></div></div>
+  <p>${esc(s.desc)}</p><p class="traction">${esc(s.traction)}</p>
+  <div class="card-foot"><span>Raising <b>${fmt(s.ask)}</b></span><button class="${backed(s.id) ? "ghost" : "secondary"}" data-detail="${esc(s.id)}">${backed(s.id) ? icon("check") + "Backed" : "Read pitch"}</button></div>
+</article>`;
+
+function drawStartups() {
+  const q = $("searchInput").value.toLowerCase(), sector = $("sectorFilter").value;
+  const found = startups().filter(s => (sector === "All" || s.sector === sector) && `${s.name} ${s.sector} ${s.desc}`.toLowerCase().includes(q));
+  $("marketGrid").innerHTML = found.map(card).join("") || '<p class="empty">No startups match. Try another word or industry.</p>';
+  const open = startups().filter(s => !backed(s.id));
+  $("featuredGrid").innerHTML = open.slice(0, 3).map(card).join("") || '<p class="empty">You backed everyone on the list. Find a new startup on the Startups page.</p>';
+}
+
+function drawChart() {
+  const data = state.history.length > 1 ? state.history : [state.history[0], state.history[0]];
+  const W = matchMedia("(max-width:760px)").matches ? 340 : 640, H = 220, left = 62, right = 12, top = 14, bottom = 28;
+  let lo = Math.min(...data, FUND), hi = Math.max(...data, FUND);
+  const pad = Math.max((hi - lo) * .15, FUND * .02); lo -= pad; hi += pad;
+  const x = i => left + i * (W - left - right) / (data.length - 1), y = v => top + (hi - v) * (H - top - bottom) / (hi - lo);
+  const line = data.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const first = state.quarter - state.history.length + 1;
+  $("chart").innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fund value is ${fmt(data.at(-1))}, starting from $10.00M">
+    ${[hi - pad, FUND, lo + pad].filter((v, i, a) => i === 1 || Math.abs(y(v) - y(a[1])) > 18).map(v => `<line class="${v === FUND ? "base" : "grid"}" x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}"/><text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join("")}
+    <polyline points="${line}"/><circle cx="${x(data.length - 1)}" cy="${y(data.at(-1))}" r="5"/>
+    <text x="${left}" y="${H - 6}">${when(first)}</text><text x="${W - right}" y="${H - 6}" text-anchor="end">Now</text></svg>
+    ${state.history.length < 2 ? '<p class="soft">Advance a quarter to start the line.</p>' : ""}`;
+}
+
+function drawAllocation() {
+  const total = fundValue() || 1;
+  const rows = SECTORS.map(name => ({ name, value: live().filter(x => x.sector === name).reduce((a, x) => a + x.value, 0), cls: hue(name) })).filter(r => r.value > 0);
+  rows.push({ name: "Cash", value: state.cash, cls: "cash" });
+  $("allocation").innerHTML = rows.map(r => `<div class="alloc"><div><span>${esc(r.name)}</span><b>${(100 * r.value / total).toFixed(0)}%</b></div><div class="bar"><i class="${r.cls}" style="width:${100 * r.value / total}%"></i></div></div>`).join("");
+}
+
+function drawPortfolio() {
+  const invested = state.investments.reduce((a, x) => a + x.amount, 0), value = portfolioValue(), gain = value - invested;
+  $("cashMetric").textContent = $("cashPortfolio").textContent = fmt(state.cash);
+  $("portfolioMetric").textContent = $("paperMetric").textContent = fmt(value);
+  $("investedMetric").textContent = fmt(invested);
+  $("gainMetric").textContent = (gain > 0 ? "+" : "") + fmt(gain);
+  $("gainMetric").className = gain < 0 ? "down" : gain > 0 ? "up" : "";
+  $("investmentsMetric").textContent = live().length;
+  $("multipleMetric").textContent = (fundValue() / FUND).toFixed(2) + "x";
+  $("dateLabel").textContent = when(state.quarter);
+  $("portfolioCount").textContent = state.investments.length;
+  $("quarterReport").hidden = !state.report;
+  $("quarterReport").textContent = state.report;
+  $("history").innerHTML = state.log.map(e => `<li>${esc(e)}</li>`).join("") || '<li class="soft">Your investments, sales and company news will show up here.</li>';
+  $("portfolioTable").innerHTML = !state.investments.length
+    ? '<div class="empty"><p>No companies yet.</p><button class="primary" data-go="marketplace">Meet the startups</button></div>'
+    : `<table class="table"><thead><tr><th>Company</th><th>Invested</th><th>You own</th><th>Paper value</th><th>Gain or loss</th><th><span class="sr">Action</span></th></tr></thead><tbody>${state.investments.map((x, i) => {
+      const diff = x.value - x.amount, wait = 4 - (state.quarter - x.since);
+      const action = x.failed ? `<button class="ghost" data-remove="${i}">Shut down. Remove</button>` : wait > 0 ? `<span class="soft">Can sell in ${wait} quarter${wait > 1 ? "s" : ""}</span>` : `<button class="secondary" data-exit="${i}">Sell stake</button>`;
+      return `<tr class="${x.failed ? "failed" : ""}"><td><b>${esc(x.name)}</b><small>${esc(x.sector)}</small></td><td data-label="Invested">${fmt(x.amount)}</td><td data-label="You own">${x.failed ? "Nothing" : x.ownership.toFixed(2) + "%"}</td><td data-label="Paper value">${fmt(x.value)}</td><td data-label="Gain or loss" class="${diff < 0 ? "down" : diff > 0 ? "up" : ""}">${diff > 0 ? "+" : ""}${fmt(diff)}</td><td class="actions">${action}</td></tr>`;
+    }).join("")}</tbody></table>`;
+  drawChart(); drawAllocation();
+}
+
+function drawLessons() {
+  const open = [...document.querySelectorAll(".lesson details[open]")].map(d => d.dataset.i);
+  $("lessonGrid").innerHTML = lessons.map((l, i) => {
+    const done = state.completed.includes(i);
+    return `<article class="lesson ${done ? "done" : ""}"><h3>${l.title}</h3><p>${l.summary}</p>
+      <details data-i="${i}" ${open.includes(String(i)) ? "open" : ""}><summary>Read the lesson</summary><div class="lesson-content">${l.sections.map(([h, b]) => `<h4>${h}</h4><p>${b}</p>`).join("")}
+      <h4>Example</h4><p>${l.example}</p><h4>In the game</h4><p>${l.game}</p></div></details>
+      <button class="${done ? "ghost" : "secondary"}" data-quiz="${i}">${done ? icon("check") + "Passed. Retake quiz" : "Take the quiz"}</button></article>`;
+  }).join("");
+}
+
+const ACHIEVEMENTS = [
+  ["First check", "Make your first investment", () => state.investments.length > 0 || state.exits > 0],
+  ["Did the homework", "Research two areas before investing", () => state.investments.some(x => x.researched >= 2)],
+  ["Spread out", "Back four industries at once", () => new Set(live().map(x => x.sector)).size >= 4],
+  ["Patient money", "Reach year 3", () => state.quarter >= 9],
+  ["Cashed out", "Sell a stake", () => state.exits > 0],
+  ["Winner", "Sell for twice what you put in", () => state.wins > 0],
+  ["Scholar", "Pass every lesson quiz", () => state.completed.length === lessons.length],
+  ["In the green", "Grow the fund to 1.25x", () => fundValue() >= FUND * 1.25]
+];
+let earned = null;
+function drawProgress() {
+  const got = ACHIEVEMENTS.map(a => !!a[2]());
+  if (earned) ACHIEVEMENTS.forEach((a, i) => { if (got[i] && !earned[i]) setTimeout(() => toast("Achievement: " + a[0]), 900); });
+  earned = got;
+  $("achievementCount").textContent = `${got.filter(Boolean).length} of ${got.length}`;
+  $("achievements").innerHTML = ACHIEVEMENTS.map(([name, how], i) => `<li class="${got[i] ? "got" : ""}">${icon(got[i] ? "award" : "lock")}<div><b>${name}</b><span>${how}</span></div></li>`).join("");
+  const level = Math.min(Math.floor(state.xp / 100), LEVELS.length - 1), top = level === LEVELS.length - 1;
+  $("levelName").textContent = LEVELS[level];
+  $("xpBar").style.width = (top ? 100 : state.xp % 100) + "%";
+  $("xpText").textContent = top ? "Top level reached" : `${state.xp % 100} of 100 XP to the next level`;
+  $("progressItems").innerHTML = [["Level", LEVELS[level]], ["Total XP", state.xp], ["Lessons passed", `${state.completed.length} of ${lessons.length}`]].map(([a, b]) => `<div class="progress-row"><span>${a}</span><b>${b}</b></div>`).join("");
+}
+
+function render() { drawStartups(); drawPortfolio(); drawLessons(); drawProgress(); }
+
+/* ---------- pitch and research ---------- */
+const SIGNAL = { "1": ["good", "Good sign"], "0": ["mixed", "Mixed"], "-1": ["bad", "Warning"] };
+function showPitch(id, amount) {
+  const s = find(id); if (!s) return;
+  const seen = state.research[id] || [], mine = backed(id), max = Math.floor(Math.min(s.ask, state.cash));
+  const notes = RESEARCH_TOPICS.map((topic, i) => {
+    if (seen.includes(i)) { const [text, sig] = s.research[i], [cls, label] = SIGNAL[sig]; return `<li class="${cls}"><b>${topic}: ${label.toLowerCase()}</b><p>${esc(text)}</p></li>`; }
+    const locked = mine || seen.length >= RESEARCH_LIMIT;
+    return `<li><button class="secondary" data-research="${i}" data-id="${esc(id)}" ${locked ? "disabled" : ""}>${icon(locked ? "lock" : "search")}Check ${topic.toLowerCase()}</button></li>`;
+  }).join("");
+  const form = mine ? '<p class="note">You already back this company. It is in your portfolio.</p>'
+    : max < 10000 ? '<p class="note">You need at least $10,000 in cash to invest.</p>'
+    : `<form id="investForm" novalidate><label for="investAmount">How much will you invest? $10,000 to ${money(max)}</label><div class="invest-row"><input id="investAmount" type="number" inputmode="numeric" min="10000" max="${max}" step="any" value="${clamp(amount || max, 10000, max)}"><button class="primary" type="submit">Invest</button></div><p class="soft" id="ownershipPreview"></p></form>`;
+  openModal(`<div class="card-top">${monogram(s)}<div><h2 id="modalTitle">${esc(s.name)}</h2><span>${esc(s.sector)}, ${esc(s.stage.toLowerCase())}</span></div></div>
+    <p>${esc(s.desc)} ${esc(s.traction)}. ${esc(s.team)}.</p>
+    <dl class="terms"><div><dt>Raising</dt><dd>${fmt(s.ask)}</dd></div><div><dt>Value before investment</dt><dd>${fmt(s.valuation)}</dd></div></dl>
+    <h3>Research <span class="count">${mine ? "" : `${RESEARCH_LIMIT - seen.length} left`}</span></h3><ul class="research">${notes}</ul>${form}`);
+  if (!$("investForm")) return;
+  const own = a => 100 * a / (s.valuation + a), input = $("investAmount");
+  const preview = () => { const a = Number(input.value); $("ownershipPreview").textContent = a >= 10000 && a <= max ? `You would own about ${own(a).toFixed(2)}%.` : `Enter between $10,000 and ${money(max)}.`; };
+  input.addEventListener("input", preview); preview();
+  $("investForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const a = Number(input.value);
+    if (!(a >= 10000 && a <= max) || backed(id)) { toast(`Enter between $10,000 and ${money(max)}.`); return; }
+    state.cash -= a;
+    state.investments.push({ id, name: s.name, sector: s.sector, amount: a, value: a, ownership: own(a), since: state.quarter, failed: false,
+      quality: s.research.reduce((t, n) => t + n[1], 0), researched: seen.length });
+    state.xp += 15; logEvent(`Invested ${fmt(a)} in ${s.name}.`); save();
+    $("modal").close(); render(); toast(`You invested in ${s.name}.`);
+  });
+}
+
+/* ---------- time passing ---------- */
+// Stronger companies (higher quality) shut down less often and raise new rounds more often.
+function quarterFor(x) {
+  const r = Math.random(), fail = clamp(.055 - x.quality * .014, .012, .12), up = clamp(.09 + x.quality * .012, .04, .15);
+  if (r < fail) { x.value = 0; x.failed = true; return `${x.name} shut down`; }
+  if (r < fail + up) { x.value *= 1.3 + Math.random() * 1.2; x.ownership *= .8; return `${x.name} raised a new round, and you now own ${x.ownership.toFixed(2)}%`; }
+  if (r < fail + up + .03) { x.value *= .6; x.ownership *= .8; return `${x.name} raised money at a lower value`; }
+  const m = .92 + Math.random() * .17; x.value *= m;
+  return `${x.name} ${m >= 1 ? "up" : "down"} ${Math.abs((m - 1) * 100).toFixed(1)}%`;
+}
+
+function advance() {
+  state.quarter++;
+  const news = live().map(quarterFor);
+  state.report = news.length ? `Last quarter: ${news.join(". ")}.` : "A quarter passed. You have no active investments.";
+  news.filter(n => /shut down|raised/.test(n)).forEach(n => logEvent(n + "."));
+  state.history = [...state.history, fundValue()].slice(-80);
+  if (news.length) state.xp += 5;
+  save(); render();
+}
+
+function sell(i) {
+  const x = state.investments[i];
+  if (!x || x.failed || state.quarter - x.since < 4) return;
+  if (!confirm(`Sell your stake in ${x.name}? Buyers usually pay a bit less than paper value.`)) return;
+  const got = x.value * (.75 + Math.random() * .3);
+  state.cash += got; state.exits++; if (got >= x.amount * 2) state.wins++;
+  state.investments.splice(i, 1); logEvent(`Sold ${x.name} for ${fmt(got)} after investing ${fmt(x.amount)}.`);
+  state.history[state.history.length - 1] = fundValue();
+  save(); render(); toast("You sold for " + fmt(got));
+}
+
+/* ---------- new startups ---------- */
+const IDEAS = { "AI & Software": "Software that cuts paperwork for small repair shops.", "Healthcare": "Appointment and follow-up tools for small clinics.", "Climate": "Sensors that catch water leaks in apartment buildings.", "Fintech": "Simple invoicing and payments for freelancers.", "Consumer": "Repairable everyday products sold directly to buyers.", "Education": "Short practice sessions for adults learning job skills." };
+function generate() {
+  const used = new Set([...startups().map(s => s.name), ...state.investments.map(x => x.name)]);
+  const free = ["Bright", "Orbit", "Pioneer", "Atlas", "Nova", "Summit", "Harbor", "Juniper"].flatMap(a => ["Labs", "Works", "Systems", "Network", "Studio", "Collective"].map(b => `${a} ${b}`)).filter(n => !used.has(n));
+  if (!free.length) return toast("No new startups right now.");
+  const name = pick(free), sector = pick(SECTORS), ask = 25000 * (6 + Math.floor(Math.random() * 34));
+  state.generated.unshift({ id: "gen" + Date.now(), name, sector, stage: "Seed", desc: IDEAS[sector], ask, valuation: ask * (5 + Math.floor(Math.random() * 6)),
+    traction: pick(["20 customer interviews", "3 unpaid pilots", "$2K in monthly revenue", "300 waitlist signups"]), team: pick(["1 founder", "2 founders", "3 founders"]), research: randomNotes() });
+  state.generated = state.generated.slice(0, 12);
+  $("searchInput").value = ""; $("sectorFilter").value = "All";
+  save(); drawStartups(); toast(name + " is now pitching.");
+}
+
+/* ---------- quizzes, report card, walkthrough ---------- */
+function showQuiz(i) {
+  openModal(`<h2 id="modalTitle">${lessons[i].title}</h2><form id="quizForm">${QUIZZES[i].map(([q, choices], n) =>
+    `<fieldset><legend>${q}</legend>${choices.map((c, k) => `<label class="choice"><input type="radio" name="q${n}" value="${k}" required><span>${c}</span></label>`).join("")}</fieldset>`).join("")}
+    <p class="note" id="quizResult" hidden></p><button class="primary" type="submit">Check answers</button></form>`);
+  $("quizForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const form = new FormData(e.target);
+    const right = QUIZZES[i].filter(([, , answer], n) => Number(form.get("q" + n)) === answer).length, total = QUIZZES[i].length;
+    const result = $("quizResult"); result.hidden = false;
+    if (right < total) { result.textContent = `${right} of ${total} right. Check the lesson and try again.`; return; }
+    const first = !state.completed.includes(i);
+    if (first) { state.completed.push(i); state.xp += 25; save(); render(); }
+    result.textContent = first ? "All correct. You earned 25 XP." : "All correct.";
+  });
+}
+
+function reportCard() {
+  const multiple = fundValue() / FUND, inv = state.investments, years = Math.floor((state.quarter - 1) / 4);
+  const made = inv.length + state.exits;
+  if (!made) return openModal('<h2 id="modalTitle">No grade yet</h2><p>Invest in at least one company first.</p>');
+  const sectors = new Set(live().map(x => x.sector)).size;
+  const parts = [
+    ["Returns", clamp(Math.round((multiple - .8) * 100), 0, 40), 40, `Fund is at ${multiple.toFixed(2)}x`],
+    ["Spread", Math.min(sectors * 5, 20), 20, `${sectors} industr${sectors === 1 ? "y" : "ies"} right now`],
+    ["Research", inv.length ? Math.round(20 * inv.reduce((a, x) => a + x.researched, 0) / (inv.length * RESEARCH_LIMIT)) : 0, 20, "Checks done before investing"],
+    ["Reserves", Math.round(20 * Math.min(state.cash / (FUND * .3), 1)), 20, `${fmt(state.cash)} held back`]
+  ];
+  const score = parts.reduce((a, p) => a + p[1], 0), grade = score >= 85 ? "A" : score >= 70 ? "B" : score >= 55 ? "C" : score >= 40 ? "D" : "F";
+  openModal(`<h2 id="modalTitle">Fund report card</h2><div class="grade"><b>${grade}</b><span>${score} of 100 after ${years} year${years === 1 ? "" : "s"}</span></div>
+    ${parts.map(([name, got, max, why]) => `<div class="alloc"><div><span>${name}. ${why}</span><b>${got}/${max}</b></div><div class="bar"><i style="width:${100 * got / max}%"></i></div></div>`).join("")}
+    <p class="soft">This grade is only for the game. Real funds are judged over about ten years.</p>`);
+}
+
+const TOUR = [
+  ["You run a fund", "You start with $10 million of pretend money. Your job is to grow it by backing young companies."],
+  ["Research, then invest", "Each pitch lets you check two things: founders, customers, money or competition. Pick well, because warning signs matter."],
+  ["Move time forward", "On the Portfolio page, advance a quarter at a time. Some companies grow and some shut down. After a year you can sell a stake."]
+];
+function tour(step = 0) {
+  const [title, text] = TOUR[step], last = step === TOUR.length - 1;
+  openModal(`<h2 id="modalTitle">${title}</h2><p>${text}</p><div class="tour-foot"><span class="soft">${step + 1} of ${TOUR.length}</span><button class="primary" id="tourNext">${last ? "Start playing" : "Next"}</button></div>`);
+  $("tourNext").addEventListener("click", () => last ? $("modal").close() : tour(step + 1));
+}
+
+/* ---------- theme and install ---------- */
+const dark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+const themeIcon = () => $("themeBtn").innerHTML = icon(dark() ? "sun" : "moon");
+$("themeBtn").addEventListener("click", () => {
+  const next = dark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("venturelab-theme", next); } catch {}
+  themeIcon();
+});
+
+let installPrompt;
+const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+if (installed) $("installBtn").hidden = true;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; });
+addEventListener("appinstalled", () => $("installBtn").hidden = true);
+$("installBtn").addEventListener("click", async () => {
+  if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; return; }
+  openModal(`<h2 id="modalTitle">Add VentureLab to your device</h2><h3>iPhone or iPad</h3><p>Open this page in Safari, tap the Share button, then Add to Home Screen.</p><h3>Android</h3><p>Open this page in Chrome, tap the three-dot menu, then Install app or Add to Home screen.</p><h3>Computer</h3><p>In Chrome or Edge, use the install icon in the address bar.</p>`);
+});
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const hit = sel => e.target.closest(sel);
+  let el;
+  if ((el = hit("[data-view]"))) go(el.dataset.view);
+  else if ((el = hit("[data-go]"))) go(el.dataset.go);
+  else if ((el = hit("[data-detail]"))) showPitch(el.dataset.detail);
+  else if ((el = hit("[data-research]"))) {
+    const id = el.dataset.id, seen = state.research[id] || [], amount = $("investAmount") && Number($("investAmount").value);
+    if (seen.length < RESEARCH_LIMIT) { state.research[id] = [...seen, Number(el.dataset.research)]; save(); showPitch(id, amount); }
+  }
+  else if ((el = hit("[data-quiz]"))) showQuiz(Number(el.dataset.quiz));
+  else if ((el = hit("[data-exit]"))) sell(Number(el.dataset.exit));
+  else if ((el = hit("[data-remove]"))) { state.investments.splice(Number(el.dataset.remove), 1); save(); render(); }
+});
+$("searchInput").addEventListener("input", drawStartups);
+$("sectorFilter").addEventListener("change", drawStartups);
+$("generateBtn").addEventListener("click", generate);
+$("advanceBtn").addEventListener("click", advance);
+$("reportBtn").addEventListener("click", reportCard);
+$("tourBtn").addEventListener("click", () => tour());
+$("closeDialog").addEventListener("click", () => $("modal").close());
+$("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").close(); });
+$("exportBtn").addEventListener("click", () => {
+  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+  a.href = url; a.download = "venturelab-save.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async e => {
+  try {
+    const data = JSON.parse(await e.target.files[0].text());
+    if (typeof data.cash !== "number" || !Array.isArray(data.investments)) throw new Error();
+    state = normalize(data); earned = null; save(); render(); toast("Save imported.");
+  } catch { toast("That file is not a VentureLab save."); }
+  e.target.value = "";
+});
+$("resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset all game progress saved in this browser?")) return;
+  state = fresh(); state.seenTour = true; earned = null; save(); Mentor.clear(); render(); toast("Game reset.");
+});
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+
+Mentor.init(() => ({ quarter: state.quarter, cash: Math.round(state.cash), lessonsPassed: state.completed.length,
+  investments: state.investments.map(x => ({ name: x.name, sector: x.sector, invested: Math.round(x.amount), value: Math.round(x.value), ownership: +x.ownership.toFixed(2), shutDown: x.failed })) }));
+themeIcon(); render();
+if (!state.seenTour) { state.seenTour = true; save(); tour(); }
 })();

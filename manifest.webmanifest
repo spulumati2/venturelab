@@ -1,16 +1,16 @@
 {
-  "name": "VentureLab \u2014 Learn to Invest",
+  "name": "VentureLab: learn to invest",
   "short_name": "VentureLab",
+  "description": "Run a pretend $10M venture fund.",
+  "id": "./",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6f8",
-  "theme_color": "#101b2b",
+  "background_color": "#f7f4ec",
+  "theme_color": "#17392c",
   "icons": [
-    {
-      "src": "assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

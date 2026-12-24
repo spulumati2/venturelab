@@ -22,6 +22,20 @@ const Mentor = (() => {
     return "The built-in helper only knows a few topics: valuation, ownership, dilution, due diligence, exits and your portfolio.";
   }
 
+  // Models sometimes add markdown. Show it as plain text.
+  const tidy = t => t.replace(/\*\*(.*?)\*\*/g, "$1").replace(/^#+\s*/gm, "").replace(/^\s*[*-]\s+/gm, "• ").trim();
+  const START = ["How does dilution work?", "What should I check before investing?", "Review my portfolio"];
+  const FOLLOW = ["Give me an example", "Explain that more simply", "How does that apply to my portfolio?"];
+
+  function chips(list) {
+    $("chips").replaceChildren(...list.map(text => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = text;
+      b.addEventListener("click", () => ask(text));
+      return b;
+    }));
+  }
+
   function bubble(text, who) {
     const d = document.createElement("div");
     d.className = "bubble " + who;
@@ -38,7 +52,10 @@ const Mentor = (() => {
     const mine = run;
     bubble(q, "user");
     history.push({ role: "user", content: q });
-    const pending = bubble("Thinking…", "assistant");
+    chips([]);
+    const pending = bubble("", "assistant typing");
+    pending.innerHTML = "<i></i><i></i><i></i>";
+    pending.setAttribute("aria-label", "Writing an answer");
     let answer;
     if (url()) {
       try {
@@ -52,18 +69,21 @@ const Mentor = (() => {
         answer = "I couldn't reach the AI just now, so here is the built-in answer.\n\n" + builtIn(q);
       }
     } else answer = builtIn(q);
-    busy = false; $("sendBtn").disabled = false;
     if (mine !== run) return; // chat was cleared while waiting
-    pending.textContent = answer;
+    busy = false; $("sendBtn").disabled = false;
+        pending.className = "bubble assistant";
+    pending.removeAttribute("aria-label");
+    pending.textContent = tidy(answer);
+    chips(FOLLOW);
     history.push({ role: "assistant", content: answer });
     $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
   }
 
-  function clear() { run++; history = []; $("chatMessages").textContent = ""; bubble(HELLO, "assistant"); }
+  function clear() { run++; history = []; busy = false; $("sendBtn").disabled = false; $("chatMessages").textContent = ""; bubble(HELLO, "assistant"); chips(START); }
 
   function init(gameSnapshot) {
     getGame = gameSnapshot;
-    $("chatMode").textContent = url() ? "AI mode" : "Built-in answers · AI not set up yet";
+    $("chatMode").textContent = url() ? "About venture capital and your game" : "Built-in answers only";
     $("mentorForm").addEventListener("submit", e => { e.preventDefault(); ask($("mentorInput").value); });
     $("clearChat").addEventListener("click", clear);
     clear();

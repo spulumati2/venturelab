@@ -1,3 +1,3 @@
 // Paste your Cloudflare Worker address between the quotes to turn the AI on.
 // Leave it empty and the chat uses the built-in answers.
-window.VENTURELAB_AI_URL = "";
+window.VENTURELAB_AI_URL = "https://venturelab-ai.emailsridama.workers.dev/";

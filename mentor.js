@@ -60,7 +60,7 @@ const Mentor = (() => {
     if (url()) {
       try {
         const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
-        const res = await fetch(url(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-8), game: getGame() }), signal: stop.signal });
+        const res = await fetch(url(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-8), game: { ...getGame(), replyLanguage: document.documentElement.lang === "es" ? "Spanish" : "English" } }), signal: stop.signal });
         clearTimeout(timer);
         const data = await res.json();
         if (!res.ok || !data.reply) throw new Error();

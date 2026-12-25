@@ -181,7 +181,7 @@ function startMarket() {
     [$("readMore").textContent, $("readMore").href] = mode.read;
     $("lessonGrid").innerHTML = mode.lessons.map((l, i) => {
       const done = state.passed.includes(i);
-      return `<article class="lesson ${done ? "done" : ""}"><h3>${l.title}</h3><p>${l.summary}</p><details><summary>Read the lesson</summary><p>${l.body}</p></details><button class="${done ? "ghost" : "secondary"}" data-quiz="${i}">${done ? icon("check") + "Passed. Retake quiz" : "Take the quiz"}</button></article>`;
+      return `<article class="lesson ${done ? "done" : ""}"><h2>${l.title}</h2><p>${l.summary}</p><details><summary>Read the lesson</summary><p>${l.body}</p></details><button class="${done ? "ghost" : "secondary"}" data-quiz="${i}">${done ? icon("check") + "Passed. Retake quiz" : "Take the quiz"}</button></article>`;
     }).join("");
   }
 

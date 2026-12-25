@@ -239,3 +239,5 @@ main.page .brand{display:block;padding:0 0 20px;text-decoration:none}main.page h
 #find{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 14px;margin-bottom:18px}
 .glossary{columns:2 280px;column-gap:28px;margin:0}.glossary div{break-inside:avoid;border-top:1px solid var(--line);padding:10px 0}.glossary dt{font:600 1.1rem Fraunces,Georgia,serif}.glossary dd{margin:0;color:var(--soft)}
 main.page .table th:not(:first-child),main.page .table td:not(:first-child){text-align:left}
+.learn-top{margin-bottom:18px}.learn-top p{margin:0 0 6px}.learn-top .bar{max-width:320px;margin-bottom:10px}
+.accounts h2{font-size:1.35rem}.accounts td a{font-weight:650}.accounts.panel{margin-top:26px}

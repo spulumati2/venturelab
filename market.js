@@ -175,6 +175,10 @@ function startMarket() {
   }
 
   function drawLessons() {
+    const passed = state.passed.length, all = mode.lessons.length;
+    $("learnCount").textContent = `${passed} of ${all} quizzes passed`;
+    $("learnBar").style.width = `${passed / all * 100}%`;
+    [$("readMore").textContent, $("readMore").href] = mode.read;
     $("lessonGrid").innerHTML = mode.lessons.map((l, i) => {
       const done = state.passed.includes(i);
       return `<article class="lesson ${done ? "done" : ""}"><h3>${l.title}</h3><p>${l.summary}</p><details><summary>Read the lesson</summary><p>${l.body}</p></details><button class="${done ? "ghost" : "secondary"}" data-quiz="${i}">${done ? icon("check") + "Passed. Retake quiz" : "Take the quiz"}</button></article>`;

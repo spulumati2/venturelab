@@ -227,3 +227,5 @@ a.ghost,a.nav{text-decoration:none}
 .terms dd{font-size:1.2rem}
 @media(max-width:760px){#dialogContent .invest-row button{flex:1 1 40%}}
 @media(max-width:400px){.stat-row>div{min-width:0}.stat-row strong{font-size:1.2rem}}
+#dialogContent .card-top>div{min-width:0}
+@media(max-width:400px){#dialogContent h2{font-size:1.35rem}#dialogContent .ticker{min-width:46px}}

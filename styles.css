@@ -211,3 +211,11 @@ a.ghost,a.nav{text-decoration:none}
 @media(max-width:760px){.invest-row{flex-wrap:wrap}.invest-row input{flex:1 1 100%}.invest-row button{flex:1}}
 #timeBar .primary{width:auto}
 #worthChart .chart{max-height:300px}
+/* real markets */
+.picker.wide{max-width:1080px}a.brand{text-decoration:none}
+.real-link{display:flex;gap:16px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:18px 20px;text-decoration:none;margin:-18px 0 32px}.real-link:hover{border-color:var(--amber)}.real-link b{display:block;font:600 1.15rem Fraunces,Georgia,serif}.real-link .icon{width:26px;height:26px}
+.tv.overview{height:520px}.tv.chartbox{height:500px}
+.tv .tradingview-widget-container,.tv .tradingview-widget-container__widget{height:100%;width:100%}
+.tv .tradingview-widget-container{display:flex;flex-direction:column}.tv .tradingview-widget-container__widget{flex:1;min-height:0}
+.tradingview-widget-copyright{font-size:13px;color:var(--soft);padding-top:6px}
+.rates{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));column-gap:24px}.rates li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;font-variant-numeric:tabular-nums}

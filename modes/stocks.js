@@ -42,7 +42,7 @@ MODES.stocks = spotMode({
   assets: STOCKS.map(([t, name, sector, price, vol, desc]) => ({ t, name, sector, price, vol, desc })),
   index: { t: "VLX", name: "VentureLab Index Fund", sector: "All industries", desc: "Equal parts of all twelve companies." },
   move(prices, s, withNews) {
-    const news = [], market = .0015 + Kit.rand() * .014, sectors = {}, next = {};
+    const news = [], market = .0028 + Kit.rand() * .014, sectors = {}, next = {};
     let shared = 0, total = 0;
     if (withNews && Math.random() < .12) { const [text, move] = Kit.pick(MARKET_NEWS); shared = move; news.push(text); }
     this.assets.forEach(a => {

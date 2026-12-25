@@ -226,3 +226,4 @@ a.ghost,a.nav{text-decoration:none}
 #dialogContent .invest-row{flex-wrap:wrap}#dialogContent .invest-row input{min-width:110px}
 .terms dd{font-size:1.2rem}
 @media(max-width:760px){#dialogContent .invest-row button{flex:1 1 40%}}
+@media(max-width:400px){.stat-row>div{min-width:0}.stat-row strong{font-size:1.2rem}}

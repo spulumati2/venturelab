@@ -4,14 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#17392c">
-  <meta name="description" content="Run a pretend $10M venture fund. Research startups, invest, and see how your picks turn out.">
+  <title>Venture capital game | VentureLab</title>
+  <meta name="description" content="Run a pretend $10 million venture fund. Research startups, invest and see how your picks turn out. Free, no sign-up.">
+  <link rel="canonical" href="https://venturelab.pages.dev/vc">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://venturelab.pages.dev/">
-  <meta property="og:title" content="VentureLab: learn to invest">
-  <meta property="og:description" content="Run a pretend $10M venture fund and see how your picks turn out.">
+  <meta property="og:site_name" content="VentureLab">
+  <meta property="og:url" content="https://venturelab.pages.dev/vc">
+  <meta property="og:title" content="Venture capital game | VentureLab">
+  <meta property="og:description" content="Run a pretend $10 million venture fund. Research startups, invest and see how your picks turn out. Free, no sign-up.">
   <meta property="og:image" content="https://venturelab.pages.dev/assets/share.png">
   <meta name="twitter:card" content="summary_large_image">
-  <title>VentureLab: venture capital</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -68,7 +70,7 @@
 
     <section id="portfolio" class="view">
       <div class="stat-row"><div><span>Cash</span><strong id="cashPortfolio"></strong></div><div><span>Invested</span><strong id="investedMetric"></strong></div><div><span>Paper value</span><strong id="paperMetric"></strong></div><div><span>Gain or loss</span><strong id="gainMetric"></strong></div></div>
-      <div class="toolbar"><button class="primary" id="advanceBtn"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>Advance one quarter</button><div><button class="ghost" id="exportBtn">Export save</button><button class="ghost" id="importBtn">Import save</button><button class="ghost" id="resetBtn"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
+      <div class="toolbar"><button class="primary" id="advanceBtn"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>Advance one quarter</button><div><button class="ghost" id="shareBtn">Share my result</button><button class="ghost" id="exportBtn">Export save</button><button class="ghost" id="importBtn">Import save</button><button class="ghost" id="resetBtn"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
       <div id="quarterReport" class="quarter-report" role="status" hidden></div>
       <div class="two-col wide-left">
         <article class="panel"><h3>Fund value over time</h3><div id="chart"></div></article>
@@ -132,6 +134,7 @@
   <script src="data.js"></script>
   <script src="lessons.js"></script>
   <script src="mentor.js"></script>
+  <script src="share.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

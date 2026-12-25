@@ -307,6 +307,7 @@ function tour(step = 0) {
 }
 
 /* ---------- theme and install ---------- */
+$("shareBtn").addEventListener("click", () => shareResult(`My VentureLab fund is worth ${fmt(fundValue())} after ${state.quarter - 1} quarters. I started with $10M. Can you beat it?`, "vc.html", toast));
 const dark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
 const themeIcon = () => $("themeBtn").innerHTML = icon(dark() ? "sun" : "moon");
 $("themeBtn").addEventListener("click", () => {

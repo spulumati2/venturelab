@@ -270,6 +270,14 @@ function startMarket() {
   $("heldLabel").textContent = mode.heldLabel || "Invested";
   $("benchTitle").textContent = `You against the ${mode.benchName.toLowerCase()}`;
 
+  $("shareBtn").addEventListener("click", () => {
+    const change = worth() / mode.start - 1;
+    shareResult(`My VentureLab ${mode.title.toLowerCase()} account is ${change >= 0 ? "up" : "down"} ${Math.abs(change * 100).toFixed(1)}% after ${state.week - 1} ${period}s. Can you beat it?`, `market.html?m=${mode.id}`, toast);
+  });
+  $("market").insertAdjacentHTML("afterbegin", `<details class="how panel"><summary>How to play</summary><ol>${[mode.listHint, `Press Next ${period} to move time forward and read the headlines.`, `Open Portfolio to compare your account with the ${mode.benchName.toLowerCase()}.`, "Read the lessons and take the quizzes. All money here is pretend."].map(t => `<li>${t}</li>`).join("")}</ol></details>`);
+  document.querySelector('link[rel="canonical"]').href = `https://venturelab.pages.dev/market?m=${mode.id}`;
+  document.querySelector('meta[name="description"]').content = `${mode.title}: ${mode.listHint} Free practice with pretend money.`;
+
   const answers = q => {
     const t = q.toLowerCase();
     if (/portfolio|account/.test(t)) return `You have ${money(state.cash)} in cash and ${mode.count(state)} position(s). Your account is worth ${money(worth())}.`;

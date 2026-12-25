@@ -229,3 +229,13 @@ a.ghost,a.nav{text-decoration:none}
 @media(max-width:400px){.stat-row>div{min-width:0}.stat-row strong{font-size:1.2rem}}
 #dialogContent .card-top>div{min-width:0}
 @media(max-width:400px){#dialogContent h2{font-size:1.35rem}#dialogContent .ticker{min-width:46px}}
+/* start here, how to play, glossary, teacher page */
+.start{margin-top:26px}.start h2{font-size:1.35rem}.start ol{list-style:none;counter-reset:s;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.start li{counter-increment:s;border-top:3px solid var(--amber);padding-top:10px}.start li::before{content:counter(s);font:600 1.4rem Fraunces,Georgia,serif;margin-right:8px}.start li a{font-weight:650}.start li span{display:block;color:var(--soft);font-size:.92rem}
+.start p{margin:0;font-size:.93rem}
+.how summary{cursor:pointer;font-weight:620}.how ol{margin:10px 0 0;padding-left:20px}.how.panel{padding:14px 18px}
+.share-row{display:flex;justify-content:flex-end;margin-bottom:12px}
+main.page .brand{display:block;padding:0 0 20px;text-decoration:none}main.page h1{margin-bottom:16px}main.page h2{font-size:1.35rem;margin-top:1.4em}main.page footer{margin-top:28px}
+#find{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 14px;margin-bottom:18px}
+.glossary{columns:2 280px;column-gap:28px;margin:0}.glossary div{break-inside:avoid;border-top:1px solid var(--line);padding:10px 0}.glossary dt{font:600 1.1rem Fraunces,Georgia,serif}.glossary dd{margin:0;color:var(--soft)}
+main.page .table th:not(:first-child),main.page .table td:not(:first-child){text-align:left}

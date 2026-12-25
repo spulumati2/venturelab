@@ -1,8 +1,8 @@
 // Pages and code: network first, so updates show right away. Fonts and icons: cache first.
-const CACHE = 'venturelab-v10';
+const CACHE = 'venturelab-v11';
 const FILES = ['./', './index.html', './vc.html', './market.html', './stocks.html', './real.html', './real.js', './market.js', './boot.js',
   './modes/stocks.js', './modes/bonds.js', './modes/crypto.js', './modes/fx.js', './modes/property.js', './modes/derivatives.js',
-  './theme.js', './styles.css', './config.js', './data.js', './lessons.js', './mentor.js', './app.js', './manifest.webmanifest', './privacy.html',
+  './theme.js', './styles.css', './config.js', './data.js', './lessons.js', './mentor.js', './app.js', './manifest.webmanifest', './privacy.html', './share.js', './glossary.html', './teach.html',
   './assets/icon.svg', './assets/icon-192.png', './assets/fonts/fraunces-latin-wght-normal.woff2', './assets/fonts/inter-latin-wght-normal.woff2'];
 
 // Cloudflare redirects page.html to /page, and a redirected response cannot be replayed for a page load.

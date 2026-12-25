@@ -241,3 +241,10 @@ main.page .brand{display:block;padding:0 0 20px;text-decoration:none}main.page h
 main.page .table th:not(:first-child),main.page .table td:not(:first-child){text-align:left}
 .learn-top{margin-bottom:18px}.learn-top p{margin:0 0 6px}.learn-top .bar{max-width:320px;margin-bottom:10px}
 .accounts h2{font-size:1.35rem}.accounts td a{font-weight:650}.accounts.panel{margin-top:26px}
+/* panel and card headings are second level, sized like the old third level */
+.panel>h2,.section-heading>h2,.lesson>h2,.startup-card h2{font-size:1.25rem}
+.start.panel>h2,.accounts.panel>h2{font-size:1.35rem}
+/* amber text needs to be darker on light backgrounds */
+.page .brand b,.picker .brand b,.guide-number,.grade b{color:#8f5a0a}
+:root[data-theme="dark"] :is(.page .brand b,.picker .brand b,.guide-number,.grade b){color:var(--amber)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.page .brand b,.picker .brand b,.guide-number,.grade b){color:var(--amber)}}

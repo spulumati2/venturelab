@@ -27,8 +27,8 @@
           next[a.t] = Math.max(.05, p);
           return;
         }
-        let r = .001 + mood + shared + rand() * a.vol * .6;
-        if (withNews && a.t === "PUP" && Math.random() < .05) { const up = Math.random() < .5; r += up ? .45 : -.45; news.push(up ? "A viral post sends PupCoin soaring" : "Interest in PupCoin fades and it drops sharply"); }
+        let r = -.0012 + mood + shared + rand() * a.vol * .6;
+        if (withNews && a.t === "PUP" && Math.random() < .05) { const up = Math.random() < .5; r += up ? .36 : -.36; news.push(up ? "A viral post sends PupCoin soaring" : "Interest in PupCoin fades and it drops sharply"); }
         next[a.t] = Math.max(a.price * .01, prices[a.t] * Math.exp(Math.max(r, -.9)));
         total += next[a.t] / prices[a.t] - 1;
       });

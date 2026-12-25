@@ -1,4 +1,4 @@
-// Every company, headline and price here is made up.
+// Stock market. Every company, headline and price here is made up.
 // [ticker, name, industry, starting price, weekly swing, what it does]
 const STOCKS = [
   ["PXL", "Pixelworks", "Technology", 142, .045, "Makes design software."],
@@ -33,3 +33,26 @@ const STOCK_LESSONS = [
   { title: "News and timing", summary: "Why headlines are hard to trade.", body: "Prices move when news surprises people. By the time you read a headline, the price has usually changed already. Buying just because a stock went up, or selling in a panic, often hurts. Deciding how long you plan to hold before you buy can help.",
     quiz: [["In this game, when you see a headline, the price has:", ["Not moved yet", "Already moved", "Stopped forever"], 1], ["A stock rose last week. Will it rise again?", ["Certainly", "There is no way to know from that alone", "Never"], 1]] }
 ];
+
+MODES.stocks = spotMode({
+  id: "stocks", title: "Stock market", start: 100000, unitsName: "Shares", benchName: "Index fund", heldLabel: "In shares",
+  listHint: "Pick a company to see its chart and trade.",
+  about: "Buy shares of made-up companies. VLX is an index fund of equal parts of all twelve. No fees or dividends.",
+  questions: ["What is an index fund?", "Why should I spread my money?", "Review my portfolio"], lessons: STOCK_LESSONS,
+  assets: STOCKS.map(([t, name, sector, price, vol, desc]) => ({ t, name, sector, price, vol, desc })),
+  index: { t: "VLX", name: "VentureLab Index Fund", sector: "All industries", desc: "Equal parts of all twelve companies." },
+  move(prices, s, withNews) {
+    const news = [], market = .0015 + Kit.rand() * .014, sectors = {}, next = {};
+    let shared = 0, total = 0;
+    if (withNews && Math.random() < .12) { const [text, move] = Kit.pick(MARKET_NEWS); shared = move; news.push(text); }
+    this.assets.forEach(a => {
+      sectors[a.sector] ??= Kit.rand() * .012;
+      let r = market + shared + sectors[a.sector] + Kit.rand() * a.vol * .75;
+      if (withNews && Math.random() < .045) { const [text, move] = Kit.pick(NEWS); r += move; news.push(text.replace("{name}", a.name)); }
+      next[a.t] = Math.max(1, prices[a.t] * (1 + Math.max(r, -.5)));
+      total += next[a.t] / prices[a.t] - 1;
+    });
+    next.VLX = Math.max(1, prices.VLX * (1 + total / this.assets.length));
+    return { next, news };
+  }
+});

@@ -7,7 +7,7 @@ Only discuss investing, financial markets, business and this game. Politely decl
 Never give real investment advice or predict prices. If you are unsure, say so.
 The player's game data says which mode they are in. If it has no mode, they are in venture capital.
 Venture capital mode: the fund starts at $10M; companies can shut down or raise rounds that dilute ownership; a stake can be sold after 4 quarters.
-Stock market mode: the account starts at $100,000; time moves in weeks; VLX is an index fund of equal parts of twelve stocks; there are no fees or dividends.`;
+Every other mode is a market game: stock market, bonds, crypto, currencies and commodities, real estate, or options and futures. Its rules are in the "about" field of the game data.`;
 
 export default {
   async fetch(request, env) {

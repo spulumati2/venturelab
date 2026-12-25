@@ -1,0 +1,152 @@
+// Options and futures on made-up companies and goods.
+(() => {
+  const { money, signed, pct, tone, rand, num, series, back, facts, chart, orderForm } = Kit;
+  const stocks = [["PXL", "Pixelworks", 142, .045], ["CLDR", "Calder Chips", 88, .06], ["VOLT", "Voltway Motors", 205, .075], ["WATR", "Clearwater Utility", 82, .014]]
+    .map(([t, name, price, vol]) => ({ t, name, price, vol }));
+  // ticker, name, start price, weekly swing, units in one contract
+  const goods = [["OIL", "Oil futures", 78, .038, 500], ["GOLD", "Gold futures", 2000, .018, 20], ["WHT", "Wheat futures", 6, .034, 5000]]
+    .map(([t, name, price, vol, size]) => ({ t, name, price, vol, size }));
+  const all = [...stocks, ...goods], info = Object.fromEntries(all.map(a => [a.t, a]));
+  const SIZE = 100, R = .04, DEPOSIT = .1, FLOOR = .07;
+  const price = (s, t) => s.history[t].at(-1);
+
+  // Black-Scholes, the standard textbook option price.
+  const cdf = x => { const k = 1 / (1 + .2316419 * Math.abs(x)); const d = .3989423 * Math.exp(-x * x / 2) * k * (.3193815 + k * (-.3565638 + k * (1.781478 + k * (-1.821256 + k * 1.330274)))); return x > 0 ? 1 - d : d; };
+  function premium(type, spot, strike, weeks, weekly) {
+    if (weeks <= 0) return Math.max(0, type === "call" ? spot - strike : strike - spot);
+    const t = weeks / 52, v = weekly * Math.sqrt(52), d1 = (Math.log(spot / strike) + (R + v * v / 2) * t) / (v * Math.sqrt(t)), d2 = d1 - v * Math.sqrt(t);
+    const call = spot * cdf(d1) - strike * Math.exp(-R * t) * cdf(d2);
+    return Math.max(.01, type === "call" ? call : call - spot + strike * Math.exp(-R * t));
+  }
+  const worthOf = (s, o) => premium(o.type, price(s, o.t), o.strike, o.expiry - s.week, info[o.t].vol) * SIZE;
+  const label = o => `${o.t} ${money(o.strike)} ${o.type}`;
+
+  function move(s) {
+    const market = .001 + rand() * .012;
+    let total = 0;
+    all.forEach(a => {
+      const old = price(s, a.t), stock = !a.size;
+      const next = old * Math.exp((stock ? market : Math.log(a.price / old) * .012) + rand() * a.vol);
+      s.history[a.t] = [...s.history[a.t], next].slice(-261);
+      if (stock) total += next / old - 1;
+    });
+    s.history.IDX = [...s.history.IDX, s.history.IDX.at(-1) * (1 + total / stocks.length)].slice(-261);
+  }
+
+  let pick = { weeks: 8, type: "call", off: 0 };
+
+  MODES.derivatives = {
+    id: "derivatives", title: "Options and futures", start: 100000, benchName: "Share index", heldLabel: "In positions",
+    listTitle: "What you can trade", listHint: "These are the riskiest tools in the app. Read the lessons first.",
+    about: "Buy call and put options (100 shares per contract) on four made-up stocks, priced with Black-Scholes. They expire after 4, 8 or 13 weeks. Go long or short futures on oil, gold or wheat with a 10% deposit, settled weekly, with a margin call below 7%.",
+    questions: ["What is a call option?", "What is a margin call?", "Review my portfolio"],
+    fresh() {
+      const s = { options: [], futures: [], history: { IDX: [100] } };
+      all.forEach(a => s.history[a.t] = [a.price]);
+      for (let i = 0; i < 52; i++) move(s);
+      all.forEach(a => { const k = a.price / price(s, a.t); s.history[a.t] = s.history[a.t].map(v => v * k); });
+      s.indexStart = s.history.IDX.at(-1);
+      return s;
+    },
+    valid: d => d.history && series(d.history.IDX) && all.every(a => series(d.history[a.t])),
+    restore: d => ({
+      history: d.history, indexStart: num(d.indexStart) || d.history.IDX.at(-1),
+      options: (Array.isArray(d.options) ? d.options : []).filter(o => o && info[o.t] && (o.type === "call" || o.type === "put") && o.strike > 0 && o.n >= 1).map(o => ({ t: o.t, type: o.type, strike: +o.strike, expiry: num(o.expiry), n: Math.floor(o.n), cost: num(o.cost) })),
+      futures: (Array.isArray(d.futures) ? d.futures : []).filter(f => f && info[f.t]?.size && (f.dir === 1 || f.dir === -1) && f.n >= 1 && Number.isFinite(f.margin)).map(f => ({ t: f.t, dir: f.dir, n: Math.floor(f.n), margin: f.margin, paid: num(f.paid) }))
+    }),
+    advance(s) {
+      const before = Object.fromEntries(all.map(a => [a.t, price(s, a.t)]));
+      move(s);
+      const news = [], week = s.week + 1;
+      s.options = s.options.filter(o => {
+        if (o.expiry > week) return true;
+        const value = premium(o.type, price(s, o.t), o.strike, 0) * SIZE * o.n;
+        s.cash += value;
+        news.push(value > 0 ? `Your ${label(o)} expired and paid ${money(value)}` : `Your ${label(o)} expired worthless. You lost the ${money(o.cost * o.n)} you paid`);
+        return false;
+      });
+      s.futures = s.futures.filter(f => {
+        const a = info[f.t], now = price(s, f.t);
+        f.margin += f.dir * f.n * a.size * (now - before[f.t]);
+        if (f.margin >= FLOOR * f.n * a.size * now) return true;
+        s.cash += f.margin;
+        news.push(`Margin call: your ${a.name.toLowerCase()} position was closed, ${f.margin >= 0 ? `returning ${money(f.margin)}` : `and you owed a further ${money(-f.margin)}`}`);
+        return false;
+      });
+      return news;
+    },
+    value: s => s.options.reduce((v, o) => v + worthOf(s, o) * o.n, 0) + s.futures.reduce((v, f) => v + f.margin, 0),
+    bench: (s, n) => s.history.IDX.slice(-n),
+    count: s => s.options.length + s.futures.length,
+    list: s => [
+      { title: "Options on shares", rows: stocks.map(a => ({ id: a.t, tag: a.t, name: a.name, sub: "Share price. Buy calls or puts", price: money(price(s, a.t)), change: back(s.history[a.t]) })) },
+      { title: "Futures", rows: goods.map(a => ({ id: a.t, tag: a.t, index: true, name: a.name, sub: `One contract is ${a.size.toLocaleString("en-US")} units`, price: money(price(s, a.t)), change: back(s.history[a.t]) })) }
+    ],
+    holdings: s => ({ head: ["Position", "Contracts", "Ends", "Value now", "Gain or loss"], rows: [
+      ...s.options.map(o => { const v = worthOf(s, o) * o.n, diff = v - o.cost * o.n; return { id: o.t, name: label(o), cells: [o.n, `Week ${o.expiry}`, money(v), signed(diff)], diff }; }),
+      ...s.futures.map(f => { const diff = f.margin - f.paid; return { id: f.t, name: `${info[f.t].name}, ${f.dir > 0 ? "betting on a rise" : "betting on a fall"}`, cells: [f.n, "No end date", money(f.margin), signed(diff)], diff }; })
+    ] }),
+    detail(s, t) {
+      const a = info[t], p = price(s, t), data = s.history[t].slice(-53);
+      const head = `<p class="big-price">${money(p)} <small class="${tone(back(s.history[t]))}">${pct(back(s.history[t]))} this week</small></p>${chart([{ data, from: "1 year ago" }], `${a.name} price history`)}`;
+      const redraw = () => document.querySelector(`.quotes [data-asset="${t}"], .table [data-asset="${t}"]`)?.click();
+
+      if (a.size) {
+        const pos = s.futures.find(f => f.t === t), each = p * a.size, need = each * DEPOSIT;
+        return {
+          tag: t, index: true, title: a.name, sub: "An agreement settled in cash every week.",
+          body: `${head}${facts([["One contract covers", money(each)], ["Deposit per contract", money(need)], ["A 1% price move is worth", money(each / 100)], ["Closed out if deposit falls below", money(each * FLOOR)]])}
+            <p class="note">${pos ? `You hold ${pos.n} contract(s), betting on a ${pos.dir > 0 ? "rise" : "fall"}. Deposit now ${money(pos.margin)}.` : "No position yet."} Cash available: ${money(s.cash)}.</p>
+            ${pos ? `<form id="tradeForm"><input type="hidden" id="qty" value="1"><div class="invest-row"><button class="primary" type="submit" value="close">Close position</button></div><p class="soft" id="tradePreview"></p></form>` : orderForm({ label: "Number of contracts", buy: "Bet on a rise", sell: "Bet on a fall", canSell: true })}`,
+          max: () => Math.floor(Math.max(0, s.cash) / need),
+          preview: n => pos ? "" : `Deposit needed: ${money(n * need)}. Each 1% move gains or loses ${money(n * each / 100)}. You can lose more than the deposit.`,
+          trade(side, raw) {
+            if (side === "close") { if (!pos) return { error: "No position to close." }; s.cash += pos.margin; s.futures = s.futures.filter(f => f !== pos); return { done: `Closed ${a.name.toLowerCase()} for ${signed(pos.margin - pos.paid)}` }; }
+            if (!Number.isInteger(raw) || raw < 1) return { error: "Enter a whole number." };
+            if (raw * need > s.cash) return { error: "Not enough cash for the deposit." };
+            s.cash -= raw * need;
+            s.futures.push({ t, dir: side === "buy" ? 1 : -1, n: raw, margin: raw * need, paid: raw * need });
+            return { done: `Opened ${raw} ${a.name.toLowerCase()} contract(s), betting on a ${side === "buy" ? "rise" : "fall"}` };
+          }
+        };
+      }
+
+      const strike = Number((p * (1 + pick.off)).toFixed(0)), each = premium(pick.type, p, strike, pick.weeks, a.vol) * SIZE;
+      const mine = s.options.filter(o => o.t === t);
+      const chips = (name, options) => `<div class="ranges" role="group">${options.map(([v, text]) => `<button type="button" data-opt="${name}" data-v="${v}" class="${String(pick[name]) === String(v) ? "on" : ""}" aria-pressed="${String(pick[name]) === String(v)}">${text}</button>`).join("")}</div>`;
+      return {
+        tag: t, title: a.name, sub: "Options let you bet on a rise or fall and lose no more than you pay.",
+        body: `${head}
+          ${chips("type", [["call", "Call: gains if it rises"], ["put", "Put: gains if it falls"]])}
+          ${chips("off", [[-.1, `Strike ${money(Math.round(p * .9))}`], [0, `Strike ${money(Math.round(p))}`], [.1, `Strike ${money(Math.round(p * 1.1))}`]])}
+          ${chips("weeks", [[4, "4 weeks"], [8, "8 weeks"], [13, "13 weeks"]])}
+          ${facts([["Price of one contract", money(each)], ["Most you can lose", "What you pay"], ["Breaks even at expiry", money(pick.type === "call" ? strike + each / SIZE : strike - each / SIZE)], ["Expires in", `Week ${s.week + pick.weeks}`]])}
+          <p class="note">Cash available: ${money(s.cash)}.</p>
+          ${orderForm({ label: "Number of contracts", sell: "" })}
+          ${mine.length ? `<h4>Your ${t} options</h4><ul class="history">${mine.map(o => `<li class="row"><span>${o.n} x ${money(o.strike)} ${o.type}, ${o.expiry - s.week} week(s) left, worth ${money(worthOf(s, o) * o.n)}</span><button type="button" class="secondary" data-sell="${s.options.indexOf(o)}">Sell</button></li>`).join("")}</ul>` : ""}`,
+        max: () => Math.floor(Math.max(0, s.cash) / each),
+        preview: n => `Total cost: ${money(n * each)}. If the price does not move far enough, you can lose all of it.`,
+        choose(name, v) { pick[name] = name === "type" ? v : Number(v); redraw(); },
+        sell(i) { const o = s.options[i]; if (!o) return null; const value = worthOf(s, o) * o.n; s.cash += value; s.options.splice(i, 1); return `Sold ${o.n} x ${label(o)} for ${money(value)}`; },
+        trade(side, raw) {
+          if (!Number.isInteger(raw) || raw < 1) return { error: "Enter a whole number." };
+          if (raw * each > s.cash) return { error: "Not enough cash for that many." };
+          s.cash -= raw * each;
+          s.options.push({ t, type: pick.type, strike, expiry: s.week + pick.weeks, n: raw, cost: each });
+          return { done: `Bought ${raw} x ${t} ${money(strike)} ${pick.type}` };
+        }
+      };
+    },
+    snapshot: s => ({ options: s.options.map(o => ({ company: info[o.t].name, type: o.type, strike: o.strike, contracts: o.n, weeksLeft: o.expiry - s.week, value: Math.round(worthOf(s, o) * o.n) })), futures: s.futures.map(f => ({ name: info[f.t].name, side: f.dir > 0 ? "long" : "short", contracts: f.n, deposit: Math.round(f.margin) })) }),
+    lessons: [
+      { title: "Calls and puts", summary: "The right to buy or sell at a set price.", body: "A call option is the right to buy shares at the strike price before a set date. A put is the right to sell at it. You pay a premium for that right. In this game options are settled in cash.",
+        quiz: [["A call gains when the share price:", ["Rises", "Falls"], 0], ["A put gains when the share price:", ["Rises", "Falls"], 1]] },
+      { title: "Time runs out", summary: "Why options lose value as weeks pass.", body: "An option has an end date. With less time left there is less chance of a big move, so its value shrinks. If the price has not passed the strike by expiry, the option is worth nothing.",
+        quiz: [["The share price does not move. Your option over time:", ["Gains value", "Loses value"], 1], ["The most an option buyer can lose is:", ["The premium paid", "Unlimited"], 0]] },
+      { title: "Futures and leverage", summary: "A small deposit controls a large amount.", body: "A future is an agreement on a price for later. You put down a deposit, about a tenth of the contract here, and gains and losses on the whole amount are added or taken away each week. A 10% move against you can erase the deposit.",
+        quiz: [["With a 10% deposit, a 5% move against you loses about:", ["5% of the deposit", "Half the deposit"], 1], ["Can futures lose more than the deposit?", ["Yes", "No"], 0]] },
+      { title: "Margin calls", summary: "What happens when the deposit runs low.", body: "If losses push your deposit below a minimum, the broker demands more money or closes the position. This game closes it at once. Big price jumps can leave you owing more than you put in.",
+        quiz: [["A margin call happens when:", ["Your deposit falls too low", "You make a profit"], 0], ["After being closed out, can you still owe money?", ["Yes", "No"], 0]] }
+    ]
+  };
+})();

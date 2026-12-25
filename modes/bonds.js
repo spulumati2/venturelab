@@ -1,0 +1,82 @@
+// Bonds. Made-up borrowers. A bond here has a face value of $1,000.
+(() => {
+  const { rand, pick, money } = Kit;
+  // ticker, borrower, kind, years, extra yield for risk, yearly default chance, description
+  const list = [
+    ["GOV2", "Federal note, 2 years", "Government", 2, 0, 0, "A loan to the national government, repaid soon."],
+    ["GOV10", "Federal bond, 10 years", "Government", 10, .004, 0, "A long loan to the national government."],
+    ["CITY", "Riverton city bond", "City", 7, .006, .002, "Pays for a city's roads and water pipes."],
+    ["CARE", "Carewell 5-year bond", "Company, lower risk", 5, .015, .005, "A loan to a steady clinic company."],
+    ["PETR", "Petrel Oil 8-year bond", "Company, medium risk", 8, .024, .012, "A loan to an oil driller."],
+    ["TRND", "Trendline 5-year bond", "Company, high risk", 5, .055, .07, "A loan to a struggling clothing seller. Often called a junk bond."]
+  ].map(([t, name, sector, years, spread, risk, desc]) => ({ t, name, sector, years, spread, risk, desc }));
+  const worthOf = (coupon, yld, years) => { const d = Math.pow(1 + yld, -years); return 1000 * (coupon * (1 - d) / yld + d); };
+
+  MODES.bonds = spotMode({
+    id: "bonds", title: "Bonds", start: 100000, unitsName: "Bonds", benchName: "Bond fund", heldLabel: "In bonds",
+    listHint: "Each bond has a face value of $1,000. Pick one to see it and trade.",
+    about: "Bonds with $1,000 face value and weekly interest payments. Prices fall when interest rates rise. Risky borrowers can default and repay only 40%. BNDX is a fund of all six.",
+    questions: ["Why do bond prices fall when rates rise?", "What is a junk bond?", "Review my portfolio"],
+    assets: list, index: { t: "BNDX", name: "VentureLab Bond Fund", sector: "All six bonds", desc: "Equal parts of all six bonds. Interest is reinvested.", price: 100 },
+    sub: (a, s) => a.t === "BNDX" ? a.sector : `${a.sector}. Pays ${(s.extra.bonds[a.t].coupon * 100).toFixed(1)}% a year`,
+    setup() {
+      const rate = .04;
+      return { rate, bonds: Object.fromEntries(list.map(a => [a.t, { coupon: rate + a.spread, years: a.years, scare: 0 }])) };
+    },
+    move(prices, s, withNews) {
+      const x = s.extra, news = [], next = {};
+      let shock = rand() * .0011 + (.04 - x.rate) * .006;
+      if (withNews && Math.random() < .07) {
+        const up = Math.random() < .5;
+        shock += up ? .005 : -.005;
+        news.push(up ? "The central bank raises interest rates, and older bonds lose value" : "The central bank cuts interest rates, and older bonds gain value");
+      }
+      x.rate = Math.min(.09, Math.max(.01, x.rate + shock));
+      let total = 0;
+      list.forEach(a => {
+        const b = x.bonds[a.t];
+        b.scare = Math.max(0, b.scare * .9 + rand() * a.spread * .06);
+        if (withNews && a.risk > .004 && Math.random() < .02) { b.scare += a.spread * pick([.4, .7]); news.push(`Lenders grow worried about ${a.name.replace(/ \d.*| city.*/, "")}`); }
+        b.years = withNews ? b.years - 1 / 52 : a.years;
+        next[a.t] = worthOf(b.coupon, x.rate + a.spread + b.scare, Math.max(b.years, 1 / 52));
+        total += next[a.t] / (prices[a.t] === 100 && !withNews ? worthOf(b.coupon, x.rate + a.spread, a.years) : prices[a.t]) - 1 + b.coupon / 52 * (1000 / next[a.t]);
+      });
+      next.BNDX = Math.max(1, prices.BNDX * (1 + total / list.length));
+      return { next, news };
+    },
+    // Pay interest, repay bonds that come due and handle defaults.
+    after(s, now, next) {
+      const x = s.extra, news = [];
+      let interest = 0;
+      list.forEach(a => {
+        const b = x.bonds[a.t], h = s.holdings[a.t];
+        const broke = Math.random() < a.risk / 52, due = b.years <= 1 / 52;
+        if (h && !broke) interest += h.shares * 1000 * b.coupon / 52;
+        if (!broke && !due) return;
+        if (h) { s.cash += h.shares * (broke ? 400 : 1000); delete s.holdings[a.t]; }
+        if (broke) {
+          news.push(`${a.name} defaults. Holders get back $400 of every $1,000`);
+          next.BNDX *= 1 - .6 / list.length;
+        } else news.push(`${a.name} comes due and repays $1,000 a bond`);
+        x.bonds[a.t] = { coupon: x.rate + a.spread, years: a.years, scare: 0 };
+        next[a.t] = 1000;
+      });
+      if (interest) { s.cash += interest; if (s.week % 4 === 0) news.push(`Your bonds paid ${money(interest)} in interest this week`); }
+      return news;
+    },
+    facts: (a, s, p) => {
+      const b = s.extra.bonds[a.t];
+      return [["Interest each year", money(1000 * b.coupon) + " a bond"], ["Repaid at the end", "$1,000"], ["Time left", b.years.toFixed(1) + " years"], ["Interest as a share of price", (100000 * b.coupon / p).toFixed(1) + "%"]];
+    },
+    lessons: [
+      { title: "What a bond is", summary: "A loan you make and get paid for.", body: "When you buy a bond you lend money. The borrower pays you interest, called the coupon, and repays the face value on a set date. You are a lender, not an owner, so you do not share in the company's growth.",
+        quiz: [["When you buy a company's bond you are:", ["A part owner", "A lender", "An employee"], 1], ["What is the coupon?", ["The interest the bond pays", "A discount code", "The sale fee"], 0]] },
+      { title: "Rates and prices", summary: "Why bond prices fall when interest rates rise.", body: "If new bonds start paying more interest, nobody wants to pay full price for an older bond that pays less, so its price drops. When rates fall, older bonds are worth more. Bonds with many years left move the most.",
+        quiz: [["Interest rates rise. Existing bond prices usually:", ["Rise", "Fall", "Stay fixed"], 1], ["Which bond moves more when rates change?", ["2 years left", "10 years left"], 1]] },
+      { title: "Default and junk bonds", summary: "High interest usually means high risk.", body: "A borrower that cannot pay is in default, and lenders may get back only part of their money. Riskier borrowers must offer more interest to attract lenders. A very high yield is a warning, not a gift.",
+        quiz: [["Why does a junk bond pay more?", ["The borrower is more likely to fail", "It is guaranteed", "The government requires it"], 0], ["In this game, a default pays back:", ["Everything", "40% of face value", "Nothing"], 1]] },
+      { title: "Holding to the end", summary: "What happens if you wait.", body: "If you keep a bond until it comes due and the borrower does not default, you receive the face value no matter how the price moved along the way. Selling early means taking whatever the market offers that day.",
+        quiz: [["You hold a healthy bond until it comes due. You receive:", ["Today's market price", "The face value", "What you paid"], 1], ["When does a price drop hurt you most?", ["If you must sell early", "If you hold to the end"], 0]] }
+    ]
+  });
+})();

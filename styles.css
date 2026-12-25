@@ -196,7 +196,6 @@ a.ghost,a.nav{text-decoration:none}
 .mode{display:flex;flex-direction:column;background:var(--forest);color:var(--forest-ink);border-radius:18px;padding:28px;text-decoration:none}
 .mode .icon{width:34px;height:34px;color:var(--amber);margin-bottom:18px}.mode p{color:#c6d4ca;flex:1}
 .mode b{align-self:flex-start;background:var(--amber);color:var(--amber-ink);border-radius:8px;padding:9px 16px}.mode:hover b{filter:brightness(1.07)}
-.soon{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 32px}.soon li{border:1px dashed var(--line);border-radius:20px;padding:6px 14px;color:var(--soft)}
 /* stock market */
 .market-cols{align-items:start}.market-cols .history{max-height:640px}
 .quotes{list-style:none;padding:0;margin:0}
@@ -215,3 +214,15 @@ a.ghost,a.nav{text-decoration:none}
 .picker.wide{max-width:1080px}a.brand{text-decoration:none}
 .real-link{display:flex;gap:16px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:18px 20px;text-decoration:none;margin:-18px 0 32px}.real-link:hover{border-color:var(--amber)}.real-link b{display:block;font:600 1.15rem Fraunces,Georgia,serif}.real-link .icon{width:26px;height:26px}
 .rates{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));column-gap:24px}.rates li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;font-variant-numeric:tabular-nums}
+/* all markets */
+.picker .modes{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.mode h2{font-size:1.5rem}.mode small{color:#e9c98f;font-variant-numeric:tabular-nums;margin-bottom:12px}
+@media(min-width:760px){.mode.feature{grid-column:1/-1}.mode.feature p{flex:0}}
+.quotes li.group{font-weight:650;padding:16px 4px 4px;border-bottom:1.5px solid var(--ink)}.quotes li.group:first-child{padding-top:0}
+.table th:not(:first-child),.table td:not(:first-child){text-align:right}
+.table tbody tr:hover{background:var(--tint)}
+.history li.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ranges{flex-wrap:wrap}
+#dialogContent .invest-row{flex-wrap:wrap}#dialogContent .invest-row input{min-width:110px}
+.terms dd{font-size:1.2rem}
+@media(max-width:760px){#dialogContent .invest-row button{flex:1 1 40%}}

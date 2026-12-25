@@ -1,12 +1,31 @@
-// Network first, so updates show up right away. The cache is only for offline use.
-const CACHE = 'venturelab-v9';
-const FILES = ['./', './index.html', './vc.html', './stocks.html', './real.html', './real.js', './stocks.js', './stocks-data.js', './theme.js', './styles.css', './config.js', './data.js', './lessons.js', './mentor.js', './app.js', './manifest.webmanifest', './assets/icon.svg', './assets/icon-192.png', './assets/fonts/fraunces-latin-wght-normal.woff2', './assets/fonts/inter-latin-wght-normal.woff2', './privacy.html'];
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+// Pages and code: network first, so updates show right away. Fonts and icons: cache first.
+const CACHE = 'venturelab-v10';
+const FILES = ['./', './index.html', './vc.html', './market.html', './stocks.html', './real.html', './real.js', './market.js', './boot.js',
+  './modes/stocks.js', './modes/bonds.js', './modes/crypto.js', './modes/fx.js', './modes/property.js', './modes/derivatives.js',
+  './theme.js', './styles.css', './config.js', './data.js', './lessons.js', './mentor.js', './app.js', './manifest.webmanifest', './privacy.html',
+  './assets/icon.svg', './assets/icon-192.png', './assets/fonts/fraunces-latin-wght-normal.woff2', './assets/fonts/inter-latin-wght-normal.woff2'];
+
+// Cloudflare redirects page.html to /page, and a redirected response cannot be replayed for a page load.
+const plain = res => res.redirected ? new Response(res.body, { status: res.status, headers: res.headers }) : res;
+
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE)
+  .then(c => Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).then(res => { if (!res.ok) throw new Error(f); return c.put(f, plain(res)); }))))
+  .then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('venturelab-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+
+async function saved(request) {
+  const hit = await caches.match(request, { ignoreSearch: true });
+  if (hit) return hit;
+  const path = new URL(request.url).pathname;
+  return (!path.endsWith('/') && await caches.match(path + '.html')) || Response.error();
+}
+
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(res => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  const fetched = () => fetch(e.request).then(res => {
+    if (res.ok) { const copy = plain(res.clone()); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
-  }).catch(() => caches.match(e.request)));
+  });
+  e.respondWith(url.pathname.includes('/assets/') ? caches.match(e.request).then(hit => hit || fetched()) : fetched().catch(() => saved(e.request)));
 });

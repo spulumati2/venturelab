@@ -85,7 +85,7 @@ const Mentor = (() => {
     if (options.builtIn) builtIn = options.builtIn;
     if (options.start) START = options.start;
     getGame = gameSnapshot;
-    $("chatMode").textContent = url() ? "About venture capital and your game" : "Built-in answers only";
+    $("chatMode").textContent = url() ? options.subject || "About venture capital and your game" : "Built-in answers only";
     $("mentorForm").addEventListener("submit", e => { e.preventDefault(); ask($("mentorInput").value); });
     $("clearChat").addEventListener("click", clear);
     clear();

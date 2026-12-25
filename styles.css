@@ -248,3 +248,9 @@ main.page .table th:not(:first-child),main.page .table td:not(:first-child){text
 .page .brand b,.picker .brand b,.guide-number,.grade b{color:#8f5a0a}
 :root[data-theme="dark"] :is(.page .brand b,.picker .brand b,.guide-number,.grade b){color:var(--amber)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.page .brand b,.picker .brand b,.guide-number,.grade b){color:var(--amber)}}
+/* language button and narrow headers */
+.lang-btn b{font-weight:inherit}.lang-btn i{display:none;font-style:normal}
+.topbar>div:first-child{min-width:0}.topbar h1{overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:480px){.lang-btn b{display:none}.lang-btn i{display:inline}.top-actions{gap:0}.top-actions .ghost,.picker .lang-btn{padding-inline:8px;min-width:38px}.topbar{gap:6px}.topbar h1{font-size:1.3rem;overflow-wrap:normal}}
+.picker-top .lang-btn{margin-left:auto}
+@media(max-width:380px){.picker{padding-inline:16px}.picker-top .brand{font-size:1.35rem}.picker-top .top-actions a.ghost{font-size:0;gap:0}.picker-top .top-actions a.ghost .icon{font-size:1rem}}

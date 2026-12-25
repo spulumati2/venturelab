@@ -1,0 +1,421 @@
+299|Comprar y vender propiedades cuesta mucho en comisiones e impuestos, y en la vida real vender tarda. Comprar y vender pronto suele perder dinero salvo que los precios se disparen.
+300|En este juego, comprar y vender al mismo precio:
+301|Quedas igual
+302|Pierdes dinero
+303|Los inmuebles suelen ser:
+304|Rápidos de vender
+305|Lentos de vender
+306|Guarda un colchón
+307|Gastos sorpresa y meses vacíos.
+308|Los techos gotean y los inquilinos se van. Tener efectivo de reserva evita que un mal mes te obligue a vender en mal momento.
+309|¿Por qué guardar efectivo después de comprar?
+310|Para cubrir reparaciones y meses vacíos
+311|El juego lo exige
+312|Verse obligado a vender suele pasar:
+313|A buen precio
+314|En mal momento
+315|Flujo de caja y subidas de precio
+316|Dos formas de ganar.
+317|El flujo de caja es lo que queda cada mes tras el mantenimiento y el préstamo. Una subida de precio solo es dinero cuando vendes. Una propiedad puede subir de valor mientras te cuesta dinero cada mes.
+318|Alquiler {}, mantenimiento {}, préstamo {}. Flujo mensual:
+319|¿Cuándo se vuelve dinero una subida de precio?
+320|Cuando vendes
+321|Cada mes
+322|Demasiado en una sola cosa
+323|Un edificio es una sola apuesta.
+324|Una casa es grande y difícil de vender por partes. Si casi todo tu dinero está en una propiedad, un mal inquilino o una fábrica cercana que cierra lo afecta casi todo.
+325|Tener todo tu dinero en una propiedad es:
+326|¿Puedes vender media casa rápido para pagar una cuenta?
+327|Normalmente no
+328|Sí, cualquier día
+329|Listo para comprar casa, de la Oficina para la Protección Financiera del Consumidor de EE. UU. (en inglés)
+330|Opciones y futuros
+331|Índice de acciones
+332|En posiciones
+333|Lo que puedes operar
+334|Son las herramientas más arriesgadas de la aplicación. Lee primero las lecciones.
+335|Compra opciones call y put ({} acciones por contrato) sobre cuatro acciones inventadas, con precios de Black-Scholes. Vencen en {}, {} o {} semanas. Apuesta al alza o a la baja con futuros de petróleo, oro o trigo con un depósito de {}, liquidado cada semana, con llamada de margen por debajo de {}.
+336|¿Qué es una opción call?
+337|¿Qué es una llamada de margen?
+338|Calls y puts
+339|El derecho a comprar o vender a un precio fijado.
+340|Una opción call es el derecho a comprar acciones al precio de ejercicio antes de una fecha. Una put es el derecho a venderlas a ese precio. Pagas una prima por ese derecho. En este juego se liquidan en efectivo.
+341|Una call gana cuando la acción:
+342|Una put gana cuando la acción:
+343|El tiempo se acaba
+344|Por qué las opciones pierden valor con las semanas.
+345|Una opción tiene fecha final. Con menos tiempo hay menos probabilidad de un gran movimiento, así que vale menos. Si al vencer el precio no ha pasado el de ejercicio, no vale nada.
+346|La acción no se mueve. Con el tiempo tu opción:
+347|Gana valor
+348|Pierde valor
+349|Lo máximo que puede perder quien compra una opción es:
+350|La prima pagada
+351|Futuros y apalancamiento
+352|Un depósito pequeño controla una cantidad grande.
+353|Un futuro es un acuerdo de precio para más adelante. Pones un depósito, aquí cerca de la décima parte del contrato, y cada semana se suman o restan las ganancias y pérdidas sobre el total. Un movimiento de {} en contra puede borrar el depósito.
+354|Con un depósito de {}, un movimiento de {} en contra pierde cerca de:
+355|El {} del depósito
+356|La mitad del depósito
+357|¿Los futuros pueden perder más que el depósito?
+358|Llamadas de margen
+359|Qué pasa cuando el depósito se queda corto.
+360|Si las pérdidas bajan tu depósito del mínimo, el intermediario pide más dinero o cierra la posición. Este juego la cierra al momento. Los saltos grandes pueden dejarte debiendo más de lo que pusiste.
+361|Una llamada de margen ocurre cuando:
+362|Tu depósito baja demasiado
+363|Ganas dinero
+364|Si te cierran la posición, ¿aún puedes deber dinero?
+365|Usar estas herramientas para reducir riesgo.
+366|Un agricultor puede vender futuros de trigo para fijar el precio antes de la cosecha. Si el trigo cae, la ganancia del futuro compensa la venta más baja. Un accionista puede comprar una put como una especie de seguro.
+367|Un agricultor preocupado por una caída de precios:
+368|Vendería futuros de trigo
+369|Compraría futuros de trigo
+370|Una put sobre acciones que tienes funciona como:
+371|Un seguro contra caídas
+372|Dividendos extra
+373|Tamaño de la posición
+374|Cuánto arriesgar.
+375|Decide cuánto puedes perder antes de abrir una operación. Una opción puede quedar en cero y un futuro puede perder más que el depósito, por eso muchos arriesgan solo una pequeña parte de su dinero en una idea.
+376|Antes de abrir una operación debes saber:
+377|Cuánto podrías perder
+378|Solo cuánto podrías ganar
+379|Poner todo en una opción significa:
+380|Podrías perderlo todo
+381|No puedes perder
+382|Conceptos básicos de futuros, de la CFTC de EE. UU. (en inglés)
+383|{name} supera las previsiones de ventas
+384|{name} firma un gran contrato
+385|{name} sube su dividendo
+386|Los analistas ven con optimismo a {name}
+387|{name} no alcanza las previsiones de ventas
+388|{name} retira un producto
+389|Dimite el director de {name}
+390|{name} enfrenta una investigación del gobierno
+391|Suben las tasas y todo el mercado retrocede
+392|Buen informe de empleo y las acciones suben
+393|Se extiende el miedo a una recesión
+394|La inflación baja y los inversionistas celebran
+395|IA y software
+396|Automatización de tareas para pequeños negocios.
+397|{} usuarios de prueba
+398|Un fundador dirigió seis años las operaciones de una empresa de plomería. El otro creó el producto.
+399|Solo {} de los {} usuarios de prueba entraron la semana pasada.
+400|Quedan once meses de dinero al gasto actual.
+401|Tres herramientas más grandes ofrecen algo parecido.
+402|Herramientas para que los edificios comerciales desperdicien menos energía.
+403|{} pilotos pagados
+404|Entre los fundadores hay un ingeniero que ha gestionado grandes edificios.
+405|Los tres clientes piloto pidieron añadir más edificios.
+406|Cerrar una venta tarda unos nueve meses.
+407|Grandes proveedores lo venden, pero sobre todo a edificios mucho mayores.
+408|Herramientas para coordinar cuidados en familia.
+409|{} personas en lista de espera
+410|Ningún fundador ha trabajado antes en salud.
+411|La lista de espera vino de una publicación viral. Pocos han respondido desde entonces.
+412|No han decidido quién paga: las familias o las clínicas.
+413|Pocos productos se centran en familias que cuidan a un padre o madre.
+414|Herramientas de flujo de caja para negocios independientes.
+415|{} negocios activos
+416|Un fundador pasó ocho años dando préstamos a pequeños negocios.
+417|{} de {} negocios siguen pagando tras seis meses.
+418|Cada cliente recupera su costo de venta en unos cinco meses.
+419|Los bancos podrían añadir algo parecido a sus aplicaciones.
+420|Herramientas de práctica para aprender con retroalimentación.
+421|{} escuelas piloto
+422|Ambos fundadores fueron maestros.
+423|Maestros de seis de ocho escuelas lo usan cada semana.
+424|Los presupuestos escolares se fijan una vez al año, así que vender es lento.
+425|Hay alternativas gratis que cubren parte de lo que hace.
+426|Una marca de productos del hogar recargables.
+427|{} primeros clientes
+428|El equipo ya ha lanzado un producto de consumo.
+429|Cerca de la mitad de los clientes compró por segunda vez.
+430|Enviar recargas se come casi toda la ganancia en pedidos pequeños.
+431|Las grandes marcas también empezaron a vender recargas.
+432|Un fundador trabajó años en este sector.
+433|Fundadores primerizos que aprenden rápido.
+434|Un cofundador se fue el mes pasado.
+435|Los primeros usuarios vuelven cada semana sin recordatorios.
+436|A los usuarios les gusta, pero ninguno ha pagado aún.
+437|La mayoría de quienes lo prueban lo deja en un mes.
+438|El gasto es bajo y hay un plan claro para el dinero.
+439|Cerca de un año de dinero tras esta ronda.
+440|El gasto se duplicó con poco que mostrar.
+441|Pocos competidores, y cambiarse a ellos es difícil.
+442|Un puñado de empresas parecidas.
+443|Una gran empresa acaba de lanzar lo mismo.
+444|¿Qué suele recibir un fondo de capital de riesgo por su dinero?
+445|Una participación en la empresa
+446|Un pago fijo mensual
+447|Productos gratis
+448|¿Por qué los fondos apoyan varias empresas?
+449|Los resultados son inciertos
+450|Garantiza ganancias
+451|Las reglas exigen exactamente diez
+452|Una empresa con valor previo de {} recauda {}. ¿Cuál es el valor posterior?
+453|Con la fórmula simple, ¿qué parte recibe el nuevo inversionista?
+454|¿Cuál es la señal de demanda más fuerte?
+455|Una lista de espera larga
+456|Clientes que vuelven a pagar
+457|El pronóstico de un fundador
+458|¿Para qué sirve la debida diligencia?
+459|Encontrar una empresa sin riesgos
+460|Verificar lo que dicen y entender los riesgos
+461|Fijar el sueldo del fundador
+462|¿Qué son las reservas?
+463|Dinero guardado para rondas futuras
+464|Ganancias ya repartidas
+465|Las deudas de una empresa
+466|¿Qué hace poner medio fondo en una sola empresa?
+467|Elimina el riesgo
+468|Aumenta el riesgo de concentración
+469|Sube el valor de todas las empresas
+470|¿Qué suele causar dilución?
+471|Que la empresa emita acciones nuevas
+472|Que un inversionista venda
+473|Un cambio de nombre
+474|¿Puede bajar tu porcentaje y aun así valer más tu parte?
+475|No, nunca
+476|Sí, si el valor de la empresa sube lo suficiente
+477|Solo tras salir a bolsa
+478|{} devuelven {}. ¿Cuál es el múltiplo (MOIC)?
+479|La ganancia estimada de una empresa que aún tienes es:
+480|Dinero en el banco
+481|Una ganancia en papel
+482|Saltar al contenido
+483|Principal
+484|Mercado
+485|Cartera
+486|Lecciones
+487|Preguntar a la IA
+488|Todos los modos
+489|Un juego para aprender.
+490|Todo el dinero, las empresas y los precios son ficticios.
+491|Semana {}
+492|Modos
+493|Cambiar entre modo claro y oscuro
+494|Siguiente semana
+495|Saltar {} semanas
+496|Empezar de nuevo
+497|Cómo se juega
+498|Pulsa Siguiente semana para avanzar el tiempo y leer los titulares.
+499|Abre Cartera para comparar tu cuenta con el fondo indexado.
+500|Lee las lecciones y haz los cuestionarios.
+501|Todo el dinero aquí es ficticio.
+502|Precios de hoy
+503|Tecnología
+504|Salud
+505|Energía
+506|Comercio
+507|Finanzas
+508|Transporte
+509|Servicios públicos
+510|Titulares
+511|Avanza una semana para recibir titulares.
+512|Efectivo
+513|Valor de la cuenta
+514|Ganancia o pérdida
+515|Compartir mi resultado
+516|Tú contra el fondo indexado
+517|Lo que tienes
+518|Operaciones
+519|¿Quieres leer más?
+520|Para cualquier palabra que no conozcas, prueba el
+521|glosario
+522|Sobre la bolsa y tu partida
+523|Borrar chat
+524|¡Hola!
+525|Dime en qué puedo ayudarte.
+526|Escribe tu pregunta
+527|Tu pregunta
+528|Enviar
+529|Las respuestas de la IA pueden estar mal.
+530|Es un juego para aprender, no un consejo de inversión.
+531|Privacidad
+532|Solo para aprender, no es consejo de inversión.
+533|Cerrar
+534|{}: bolsa de acciones
+535|{} esta semana
+536|Historial de precios de {}
+537|Hace {} semanas
+538|Ahora
+539|{} meses
+540|{} año
+541|{} años
+542|Aún no tienes.
+543|Efectivo disponible: {}.
+544|Número de acciones
+545|Máx.
+546|Comprar
+547|Vender
+548|Comprar cuesta {}.
+549|Puedes comprar hasta {}.
+550|Todos los sectores.
+551|Tienes {}
+552|Compraste {} {} a {}
+553|Tecnología.
+554|Salud.
+555|Energía.
+556|Comercio.
+557|Finanzas.
+558|Transporte.
+559|Servicios públicos.
+560|Pasó una semana.
+561|{} no alcanza las previsiones de ventas
+562|Tienes {}, comprados a {} cada uno en promedio.
+563|{} retira un producto
+564|{} enfrenta una investigación del gobierno
+565|Pasaron {} semanas.
+566|{} sube su dividendo
+567|{} supera las previsiones de ventas
+568|Dimite el director de {}
+569|Los analistas ven con optimismo a {}
+570|{} firma un gran contrato
+571|Tu cuenta vale {}
+572|Inicio
+573|Tú {}
+574|Fondo indexado {}
+575|Nombre
+576|Acciones
+577|Costo promedio
+578|Precio
+579|Valor
+580|Mi cuenta de {} en la bolsa de VentureLab subió {} en {} semanas.
+581|¿Puedes superarlo?
+582|No se pudo compartir en este navegador.
+583|Vendiste {} {} a {}
+584|{} de {} cuestionarios aprobados
+585|Leer la lección
+586|Hacer el cuestionario
+587|Compras a {} y vendes a {}.
+588|¿Qué pasó?
+589|Nada
+590|Comprobar respuestas
+591|{} de {} correctas.
+592|Revisa la lección e inténtalo otra vez.
+593|Sí
+594|No
+595|Una acción subió la semana pasada.
+596|¿Volverá a subir?
+597|Seguro
+598|Nunca
+599|¿Cuál es más grande?
+600|{} crecen {} dos veces.
+601|Tienes:
+602|Escribiendo una respuesta
+603|No pude conectar con la IA ahora, así que aquí va la respuesta integrada.
+604|Dame un ejemplo
+605|Explícalo más simple
+606|¿Cómo se aplica a mi cartera?
+607|El ayudante integrado solo conoce estos temas: qué es una acción, repartir tu dinero, fondos indexados, noticias y momento, precio y valor, crecer sobre lo crecido y tu cartera.
+608|Tienes {} en efectivo y {} posición(es).
+609|Tu cuenta vale {}.
+610|cartera
+611|¿Empezar la bolsa de nuevo? Tus otros modos no cambian.
+612|¿Empezar la bolsa de nuevo?
+613|Tus otros modos no cambian.
+614|Empezaste de nuevo.
+615|Bonos
+616|Elige uno para verlo y operar.
+617|Abre Cartera para comparar tu cuenta con el fondo de bonos.
+618|Gobierno.
+619|Paga {} al año
+620|Municipio.
+621|Empresa, riesgo bajo.
+622|Empresa, riesgo medio.
+623|Empresa, riesgo alto.
+624|Tú contra el fondo de bonos
+625|Sobre los bonos y tu partida
+626|{}: bonos
+627|Partes iguales de los seis bonos.
+628|Los intereses se reinvierten.
+629|Historial de precios del fondo de bonos {}
+630|Número de bonos
+631|Los seis bonos.
+632|Historial de la nota federal a {} años
+633|Interés cada año
+634|{} por bono
+635|Se devuelve al final
+636|Tiempo restante
+637|Interés como parte del precio
+638|Paga {} al año.
+639|Compraste {} GOV{} a {}
+640|Historial del bono federal a {} años
+641|Historial del bono municipal de {}
+642|Historial del bono de {} a {} años
+643|Suele llamarse bono basura.
+644|A los prestamistas les preocupa {}
+645|Tus bonos pagaron {} de interés esta semana
+646|El banco central sube las tasas y los bonos viejos pierden valor
+647|El banco central baja las tasas y los bonos viejos ganan valor
+648|La nota federal a {} años vence y devuelve {} por bono
+649|Fondo de bonos {}
+650|Mi cuenta de bonos en VentureLab subió {} en {} semanas.
+651|Vendiste {} GOV{} a {}
+652|Rendimiento
+653|Inflación
+654|Un prestamista
+655|Suben las tasas.
+656|Los bonos existentes normalmente:
+657|Suben
+658|Bajan
+659|Todo
+660|Recibes:
+661|Interés como parte del precio:
+662|Sube
+663|Baja
+664|Interés {}, inflación {}.
+665|Tu poder de compra:
+666|Se reduce
+667|Crece
+668|Todo correcto.
+669|Aprobado.
+670|Repetir cuestionario
+671|El ayudante integrado solo conoce estos temas: qué es un bono, tasas y precios, incumplimiento y bonos basura, conservar hasta el final, rendimiento, inflación y tu cartera.
+672|¿Empezar los bonos de nuevo? Tus otros modos no cambian.
+673|¿Empezar los bonos de nuevo?
+674|Cripto
+675|Los precios oscilan mucho.
+676|Puedes comprar partes de una moneda.
+677|Cada operación tiene una comisión de {}.
+678|Abre Cartera para comparar tu cuenta con la canasta de monedas.
+679|Stablecoin
+680|Tú contra la canasta de monedas
+681|Sobre cripto y tu partida
+682|{}: cripto
+683|Historial de la canasta de monedas
+684|Número de monedas
+685|Comprar cuesta {}, con una comisión de {}.
+686|Cuatro monedas en partes iguales.
+687|La moneda más antigua.
+688|Red de contratos inteligentes.
+689|Red rápida.
+690|Empezó como broma.
+691|Se mueve con lo que se dice en redes.
+692|Moneda meme.
+693|Busca mantenerse en exactamente {}.
+694|Esa promesa puede romperse.
+695|Historial de la ficha dólar
+696|Stablecoin.
+697|Los reguladores anuncian nuevas reglas
+698|Los compradores llegan en masa tras una semana viral
+699|El interés en {} se apaga y cae con fuerza
+700|Un gran fondo empieza a comprar monedas
+701|Una gran empresa dice que aceptará cripto
+702|Una publicación viral dispara a {}
+703|Hackean una gran casa de cambio y las monedas caen
+704|Una prestamista congela los retiros
+705|La ficha dólar cae muy por debajo de {} mientras todos corren a vender
+706|Canasta de monedas {}
+707|Monedas
+708|Mi cuenta de cripto en VentureLab bajó {} en {} semanas.
+709|Stablecoins
+710|Un gobierno
+711|Una moneda se duplicó el mes pasado.
+712|¿Es más segura ahora?
+713|Eso es:
+714|Tu casa de cambio quiebra.
+715|Tus monedas están:
+716|El ayudante integrado solo conoce estos temas: qué es una moneda, grandes oscilaciones, stablecoins, estafas y seguridad, quién guarda tus monedas, las comisiones se suman y tu cartera.
+717|¿Empezar cripto de nuevo? Tus otros modos no cambian.
+718|¿Empezar cripto de nuevo?
+719|Abre Cartera para comparar tu cuenta con la canasta pareja.

@@ -1,5 +1,5 @@
 # VentureLab
-A free investing game: venture capital, stocks, bonds, crypto, currencies and commodities, real estate, and options and futures. Market modes share `market.html` and `market.js`; each one is a file in `modes/`. Plain HTML, CSS and JavaScript with no build step.
+A free investing game: venture capital, stocks, bonds, crypto, currencies and commodities, real estate, and options and futures. Spanish text is in `es.js`, swapped in by `lang.js`; add an entry there when you add English text. Market modes share `market.html` and `market.js`; each one is a file in `modes/`. Plain HTML, CSS and JavaScript with no build step.
 
 ## Turn on the AI chat (free Cloudflare plan)
 The chat works without this, using a few built-in answers.

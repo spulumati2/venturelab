@@ -1,0 +1,35 @@
+// Every company, headline and price here is made up.
+// [ticker, name, industry, starting price, weekly swing, what it does]
+const STOCKS = [
+  ["PXL", "Pixelworks", "Technology", 142, .045, "Makes design software."],
+  ["CLDR", "Calder Chips", "Technology", 88, .060, "Designs computer chips."],
+  ["MEDI", "Medira Labs", "Healthcare", 64, .050, "Develops new medicines."],
+  ["CARE", "Carewell", "Healthcare", 118, .022, "Runs walk-in clinics."],
+  ["SUNH", "Sunhollow Energy", "Energy", 47, .040, "Builds solar farms."],
+  ["PETR", "Petrel Oil", "Energy", 73, .035, "Drills and refines oil."],
+  ["MRKT", "Marketbasket", "Shopping", 56, .018, "Runs grocery stores."],
+  ["TRND", "Trendline", "Shopping", 31, .055, "Sells clothing online."],
+  ["HRBR", "Harbor Trust", "Finance", 96, .028, "A regional bank."],
+  ["VOLT", "Voltway Motors", "Transport", 205, .075, "Makes electric cars."],
+  ["AERO", "Aerolane", "Transport", 39, .048, "A budget airline."],
+  ["WATR", "Clearwater Utility", "Utilities", 82, .014, "Supplies water to cities."]
+];
+
+// [headline with {name}, price move]
+const NEWS = [
+  ["{name} beats sales forecasts", .09], ["{name} signs a large new contract", .07], ["{name} raises its dividend", .03],
+  ["Analysts turn hopeful about {name}", .04], ["{name} misses sales forecasts", -.10], ["{name} recalls a product", -.08],
+  ["{name} chief executive steps down", -.05], ["{name} faces a government inquiry", -.07]
+];
+const MARKET_NEWS = [["Interest rates rise, and the whole market slips", -.035], ["Jobs report is strong, and stocks climb", .025], ["Recession worries spread", -.055], ["Inflation cools, and investors cheer", .03]];
+
+const STOCK_LESSONS = [
+  { title: "What a share is", summary: "Owning a small piece of a company.", body: "A share is a slice of ownership in a company. If the company becomes more valuable, people will usually pay more for the slice. Some companies also pay part of their profit to shareholders, called a dividend. This game does not pay dividends.",
+    quiz: [["What do you own when you buy a share?", ["A small piece of the company", "A loan to the company", "One of its products"], 0], ["You buy at $50 and sell at $40. What happened?", ["You gained $10 a share", "You lost $10 a share", "Nothing"], 1]] },
+  { title: "Spreading your money", summary: "Why one stock is riskier than many.", body: "One company can fall sharply on bad news. If you own companies in different industries, one bad week matters less. This is called diversification. It lowers risk but cannot remove it, because the whole market can fall together.",
+    quiz: [["Which is more spread out?", ["Three oil companies", "A grocer, a bank and a chip maker", "One large company"], 1], ["Can diversification remove all risk?", ["Yes", "No"], 1]] },
+  { title: "Index funds", summary: "Buying the whole market at once.", body: "An index fund holds many companies and follows the market as a group. In this game, VLX holds equal parts of all twelve stocks. Real index funds charge a small yearly fee and often weight bigger companies more. Many stock pickers fail to beat an index over long periods, so compare yourself with VLX.",
+    quiz: [["What does VLX hold here?", ["Only technology stocks", "Equal parts of all twelve", "Only cash"], 1], ["Why compare your results with an index?", ["To see if picking stocks did better than buying everything", "It sets the prices you pay", "It guarantees a gain"], 0]] },
+  { title: "News and timing", summary: "Why headlines are hard to trade.", body: "Prices move when news surprises people. By the time you read a headline, the price has usually changed already. Buying just because a stock went up, or selling in a panic, often hurts. Deciding how long you plan to hold before you buy can help.",
+    quiz: [["In this game, when you see a headline, the price has:", ["Not moved yet", "Already moved", "Stopped forever"], 1], ["A stock rose last week. Will it rise again?", ["Certainly", "There is no way to know from that alone", "Never"], 1]] }
+];

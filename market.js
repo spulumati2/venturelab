@@ -1,0 +1,285 @@
+// Shared screen for every market mode. Each file in modes/ adds one entry to MODES.
+const MODES = {};
+
+const Kit = (() => {
+  const money = n => (n < 0 && Math.abs(n) >= .005 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const signed = n => (n >= .005 ? "+" : "") + money(n);
+  const pct = n => (n > 0 ? "+" : "") + (n * 100).toFixed(1) + "%";
+  const tone = n => n > .00001 ? "up" : n < -.00001 ? "down" : "";
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rand = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const num = (v, d = 0) => Number.isFinite(+v) && +v >= 0 ? +v : d;
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  const series = a => Array.isArray(a) && a.length > 0 && a.every(v => Number.isFinite(v) && v > 0);
+  const back = (h, n = 1) => h.at(-1) / h[Math.max(0, h.length - 1 - n)] - 1;
+  const facts = list => `<dl class="terms">${list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
+
+  function chart(lines, label) {
+    const small = matchMedia("(max-width:760px)").matches;
+    const W = small ? 340 : 640, H = 210, L = 62, R = 10, T = 12, B = 24;
+    const all = lines.flatMap(s => s.data);
+    let lo = Math.min(...all), hi = Math.max(...all);
+    const pad = (hi - lo) * .1 || Math.abs(hi) * .02 || 1; lo -= pad; hi += pad;
+    const n = Math.max(2, lines[0].data.length);
+    const x = i => L + i * (W - L - R) / (n - 1), y = v => T + (hi - v) * (H - T - B) / (hi - lo);
+    const short = v => Math.abs(v) >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : Math.abs(v) >= 10000 ? "$" + (v / 1000).toFixed(1) + "K" : "$" + v.toFixed(Math.abs(v) < 10 ? 3 : Math.abs(v) < 100 ? 2 : 0);
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
+      ${[hi - pad, (hi + lo) / 2, lo + pad].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 7}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`).join("")}
+      ${lines.map(s => { const d = s.data.length < 2 ? [s.data[0], s.data[0]] : s.data; return `<polyline class="${s.cls || ""}" points="${d.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/>`; }).join("")}
+      <text x="${L}" y="${H - 5}">${lines[0].from}</text><text x="${W - R}" y="${H - 5}" text-anchor="end">Now</text></svg>`;
+  }
+
+  // Buy and sell box used in every pop-up.
+  const orderForm = ({ label, step = 1, value = 1, buy = "Buy", sell = "Sell", canSell, max = true }) => `<form id="tradeForm" novalidate><label for="qty">${label}</label>
+    <div class="invest-row"><input id="qty" type="number" inputmode="decimal" min="${step}" step="${step}" value="${value}">${max ? '<button class="ghost" type="button" id="maxBtn">Max</button>' : ""}<button class="primary" type="submit" value="buy">${buy}</button>${sell ? `<button class="secondary" type="submit" value="sell" ${canSell ? "" : "disabled"}>${sell}</button>` : ""}</div>
+    <p class="soft" id="tradePreview"></p></form>`;
+
+  return { money, signed, pct, tone, esc, rand, num, pick, series, back, facts, chart, orderForm };
+})();
+
+// Markets where you buy units at one price: stocks, bonds, coins, currencies.
+function spotMode(cfg) {
+  const { money, signed, pct, tone, esc, num, series, back, facts, chart, orderForm } = Kit;
+  const IDX = cfg.index.t;
+  const info = Object.fromEntries([...cfg.assets, cfg.index].map(a => [a.t, a]));
+  const ids = [IDX, ...cfg.assets.map(a => a.t)];
+  const step = cfg.step || 1, fee = cfg.fee || 0;
+  const price = (s, t) => s.history[t].at(-1);
+  const units = n => Number(n.toFixed(4)).toLocaleString("en-US", { maximumFractionDigits: 4 });
+  const clean = n => Math.floor(n / step + 1e-7) * step;
+  const round = n => Number(n.toFixed(4));
+  let range = 52;
+
+  return {
+    ...cfg,
+    fresh() {
+      const s = { holdings: {}, history: {}, extra: cfg.setup ? cfg.setup() : {} };
+      let p = {}; ids.forEach(t => p[t] = info[t].price || 100);
+      const past = [p];
+      for (let i = 0; i < 52; i++) { p = cfg.move(p, s, false).next; past.push(p); }
+      ids.forEach(t => s.history[t] = past.map(x => x[t]));
+      s.indexStart = p[IDX];
+      return s;
+    },
+    valid: d => d.history && ids.every(t => series(d.history[t])),
+    restore(d) {
+      const holdings = {};
+      ids.forEach(t => { const h = d.holdings && d.holdings[t]; if (h && num(h.shares) >= step) holdings[t] = { shares: round(clean(h.shares)), cost: num(h.cost) }; });
+      return { holdings, history: d.history, indexStart: num(d.indexStart) || d.history[IDX].at(-1), extra: d.extra || (cfg.setup ? cfg.setup() : {}) };
+    },
+    advance(s) {
+      const now = {}; ids.forEach(t => now[t] = price(s, t));
+      const { next, news } = cfg.move(now, s, true);
+      if (cfg.after) news.push(...cfg.after(s, now, next));
+      ids.forEach(t => s.history[t] = [...s.history[t], next[t]].slice(-261));
+      return news;
+    },
+    value: s => Object.entries(s.holdings).reduce((a, [t, h]) => a + h.shares * price(s, t), 0),
+    bench: (s, n) => s.history[IDX].slice(-n),
+    count: s => Object.keys(s.holdings).length,
+    list: s => [{ rows: ids.map(t => {
+      const h = s.holdings[t];
+      return { id: t, tag: t, index: t === IDX, name: info[t].name, sub: (cfg.sub ? cfg.sub(info[t], s) : info[t].sector) + (h ? `. You own ${units(h.shares)}` : ""), price: money(price(s, t)), change: back(s.history[t]) };
+    }) }],
+    holdings(s) {
+      return { head: ["Name", cfg.unitsName, "Average cost", "Price", "Value", "Gain or loss"], rows: Object.entries(s.holdings).map(([t, h]) => {
+        const value = h.shares * price(s, t), diff = value - h.shares * h.cost;
+        return { id: t, name: info[t].name, cells: [units(h.shares), money(h.cost), money(price(s, t)), money(value), signed(diff)], diff };
+      }) };
+    },
+    detail(s, t) {
+      const a = info[t], h = s.holdings[t], p = price(s, t), data = s.history[t].slice(-(range + 1));
+      return {
+        tag: t, index: t === IDX, title: a.name, sub: a.desc,
+        body: `<p class="big-price">${money(p)} <small class="${tone(back(s.history[t]))}">${pct(back(s.history[t]))} this week</small></p>
+          ${chart([{ data, from: `${data.length - 1} weeks ago` }], `${a.name} price history`)}
+          <div class="ranges">${[[13, "3 months"], [52, "1 year"], [260, "5 years"]].map(([n, label]) => `<button type="button" data-range="${n}" class="${range === n ? "on" : ""}" aria-pressed="${range === n}">${label}</button>`).join("")}</div>
+          ${cfg.facts && t !== IDX ? facts(cfg.facts(a, s, p)) : ""}
+          <p class="note">${h ? `You own ${units(h.shares)}, bought at ${money(h.cost)} each on average.` : "You do not own any yet."} Cash available: ${money(s.cash)}.</p>
+          ${orderForm({ label: `Number of ${cfg.unitsName.toLowerCase()}`, step, value: cfg.startQty || 1, canSell: !!h })}`,
+        max: () => round(clean(s.cash / (p * (1 + fee)))),
+        preview: n => `Buying costs ${money(n * p * (1 + fee))}${fee ? `, including a ${fee * 100}% fee` : ""}. You can buy up to ${units(round(clean(s.cash / (p * (1 + fee)))))}.`,
+        setRange: n => range = n,
+        trade(side, raw) {
+          const n = round(clean(raw)), own = h ? h.shares : 0;
+          if (!(raw > 0) || Math.abs(n - raw) > 1e-7) return { error: step === 1 ? "Enter a whole number." : `Use steps of ${step}.` };
+          if (side === "buy") {
+            const cost = n * p * (1 + fee);
+            if (cost > s.cash + 1e-6) return { error: "Not enough cash for that many." };
+            s.cash -= cost;
+            s.holdings[t] = { shares: round(own + n), cost: (own * (h ? h.cost : 0) + cost) / (own + n) };
+          } else {
+            if (n > own + 1e-9) return { error: `You only own ${units(own)}.` };
+            s.cash += n * p * (1 - fee);
+            const left = round(own - n);
+            if (left < step) delete s.holdings[t]; else s.holdings[t] = { shares: left, cost: h.cost };
+          }
+          return { done: `${side === "buy" ? "Bought" : "Sold"} ${units(n)} ${t} at ${money(p)}` };
+        }
+      };
+    },
+    snapshot: s => ({ holdings: Object.entries(s.holdings).map(([t, h]) => ({ name: info[t].name, kind: info[t].sector, units: h.shares, averageCost: +h.cost.toFixed(2), price: +price(s, t).toFixed(2) })) })
+  };
+}
+
+// Screen code. Runs once all the mode files are loaded.
+function startMarket() {
+  const { money, signed, pct, tone, esc, num, chart } = Kit;
+  const $ = id => document.getElementById(id);
+  const icon = n => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const id = new URLSearchParams(location.search).get("m");
+  const mode = MODES[id] || MODES.stocks;
+  const KEY = `venturelab-${mode.id}`, period = mode.period || "week", Period = period[0].toUpperCase() + period.slice(1);
+
+  function fresh() {
+    const m = mode.fresh();
+    return { week: 1, cash: mode.start, worth: [mode.start], news: [], trades: [], passed: [], ...m };
+  }
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      if (!d || !mode.valid(d)) return fresh();
+      return { week: Math.max(1, Math.floor(num(d.week, 1))), cash: Number.isFinite(d.cash) ? d.cash : mode.start,
+        worth: Array.isArray(d.worth) && d.worth.length ? d.worth.filter(Number.isFinite).slice(-260) : [mode.start],
+        news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).map(String).slice(0, 40),
+        passed: (Array.isArray(d.passed) ? d.passed : []).filter(i => mode.lessons[i]), ...mode.restore(d) };
+    } catch { return fresh(); }
+  }
+
+  let state = load(), current = null, toastTimer;
+  const toast = text => { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); };
+  const worth = () => state.cash + mode.value(state);
+  const save = () => { try { state.total = worth(); localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast("This browser is blocking saves."); } };
+
+  function drawMarket() {
+    $("quotes").innerHTML = mode.list(state).map(group => `${group.title ? `<li class="group">${group.title}</li>` : ""}${group.rows.map(r =>
+      `<li><button data-asset="${r.id}"><span class="ticker ${r.index ? "index" : ""}">${r.tag}</span><span class="who"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span><span class="quote"><b>${r.price}</b><small class="${tone(r.change)}">${pct(r.change)}</small></span></button></li>`).join("")}`).join("");
+    $("news").innerHTML = state.news.map(n => `<li>${esc(n)}</li>`).join("") || `<li class="soft">Move forward a ${period} to get headlines.</li>`;
+  }
+
+  function drawPortfolio() {
+    const total = worth(), gain = total - mode.start, bench = mode.bench(state, state.worth.length);
+    const change = bench.at(-1) / state.indexStart - 1;
+    $("cash").textContent = money(state.cash); $("cash").className = tone(Math.min(0, state.cash));
+    $("held").textContent = money(total - state.cash);
+    $("worth").textContent = money(total);
+    $("gain").textContent = signed(gain); $("gain").className = tone(gain);
+    const line = [...state.worth.slice(0, -1), total], against = bench.map(v => mode.start * v / state.indexStart);
+    $("worthChart").innerHTML = chart([{ data: line, from: "Start" }, { data: against, from: "Start", cls: "second" }], `Your account is ${money(total)}`)
+      + `<p class="key"><span>You ${pct(gain / mode.start)}</span><span class="theirs">${mode.benchName} ${pct(change)}</span></p>`;
+    const { head, rows } = mode.holdings(state);
+    $("holdings").innerHTML = !rows.length ? `<div class="empty"><p>You do not own anything here yet.</p><button class="primary" data-view="market">Go to the market</button></div>`
+      : `<table class="table"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r =>
+        `<tr><td><button class="text-button" data-asset="${r.id}">${esc(r.name)}</button></td>${r.cells.map((c, i) => `<td data-label="${head[i + 1]}" class="${i === r.cells.length - 1 ? tone(r.diff) : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    $("trades").innerHTML = state.trades.map(n => `<li>${esc(n)}</li>`).join("") || '<li class="soft">Your trades will show up here.</li>';
+  }
+
+  function drawLessons() {
+    $("lessonGrid").innerHTML = mode.lessons.map((l, i) => {
+      const done = state.passed.includes(i);
+      return `<article class="lesson ${done ? "done" : ""}"><h3>${l.title}</h3><p>${l.summary}</p><details><summary>Read the lesson</summary><p>${l.body}</p></details><button class="${done ? "ghost" : "secondary"}" data-quiz="${i}">${done ? icon("check") + "Passed. Retake quiz" : "Take the quiz"}</button></article>`;
+    }).join("");
+  }
+
+  // Only the screen you are looking at is redrawn.
+  let view = "market";
+  function render() {
+    $("dateLabel").textContent = `${Period} ${state.week}`;
+    if (view === "market") drawMarket();
+    if (view === "portfolio") drawPortfolio();
+    if (view === "lessons") drawLessons();
+  }
+
+  const open = html => { $("dialogContent").innerHTML = html; if (!$("modal").open) $("modal").showModal(); };
+  function showAsset(asset) {
+    const d = mode.detail(state, asset);
+    current = { asset, d };
+    open(`<div class="card-top"><span class="ticker ${d.index ? "index" : ""}">${d.tag}</span><div><h2 id="modalTitle">${esc(d.title)}</h2><span>${esc(d.sub)}</span></div></div>${d.body}`);
+    const input = $("qty");
+    if (!input) return;
+    const preview = () => $("tradePreview").textContent = d.preview(Math.max(0, +input.value || 0));
+    input.addEventListener("input", preview); preview();
+    $("maxBtn")?.addEventListener("click", () => { input.value = d.max(); preview(); });
+    $("tradeForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const out = d.trade(e.submitter ? e.submitter.value : "buy", Number(input.value));
+      if (out.error) return toast(out.error);
+      state.trades = [`${Period} ${state.week}: ${out.done}`, ...state.trades].slice(0, 40);
+      save(); $("modal").close(); render(); toast(out.done);
+    });
+  }
+
+  function advance(n) {
+    const headlines = [];
+    for (let i = 0; i < n; i++) {
+      const news = mode.advance(state);
+      state.week++;
+      state.worth = [...state.worth, worth()].slice(-260);
+      news.forEach(t => headlines.unshift(`${Period} ${state.week}: ${t}`));
+    }
+    state.news = [...headlines, ...state.news].slice(0, 30);
+    save(); render();
+    toast(n === 1 ? `One ${period} passed.` : `${n} ${period}s passed.`);
+  }
+
+  function showQuiz(i) {
+    const l = mode.lessons[i];
+    open(`<h2 id="modalTitle">${l.title}</h2><form id="quizForm">${l.quiz.map(([q, choices], n) => `<fieldset><legend>${q}</legend>${choices.map((c, k) => `<label class="choice"><input type="radio" name="q${n}" value="${k}" required><span>${c}</span></label>`).join("")}</fieldset>`).join("")}<p class="note" id="quizResult" hidden></p><button class="primary" type="submit">Check answers</button></form>`);
+    $("quizForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const form = new FormData(e.target), right = l.quiz.filter((q, n) => Number(form.get("q" + n)) === q[2]).length;
+      $("quizResult").hidden = false;
+      $("quizResult").textContent = right === l.quiz.length ? "All correct." : `${right} of ${l.quiz.length} right. Check the lesson and try again.`;
+      if (right === l.quiz.length && !state.passed.includes(i)) { state.passed.push(i); save(); drawLessons(); }
+    });
+  }
+
+  function go(next) {
+    view = next;
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === view));
+    document.querySelectorAll(".nav[data-view]").forEach(b => { const on = b.dataset.view === view; b.classList.toggle("active", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
+    $("timeBar").hidden = view === "lessons" || view === "mentor";
+    $("pageTitle").textContent = { market: mode.title, portfolio: "Portfolio", lessons: "Lessons", mentor: "Ask AI" }[view];
+    window.scrollTo(0, 0); render();
+  }
+
+  document.addEventListener("click", e => {
+    const hit = s => e.target.closest(s); let el;
+    if ((el = hit("[data-view]"))) go(el.dataset.view);
+    else if ((el = hit("[data-asset]"))) showAsset(el.dataset.asset);
+    else if ((el = hit("[data-range]"))) { current.d.setRange(Number(el.dataset.range)); showAsset(current.asset); }
+    else if ((el = hit("[data-quiz]"))) showQuiz(Number(el.dataset.quiz));
+    else if ((el = hit("[data-opt]"))) current.d.choose(el.dataset.opt, el.dataset.v);
+    else if ((el = hit("[data-sell]"))) {
+      const done = current.d.sell(Number(el.dataset.sell));
+      if (done) { state.trades = [`${Period} ${state.week}: ${done}`, ...state.trades].slice(0, 40); save(); $("modal").close(); render(); toast(done); }
+    }
+  });
+  $("weekBtn").innerHTML = icon("next") + `Next ${period}`;
+  $("monthBtn").textContent = `Skip ${mode.skip || 4} ${period}s`;
+  $("weekBtn").addEventListener("click", () => advance(1));
+  $("monthBtn").addEventListener("click", () => advance(mode.skip || 4));
+  $("resetBtn").addEventListener("click", () => { if (!confirm(`Start ${mode.title.toLowerCase()} over? Your other modes are not affected.`)) return; state = fresh(); save(); Mentor.clear(); render(); toast("Started over."); });
+  $("closeDialog").addEventListener("click", () => $("modal").close());
+  $("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").close(); });
+
+  document.title = `VentureLab: ${mode.title.toLowerCase()}`;
+  $("pageTitle").textContent = $("listPanel").dataset.title = mode.title;
+  $("listTitle").textContent = mode.listTitle || "Today's prices";
+  $("listHint").textContent = mode.listHint;
+  $("heldLabel").textContent = mode.heldLabel || "Invested";
+  $("benchTitle").textContent = `You against the ${mode.benchName.toLowerCase()}`;
+
+  const answers = q => {
+    const t = q.toLowerCase();
+    if (/portfolio|account/.test(t)) return `You have ${money(state.cash)} in cash and ${mode.count(state)} position(s). Your account is worth ${money(worth())}.`;
+    const words = s => s.toLowerCase().match(/[a-z]{4,}/g) || [];
+    const asked = words(t);
+    const scored = mode.lessons.map(l => [asked.filter(w => (l.title + " " + l.summary).toLowerCase().includes(w.replace(/s$/, ""))).length, l]).sort((a, b) => b[0] - a[0]);
+    return scored[0][0] ? scored[0][1].body : `The built-in helper only knows these topics: ${mode.lessons.map(l => l.title.toLowerCase()).join(", ")}, and your portfolio.`;
+  };
+  Mentor.init(() => ({ mode: mode.title.toLowerCase(), about: mode.about, time: `${period} ${state.week}`, startingCash: mode.start, cash: Math.round(state.cash), accountValue: Math.round(worth()), ...mode.snapshot(state) }),
+    { builtIn: answers, start: mode.questions, subject: `About ${mode.title.toLowerCase()} and your game` });
+
+  save(); render();
+}

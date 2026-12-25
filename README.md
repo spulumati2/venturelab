@@ -1,5 +1,5 @@
 # VentureLab
-A free venture capital learning game. Plain HTML, CSS and JavaScript with no build step.
+A free investing game with venture capital and stock market modes. Plain HTML, CSS and JavaScript with no build step.
 
 ## Turn on the AI chat (free Cloudflare plan)
 The chat works without this, using a few built-in answers.

@@ -1,0 +1,410 @@
+720|Divisa
+721|Materia prima
+722|Invertido
+723|Tú contra la canasta pareja
+724|Sobre divisas y materias primas y tu partida
+725|{}: divisas y materias primas
+726|Historial de la canasta pareja
+727|Número de unidades
+728|Las ocho en partes iguales.
+729|Historial de la corona norviana
+730|Divisa.
+731|Historial del peso de {}
+732|Historial del franco zefrano
+733|Historial del oro, por onza
+734|No te alcanza el efectivo para tantos.
+735|Historial del petróleo, por barril
+736|Materia prima.
+737|Historial del trigo, por fanega
+738|Historial del cobre, por libra
+739|Historial del café, por libra
+740|Los productores de petróleo acuerdan bombear menos
+741|Llega una cosecha récord de trigo
+742|Se abre un nuevo yacimiento de petróleo
+743|Una sequía daña los cafetales
+744|{} sube las tasas de interés
+745|La construcción se frena y cae la demanda de cobre
+746|Los inversionistas se ponen nerviosos y compran oro
+747|{} imprime más dinero
+748|Canasta pareja {}
+749|Unidades
+750|Mi cuenta de divisas y materias primas en VentureLab bajó {} en {} semanas.
+751|Compras coronas a {} y suben a {}.
+752|Tú:
+753|Ganaste
+754|Perdiste
+755|Una sequía afecta los cafetales.
+756|El precio normalmente:
+757|Verdadero
+758|Falso
+759|Nerviosa
+760|Despreocupada
+761|Más pequeñas
+762|Más grandes
+763|El dólar se fortalece.
+764|Tus coronas valen:
+765|Normal
+766|¿Empezar divisas y materias primas de nuevo? Tus otros modos no cambian.
+767|¿Empezar divisas y materias primas de nuevo?
+768|Mes {}
+769|Siguiente mes
+770|Saltar {} meses
+771|Pulsa Siguiente mes para avanzar el tiempo y leer los titulares.
+772|Abre Cartera para comparar tu cuenta con el índice de precios de la ciudad.
+773|Estacionamiento.
+774|Se alquila por {} al mes
+775|Apartamento.
+776|Casa familiar.
+777|Dos viviendas.
+778|Local comercial.
+779|Avanza un mes para recibir titulares.
+780|Tú contra el índice de precios de la ciudad
+781|Sobre bienes raíces y tu partida
+782|{}: bienes raíces
+783|Un garaje alquilado a un vecino.
+784|{} este mes
+785|Historial de valor de {}
+786|Hace {} meses
+787|Todo
+788|Alquiler mensual
+789|Mantenimiento mensual
+790|Rentabilidad tras mantenimiento
+791|Flujo mensual con préstamo
+792|Comprar con préstamo ({})
+793|Pagar todo ({})
+794|La compra incluye una comisión de {}.
+795|Tuya.
+796|Alquilada
+797|Compraste {} con préstamo
+798|Un apartamento pequeño cerca del puerto.
+799|Dos habitaciones en un edificio administrado.
+800|Tres habitaciones cerca de una buena escuela.
+801|Dos viviendas: una puede estar vacía mientras la otra paga.
+802|No te alcanza el efectivo.
+803|Más alquiler, pero los locales pueden quedar vacíos.
+804|Vacía ahora
+805|El inquilino deja {}.
+806|Sin alquiler hasta que alguien se mude
+807|Pasó un mes.
+808|Un nuevo inquilino entra en {}
+809|Pagaste {}.
+810|Vender hoy cuesta {} en comisiones y paga el préstamo de {}, y te quedan {}.
+811|Vender esta propiedad
+812|Vendiste {} por {}
+813|Pasaron {} meses.
+814|Un gran empleador llega a la ciudad y suben las casas
+815|{} necesita reparaciones por {}
+816|Cierra un empleador local y bajan las propiedades
+817|Índice de precios de la ciudad {}
+818|Propiedad
+819|Préstamo
+820|Flujo mensual
+821|Mi cuenta de bienes raíces en VentureLab subió {} en {} meses.
+822|Aún no tienes nada aquí.
+823|Ir al mercado
+824|Una caída de {} es una pérdida de {}.
+825|Los techos gotean y los inquilinos se van.
+826|Este mes no hay inquilino.
+827|La hipoteca:
+828|Se pausa
+829|Alquiler {}, mantenimiento {}, préstamo {}.
+830|Flujo mensual:
+831|Concentrado
+832|Diversificado
+833|El ayudante integrado solo conoce estos temas: alquiler y rentabilidad, comprar con préstamo, el costo de operar, guarda un colchón, flujo de caja y subidas de precio, demasiado en una sola cosa y tu cartera.
+834|¿Empezar bienes raíces de nuevo? Tus otros modos no cambian.
+835|¿Empezar bienes raíces de nuevo?
+836|Lee primero las lecciones.
+837|Abre Cartera para comparar tu cuenta con el índice de acciones.
+838|Opciones sobre acciones
+839|Precio de la acción.
+840|Compra calls o puts
+841|Futuros
+842|Futuros de petróleo
+843|Un contrato son {} unidades
+844|Futuros de oro
+845|Futuros de trigo
+846|Tú contra el índice de acciones
+847|Sobre opciones y futuros y tu partida
+848|{}: opciones y futuros
+849|Las opciones permiten apostar al alza o a la baja sin perder más de lo que pagas.
+850|Hace {} año
+851|Call: gana si sube
+852|Put: gana si baja
+853|Ejercicio {}
+854|{} semanas
+855|Precio de un contrato
+856|Máximo que puedes perder
+857|Lo que pagas
+858|Punto de equilibrio al vencer
+859|Vence en
+860|Número de contratos
+861|Costo total: {}.
+862|Si el precio no se mueve lo suficiente, puedes perderlo todo.
+863|Compraste {} x {} {} call
+864|Un acuerdo que se liquida en efectivo cada semana.
+865|Historial de futuros de petróleo
+866|Un contrato cubre
+867|Depósito por contrato
+868|Un movimiento de {} vale
+869|Se cierra si el depósito baja de
+870|Aún no hay posición.
+871|Apostar al alza
+872|Apostar a la baja
+873|Depósito necesario: {}.
+874|Cada movimiento de {} gana o pierde {}.
+875|Puedes perder más que el depósito.
+876|Abriste {} contrato(s) de petróleo, apostando al alza
+877|Historial de futuros de oro
+878|Abriste {} contrato(s) de oro, apostando al alza
+879|Historial de futuros de trigo
+880|Abriste {} contrato(s) de trigo, apostando al alza
+881|Llamada de margen: se cerró tu posición de petróleo y recibiste {}
+882|Tus opciones de {}
+883|{} x {} call, quedan {} semana(s), vale {}
+884|Compraste {} x {} {} put
+885|Tienes {} contrato(s), apostando al alza.
+886|Depósito actual {}.
+887|Cerrar posición
+888|Cerraste futuros de oro por {}
+889|Llamada de margen: se cerró tu posición de trigo y recibiste {}
+890|Tu put {} {} venció sin valor.
+891|Perdiste los {} que pagaste
+892|Tu put {} {} venció y pagó {}
+893|Tu call {} {} venció sin valor.
+894|Tu call {} {} venció y pagó {}
+895|Índice de acciones {}
+896|Mi cuenta de opciones y futuros en VentureLab bajó {} en {} semanas.
+897|Una opción tiene fecha final.
+898|Este juego la cierra al momento.
+899|Cobertura
+900|La acción no se mueve.
+901|Con el tiempo tu opción:
+902|Ilimitado
+903|El ayudante integrado solo conoce estos temas: calls y puts, el tiempo se acaba, futuros y apalancamiento, llamadas de margen, cobertura, tamaño de la posición y tu cartera.
+904|¿Empezar opciones y futuros de nuevo? Tus otros modos no cambian.
+905|¿Empezar opciones y futuros de nuevo?
+906|Resumen
+907|Empresas
+908|Conceptos
+909|Tu nivel
+910|Analista I
+911|{} de {} XP para el siguiente nivel
+912|Todo el dinero y las empresas son ficticios.
+913|Trimestre {}, año {}
+914|Instalar aplicación
+915|Instalar
+916|Tienes {} millones y muchas propuestas.
+917|Investiga a los fundadores, decide quién recibe tu dinero, avanza el tiempo y mira cómo te fue.
+918|Conoce las empresas
+919|Cómo funciona
+920|Efectivo para invertir
+921|Valor de la cartera
+922|Empresas que apoyas
+923|Múltiplo del fondo
+924|Presentan esta semana
+925|Ver todas
+926|IA y software, semilla
+927|Recaudando
+928|Leer propuesta
+929|Clima, semilla
+930|Salud, presemilla
+931|Logros
+932|{} de {}
+933|Primer cheque
+934|Haz tu primera inversión
+935|Hiciste la tarea
+936|Investiga dos temas antes de invertir
+937|Bien repartido
+938|Apoya cuatro sectores a la vez
+939|Dinero paciente
+940|Llega al año {}
+941|Cobrado
+942|Vende una participación
+943|Ganador
+944|Vende por el doble de lo que pusiste
+945|Erudito
+946|Aprueba todos los cuestionarios
+947|En verde
+948|Haz crecer el fondo a {}x
+949|Boletín del fondo
+950|Mira una nota por tus rendimientos, reparto, investigación y reservas.
+951|Es más útil tras unos años de juego.
+952|Ver mi boletín
+953|Tu progreso
+954|Nivel
+955|XP total
+956|Lecciones aprobadas
+957|Abre una propuesta y elige dos cosas que investigar antes de decidir.
+958|Buscar una empresa nueva
+959|Buscar empresas
+960|Sector
+961|Clima
+962|Tecnología financiera
+963|Consumo
+964|Educación
+965|Tecnología financiera, semilla
+966|Educación, presemilla
+967|Consumo, semilla
+968|Valor en papel
+969|Avanzar un trimestre
+970|Exportar partida
+971|Importar partida
+972|Reiniciar
+973|Valor del fondo en el tiempo
+974|El fondo vale {}, empezando en {}
+975|Avanza un trimestre para empezar la línea.
+976|Dónde está tu dinero
+977|Tus empresas
+978|Aún no hay empresas.
+979|Historial
+980|Aquí aparecerán tus inversiones, ventas y noticias.
+981|Cómo jugar a {}.
+982|Diriges un fondo de capital de riesgo ficticio.
+983|Tu tarea es encontrar empresas prometedoras, decidir cuánto dinero virtual invertir y aprender cómo cambia una cartera.
+984|Empieza con tu fondo
+985|Empiezas con
+986|{} en capital virtual
+987|Este es el presupuesto de tu fondo.
+988|No es dinero real y no se puede retirar ni gastar fuera del juego.
+989|Explora el mercado
+990|Abre
+991|Mercado de empresas
+992|para ver empresas ficticias.
+993|Busca por nombre o sector, lee cada propuesta y elige dos cosas que investigar antes de invertir: fundadores, clientes, dinero o competencia.
+994|Lo que aprendes da pistas de cuán probable es que la empresa sobreviva.
+995|Revisa e invierte
+996|Selecciona
+997|Ver propuesta
+998|, escribe un monto y mira la participación estimada.
+999|Elige un monto que puedas pagar y confirma tu inversión virtual.
+1000|Gestiona tu cartera
+1001|Visita
+1002|Mi cartera
+1003|para ver lo que invertiste, lo que tienes, el valor en papel y tu ganancia o pérdida.
+1004|Puedes exportar tu partida o importarla después.
+1005|Avanza el tiempo
+1006|Elige
+1007|Avanzar trimestre
+1008|para avanzar tres meses.
+1009|Las empresas pueden crecer, estancarse, levantar otra ronda o cerrar.
+1010|Después de cuatro trimestres puedes
+1011|vender
+1012|una empresa que siga activa, normalmente por algo menos que su valor en papel.
+1013|Reglas para recordar
+1014|Solo dinero virtual:
+1015|todas las empresas, inversiones, valoraciones, cambios del mercado y salidas son simulaciones ficticias.
+1016|Respeta los límites:
+1017|invierte al menos {} y no más que tu efectivo o lo que pide la empresa.
+1018|Solo puedes apoyar cada empresa una vez.
+1019|La participación es una estimación:
+1020|el juego la calcula como inversión ÷ (valor previo + inversión).
+1021|Los resultados son aleatorios:
+1022|algunas empresas fracasan y pierdes ese dinero.
+1023|Nada de esto predice cómo les va a empresas reales.
+1024|Aprende antes de invertir:
+1025|usa la Academia y Preguntar a la IA para entender términos y pensar en los riesgos.
+1026|El progreso se guarda en este navegador:
+1027|usa Exportar partida para tener una copia antes de cambiar de dispositivo o borrar datos.
+1028|Aprende capital de riesgo.
+1029|El capital de riesgo (VC) es un tipo de inversión que da dinero a empresas jóvenes con potencial de crecer.
+1030|A cambio, los inversionistas suelen recibir una participación.
+1031|Los conceptos de abajo explican qué representan tus acciones en {}.
+1032|¿Qué es un inversionista de riesgo?
+1033|Invierte dinero de un fondo en empresas nuevas.
+1034|Busca empresas que puedan crecer mucho, sabiendo que algunas no lo lograrán.
+1035|En el juego:
+1036|Eres el inversionista que maneja un fondo virtual de {}.
+1037|Flujo de oportunidades
+1038|Son las empresas y oportunidades que un inversionista puede revisar.
+1039|Se comparan muchas antes de decidir cuáles merecen atención.
+1040|El Mercado de empresas es tu flujo de oportunidades.
+1041|Busca, compara y revisa propuestas.
+1042|Debida diligencia
+1043|Es la investigación que se hace antes de invertir.
+1044|Puede incluir la demanda, la competencia, el tamaño del mercado, las finanzas, la calidad del producto, los riesgos y el equipo fundador.
+1045|Leer una propuesta es tu primer paso.
+1046|Piensa qué tendrías que comprobar antes de una inversión real.
+1047|Valoración
+1048|Es una estimación de lo que vale una empresa.
+1049|La valoración previa es el valor estimado antes de la nueva inversión.
+1050|La valoración posterior es la previa más la nueva inversión.
+1051|Cada propuesta muestra una valoración previa.
+1052|Tu monto cambia la participación estimada.
+1053|Capital y propiedad
+1054|Capital significa propiedad de una empresa.
+1055|Los inversionistas suelen recibir acciones a cambio del dinero.
+1056|Cuanto mayor es la inversión frente a la valoración posterior, mayor es la participación.
+1057|El porcentaje de la propuesta estima la parte de la empresa que corresponde a tu inversión.
+1058|Diversificación de la cartera
+1059|La cartera es el conjunto de inversiones de un fondo.
+1060|Diversificar es repartir entre distintas empresas o sectores en vez de depender de un solo resultado.
+1061|Tu página de cartera muestra las empresas que apoyas y cuánto capital queda.
+1062|Valor en papel y ganancia realizada
+1063|El valor en papel estima lo que podría valer hoy una inversión.
+1064|No es efectivo en tu cuenta.
+1065|Hay ganancia realizada cuando la inversión se vende o se convierte en dinero.
+1066|El valor en papel cambia con los trimestres.
+1067|Vender una participación pasa dinero ficticio a tu efectivo.
+1068|Salida
+1069|Es la forma en que los inversionistas recuperan dinero, a menudo cuando otra empresa la compra o sale a bolsa.
+1070|Las salidas son inciertas y pueden tardar años.
+1071|Puedes vender tras cuatro trimestres.
+1072|El precio es aleatorio y no es un pronóstico.
+1073|Dilución
+1074|Ocurre cuando una empresa emite más acciones, a menudo en una ronda posterior.
+1075|Los inversionistas anteriores suelen quedar con un porcentaje menor, aunque la empresa valga más.
+1076|Aprende esto en la Academia y pregunta a la IA cómo las rondas futuras afectan la propiedad.
+1077|Cómo puede funcionar una inversión
+1078|Imagina una empresa ficticia con una
+1079|valoración previa de {} millones
+1080|Inviertes
+1081|{} millones
+1082|Su valoración posterior es de {} millones, así que tu participación estimada es {} millones ÷ {} millones =
+1083|Es un ejemplo simplificado.
+1084|Los acuerdos reales pueden tener condiciones que cambian la propiedad y los rendimientos.
+1085|Practica en el mercado de empresas
+1086|Lee una lección y responde dos preguntas para ganar {} XP.
+1087|Cómo funciona el capital de riesgo
+1088|Entiende qué hace un fondo, de dónde viene su dinero y por qué acepta tanta incertidumbre.
+1089|La idea básica
+1090|El capital de riesgo es inversión privada en empresas jóvenes que podrían crecer rápido.
+1091|Una firma invierte a cambio de una participación, llamada capital.
+1092|La empresa usa el dinero para contratar, crear su producto, llegar a clientes y crecer.
+1093|Cómo se organiza un fondo
+1094|Una firma suele reunir un fondo de inversionistas externos llamados socios limitados (LP), como instituciones y personas que califican.
+1095|Los gestores son los socios generales (GP).
+1096|Eligen inversiones, apoyan a las empresas e intentan devolver dinero a los LP.
+1097|Los fondos suelen invertir durante varios años y tardan muchos más en salir del todo.
+1098|Por qué el riesgo es alto
+1099|Las empresas nuevas pueden tener pocos ingresos, productos sin probar y mercados inciertos.
+1100|Algunas fracasan, otras crecen despacio y unas pocas llegan a valer mucho.
+1101|Por eso se evalúa tanto la probabilidad de fracaso como el tamaño del posible resultado.
+1102|Una buena historia no basta: los inversionistas buscan pruebas.
+1103|Términos clave
+1104|Capital significa propiedad.
+1105|El flujo de oportunidades son las empresas que un inversionista puede revisar.
+1106|Una salida es cuando vende sus acciones o recibe dinero de la inversión.
+1107|Ejemplo
+1108|Un fondo invierte {} en una empresa de software joven a cambio de acciones.
+1109|La empresa usa el dinero para mejorar su producto y conseguir clientes.
+1110|Años después podría ser comprada, salir a bolsa, seguir privada o fracasar.
+1111|Ninguno de esos resultados está garantizado.
+1112|En el juego
+1113|En {}, los {} millones iniciales son capital simulado del fondo.
+1114|Las empresas ficticias son tu flujo de oportunidades.
+1115|Al invertir cambias efectivo virtual por una participación simulada.
+1116|Valoración y propiedad
+1117|Aprende la valoración previa y posterior y cómo calcular qué porcentaje compra una inversión.
+1118|Antes y después del dinero
+1119|La valoración previa es el valor acordado justo antes de la nueva inversión.
+1120|La posterior es el valor justo después.
+1121|En una ronda simple: valoración posterior = valoración previa + nueva inversión.
+1122|Calcular la propiedad
+1123|De forma simplificada: participación = inversión ÷ valoración posterior.
+1124|Multiplica por {} para tenerlo en porcentaje.
+1125|El cálculo supone una emisión sencilla de acciones y no incluye opciones, notas convertibles ni otras complejidades.
+1126|Ejemplo resuelto
+1127|Una empresa tiene {} millones de valoración previa y recauda {} millones.
+1128|Su valoración posterior es de {} millones.
+1129|La participación aproximada del nuevo inversionista es {} millones ÷ {} millones = {}.

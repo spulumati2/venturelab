@@ -10,22 +10,27 @@
     ["PETR", "Petrel Oil 8-year bond", "Company, medium risk", 8, .024, .012, "A loan to an oil driller."],
     ["TRND", "Trendline 5-year bond", "Company, high risk", 5, .055, .07, "A loan to a struggling clothing seller. Often called a junk bond."]
   ].map(([t, name, sector, years, spread, risk, desc]) => ({ t, name, sector, years, spread, risk, desc }));
+  const RATING = { GOV2: "AAA", GOV10: "AAA", CITY: "AA", CARE: "A", PETR: "BBB", TRND: "B" };
   const worthOf = (coupon, yld, years) => { const d = Math.pow(1 + yld, -years); return 1000 * (coupon * (1 - d) / yld + d); };
 
   const RATES = [["The central bank raises interest rates, and older bonds lose value", -.012], ["The central bank cuts interest rates, and older bonds gain value", .012]];
   MODES.bonds = spotMode({
     id: "bonds", title: "Bonds", start: 100000, unitsName: "Bonds", benchName: "Bond fund", heldLabel: "In bonds",
-    listHint: "Each bond has a face value of $1,000. Pick one to see it and trade.",
-    about: "Bonds with $1,000 face value and weekly interest payments. Prices fall when interest rates rise. Risky borrowers can default and repay only 40%. BNDX is a fund of all six.",
+    intro: "A bond is a loan. You lend money to a government or company. It pays you interest twice a year and gives back $1,000 per bond at the end. The risk is that the borrower cannot pay.",
+    tourPick: ["Pick a loan", "Tap a bond to see who is borrowing, what it pays and how risky it is."],
+    listHint: "Each bond repays $1,000 at the end and pays interest twice a year. Pick one to see it and trade.",
+    about: "Bonds with $1,000 face value and interest paid twice a year. A buyer also pays the seller the interest built up since the last payment. Dealers charge a markup. Prices fall when interest rates rise. Risky borrowers can default and repay only 40%. BNDX is a fund of all six.",
     questions: ["Why do bond prices fall when rates rise?", "What is a junk bond?", "Review my portfolio"],
     market: RATES,
     own: a => a.risk > .004 ? [[`Lenders grow worried about ${a.name.replace(/ \d.*| city.*/, "")}`, -.02]] : [],
     shape: a => a?.years ? { vol: .0012 + a.years * .00045 + a.spread * .05, pull: .03, market: RATES } : { vol: .003, carry: .0008, market: RATES },
     assets: list, index: { t: "BNDX", name: "VentureLab Bond Fund", sector: "All six bonds", desc: "Equal parts of all six bonds. Interest is reinvested.", price: 100 },
     sub: (a, s) => a.t === "BNDX" ? a.sector : `${a.sector}. Pays ${(s.extra.bonds[a.t].coupon * 100).toFixed(1)}% a year`,
+    fee: a => a.sector === "Government" ? .001 : .005, feeName: "dealer markup",
+    accrued: (a, s) => { const b = s.extra.bonds[a.t]; return 1000 * b.coupon * (b.since || 0) / 52; },
     setup() {
       const rate = .04;
-      return { rate, bonds: Object.fromEntries(list.map(a => [a.t, { coupon: rate + a.spread, years: a.years, scare: 0 }])) };
+      return { rate, bonds: Object.fromEntries(list.map(a => [a.t, { coupon: rate + a.spread, years: a.years, scare: 0, since: Math.floor(Math.random() * 20) }])) };
     },
     move(prices, s, withNews) {
       const x = s.extra, news = [], next = {};
@@ -55,25 +60,30 @@
       list.forEach(a => {
         const b = x.bonds[a.t], h = s.holdings[a.t];
         const broke = Math.random() < a.risk / 52, due = b.years <= 1 / 52;
-        if (h && !broke) interest += h.shares * 1000 * b.coupon / 52;
+        b.since = (b.since || 0) + 1;
+        if (!broke && (b.since >= 26 || due)) {
+          if (h) interest += h.shares * 1000 * b.coupon * b.since / 52;
+          b.since = 0;
+        }
         if (!broke && !due) return;
         if (h) { s.cash += h.shares * (broke ? 400 : 1000); delete s.holdings[a.t]; }
         if (broke) {
           news.push(`${a.name} defaults. Holders get back $400 of every $1,000`);
           next.BNDX *= 1 - .6 / list.length;
         } else news.push(`${a.name} comes due and repays $1,000 a bond`);
-        x.bonds[a.t] = { coupon: x.rate + a.spread, years: a.years, scare: 0 };
+        x.bonds[a.t] = { coupon: x.rate + a.spread, years: a.years, scare: 0, since: 0 };
         next[a.t] = 1000;
       });
-      if (interest) { s.cash += interest; if (s.week % 4 === 0) news.push(`Your bonds paid ${money(interest)} in interest this week`); }
+      if (interest) { s.cash += interest; news.push(`Your bonds paid ${money(interest)} in interest`); }
       return news;
     },
     facts: (a, s, p) => {
       const b = s.extra.bonds[a.t];
-      return [["Interest each year", money(1000 * b.coupon) + " a bond"], ["Repaid at the end", "$1,000"], ["Time left", b.years.toFixed(1) + " years"], ["Interest as a share of price", (100000 * b.coupon / p).toFixed(1) + "%"]];
+      const yieldNow = s.extra.rate + a.spread + b.scare;
+      return [["Credit rating", RATING[a.t]], ["Price as a share of $1,000", (p / 10).toFixed(2) + "%"], ["Interest each year", money(1000 * b.coupon) + " a bond"], ["Next interest payment", `${Math.max(1, 26 - (b.since || 0))} weeks`], ["Yearly return if held to the end", (yieldNow * 100).toFixed(1) + "%"], ["Time left", b.years.toFixed(1) + " years"], ["Repaid at the end", "$1,000"]];
     },
     lessons: [
-      { title: "What a bond is", summary: "A loan you make and get paid for.", body: "When you buy a bond you lend money. The borrower pays you interest, called the coupon, and repays the face value on a set date. You are a lender, not an owner, so you do not share in the company's growth.",
+      { title: "What a bond is", summary: "A loan you make and get paid for.", body: "When you buy a bond you lend money. The borrower pays you interest, called the coupon, usually twice a year, and repays the face value on a set date. You are a lender, not an owner, so you do not share in the company's growth.",
         quiz: [["When you buy a company's bond you are:", ["A part owner", "A lender", "An employee"], 1], ["What is the coupon?", ["The interest the bond pays", "A discount code", "The sale fee"], 0]] },
       { title: "Rates and prices", summary: "Why bond prices fall when interest rates rise.", body: "If new bonds start paying more interest, nobody wants to pay full price for an older bond that pays less, so its price drops. When rates fall, older bonds are worth more. Bonds with many years left move the most.",
         quiz: [["Interest rates rise. Existing bond prices usually:", ["Rise", "Fall", "Stay fixed"], 1], ["Which bond moves more when rates change?", ["2 years left", "10 years left"], 1]] },

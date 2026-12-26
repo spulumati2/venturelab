@@ -3,7 +3,7 @@
 // worked out from those prices with a fixed random seed, so a chart looks the same every time.
 const StockChart = (() => {
   const { money, tone, esc } = Kit;
-  const YEAR = 260, PAST = YEAR * 30, START = YEAR / 2; // trading days
+  const YEAR = 260, PAST = YEAR * 30, START = YEAR * 3 / 4; // trading days. The game begins in October, so YTD differs from 6M and 1Y.
   const RANGES = [["1M", 22], ["3M", 65], ["6M", 130], ["YTD", 0], ["1Y", YEAR], ["2Y", YEAR * 2], ["5Y", YEAR * 5], ["20Y", YEAR * 20], ["All", Infinity]];
   let range = "1Y", cur = null;
 

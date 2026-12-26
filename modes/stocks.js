@@ -39,7 +39,9 @@ const STOCK_LESSONS = [
 
 MODES.stocks = spotMode({
   id: "stocks", title: "Stock market", start: 100000, unitsName: "Shares", benchName: "Index fund", heldLabel: "In shares",
-  listHint: "Pick a company to see its chart and trade.",
+  intro: "A share is a small piece of a company. If the company does well, people usually pay more for its shares. You make money by selling for more than you paid, and you can lose money if the price falls.",
+    tourPick: ["Pick a company", "Tap a company to see its price chart and news, then buy shares."],
+    listHint: "Pick a company to see its chart and trade.",
   about: "Buy shares of made-up companies. VLX is an index fund of equal parts of all twelve. No fees or dividends.",
   questions: ["What is an index fund?", "Why should I spread my money?", "Review my portfolio"], lessons: STOCK_LESSONS,
   assets: STOCKS.map(([t, name, sector, price, vol, desc]) => ({ t, name, sector, price, vol, desc })),

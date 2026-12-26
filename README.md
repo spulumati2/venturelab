@@ -11,8 +11,16 @@ The chat works without this, using a few built-in answers.
 The Worker only answers the addresses in `ALLOWED`. Add yours if the site moves.
 The free plan has a daily limit; when it runs out the chat falls back to built-in answers.
 
+## Turn on accounts (optional, free)
+1. In the Cloudflare dashboard, open **Storage & Databases → D1** and create a database named `venturelab`.
+2. Open the same Worker, then **Settings → Bindings → Add → D1 database**. Name the binding `DB` and pick `venturelab`.
+3. Replace the Worker's code with `worker/ai-mentor.js` and deploy.
+
+The tables are created on first use. The account button only appears once this is done.
+Stay on the free plan: if a daily limit is reached, saving pauses and guest play carries on.
+
 ## Publish
 GitHub → Settings → Pages → Deploy from a branch → `main`, `/(root)`.
 
 ## Good to know
-Educational simulation, not investment advice. Progress is saved in your browser. Fonts are Fraunces and Inter (licenses in `assets/fonts`); icons are from Lucide (ISC license).
+Educational simulation, not investment advice. Progress is saved in your browser, and also to your account if you make one. Fonts are Fraunces and Inter (licenses in `assets/fonts`); icons are from Lucide (ISC license).

@@ -43,7 +43,12 @@ function spotMode(cfg) {
   const IDX = cfg.index.t;
   const info = Object.fromEntries([...cfg.assets, cfg.index].map(a => [a.t, a]));
   const ids = [IDX, ...cfg.assets.map(a => a.t)];
-  const step = cfg.step || 1, fee = cfg.fee || 0;
+  const step = cfg.step || 1;
+  // Cost of each trade: a fee, or the gap between the buying and selling price. Funds have none.
+  const feeOf = t => t === IDX ? 0 : typeof cfg.fee === "function" ? cfg.fee(info[t]) : cfg.fee || 0;
+  // Interest a bond has earned since its last payment. The buyer pays it to the seller.
+  const owed = (s, t) => t !== IDX && cfg.accrued ? cfg.accrued(info[t], s) : 0;
+  const percent = f => `${+(f * 100).toFixed(2)}%`;
   const price = (s, t) => s.history[t].at(-1);
   const units = n => Number(n.toFixed(4)).toLocaleString("en-US", { maximumFractionDigits: 4 });
   const clean = n => Math.floor(n / step + 1e-7) * step;
@@ -84,7 +89,7 @@ function spotMode(cfg) {
       ids.forEach(t => s.history[t] = [...s.history[t], next[t]].slice(-1040));
       return news;
     },
-    value: s => Object.entries(s.holdings).reduce((a, [t, h]) => a + h.shares * price(s, t), 0),
+    value: s => Object.entries(s.holdings).reduce((a, [t, h]) => a + h.shares * (price(s, t) + owed(s, t)), 0),
     bench: (s, n) => s.history[IDX].slice(-n),
     count: s => Object.keys(s.holdings).length,
     list(s) { return [{ rows: ids.map(t => {
@@ -93,31 +98,34 @@ function spotMode(cfg) {
     }) }]; },
     holdings(s) {
       return { head: ["Name", cfg.unitsName, "Average cost", "Price", "Value", "Gain or loss"], rows: Object.entries(s.holdings).map(([t, h]) => {
-        const value = h.shares * price(s, t), diff = value - h.shares * h.cost;
+        const value = h.shares * (price(s, t) + owed(s, t)), diff = value - h.shares * h.cost;
         return { id: t, name: info[t].name, cells: [units(h.shares), money(h.cost), money(price(s, t)), money(value), signed(diff)], diff };
       }) };
     },
     detail(s, t) {
-      const a = info[t], h = s.holdings[t], p = price(s, t);
+      const a = info[t], h = s.holdings[t], p = price(s, t), fee = feeOf(t), extra = owed(s, t);
+      const unit = p * (1 + fee) + extra;
+      const note = (fee ? `, including ${percent(fee)} ${cfg.feeName || "fee"}` : "") + (extra ? ` and ${money(extra)} of interest each owed to the seller` : "");
       return {
         tag: t, index: t === IDX, title: a.name, sub: a.desc,
         body: `${StockChart.block(this, s, t, a.name, 5)}
           ${cfg.facts && t !== IDX ? facts(cfg.facts(a, s, p)) : ""}
+          ${fee ? facts([["You can buy at", money(p * (1 + fee))], ["You can sell at", money(p * (1 - fee))]]) : ""}
           <p class="note">${h ? `You own ${units(h.shares)}, bought at ${money(h.cost)} each on average.` : "You do not own any yet."} Cash available: ${money(s.cash)}.</p>
           ${orderForm({ label: `Number of ${cfg.unitsName.toLowerCase()}`, step, value: cfg.startQty || 1, canSell: !!h })}`,
-        max: () => round(clean(s.cash / (p * (1 + fee)))),
-        preview: n => `Buying costs ${money(n * p * (1 + fee))}${fee ? `, including a ${fee * 100}% fee` : ""}. You can buy up to ${units(round(clean(s.cash / (p * (1 + fee)))))}.`,
+        max: () => round(clean(s.cash / unit)),
+        preview: n => `Buying costs ${money(n * unit)}${note}. You can buy up to ${units(round(clean(s.cash / unit)))}.`,
         trade(side, raw) {
           const n = round(clean(raw)), own = h ? h.shares : 0;
           if (!(raw > 0) || Math.abs(n - raw) > 1e-7) return { error: step === 1 ? "Enter a whole number." : `Use steps of ${step}.` };
           if (side === "buy") {
-            const cost = n * p * (1 + fee);
+            const cost = n * unit;
             if (cost > s.cash + 1e-6) return { error: "Not enough cash for that many." };
             s.cash -= cost;
-            s.holdings[t] = { shares: round(own + n), cost: (own * (h ? h.cost : 0) + cost) / (own + n) };
+            s.holdings[t] = { shares: round(own + n), cost: (own * (h ? h.cost : 0) + n * p * (1 + fee)) / (own + n) };
           } else {
             if (n > own + 1e-9) return { error: `You only own ${units(own)}.` };
-            s.cash += n * p * (1 - fee);
+            s.cash += n * (p * (1 - fee) + extra);
             const left = round(own - n);
             if (left < step) delete s.holdings[t]; else s.holdings[t] = { shares: left, cost: h.cost };
           }
@@ -294,7 +302,18 @@ function startMarket() {
     const change = worth() / mode.start - 1;
     shareResult(`My VentureLab ${mode.title.toLowerCase()} account is ${change >= 0 ? "up" : "down"} ${Math.abs(change * 100).toFixed(1)}% after ${state.week - 1} ${period}s. Can you beat it?`, `market.html?m=${mode.id}`, toast);
   });
-  $("market").insertAdjacentHTML("afterbegin", `<details class="how panel"><summary>How to play</summary><ol>${[mode.listHint, `Press Next ${period} to move time forward and read the headlines.`, `Open Portfolio to compare your account with the ${mode.benchName.toLowerCase()}.`, "Read the lessons and take the quizzes. All money here is pretend."].map(t => `<li>${t}</li>`).join("")}</ol></details>`);
+  $("market").insertAdjacentHTML("afterbegin", `<details class="how panel"><summary>How to play</summary><button type="button" class="secondary" id="tourBtn">Show me around</button><ol>${[mode.listHint, `Press Next ${period} to move time forward and read the headlines.`, `Open Portfolio to compare your account with the ${mode.benchName.toLowerCase()}.`, "Read the lessons and take the quizzes. All money here is pretend."].map(t => `<li>${t}</li>`).join("")}</ol></details>`);
+  // First visit to this market: what it is, then where everything lives.
+  const tourSteps = [
+    [null, `Welcome to ${mode.title.toLowerCase()}`, mode.intro],
+    ["#worth", "Your pretend money", `You start with ${money(mode.start).replace(".00", "")}. Nothing here is real, so mistakes cost nothing.`],
+    ["#quotes li:not(.group)", mode.tourPick[0], mode.tourPick[1]],
+    ["#weekBtn", "Move time forward", `Nothing changes until you press this. Each press is one ${period}: prices move and news appears.`],
+    [".nav[data-view=portfolio]", "Check how you are doing", "See what you own, and whether you gained or lost money."],
+    [".nav[data-view=lessons]", "Learn as you go", "Short lessons explain this market. Each one has a two-question quiz."],
+    [".nav[data-view=mentor]", "Stuck? Ask", "Ask a question in your own words and get a plain answer."]
+  ];
+  $("tourBtn").addEventListener("click", () => { go("market"); Tour.start(mode.id, tourSteps); });
   document.querySelector('link[rel="canonical"]').href = `https://venturelab.pages.dev/market?m=${mode.id}`;
   document.querySelector('meta[name="description"]').content = `${mode.title}: ${mode.listHint} Free practice with pretend money.`;
 
@@ -310,4 +329,5 @@ function startMarket() {
     { builtIn: answers, start: mode.questions, subject: `About ${mode.title.toLowerCase()} and your game` });
 
   save(); render();
+  Tour.first(mode.id, tourSteps);
 }

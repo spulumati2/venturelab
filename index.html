@@ -36,14 +36,16 @@
     </section>
     <section class="start panel" aria-labelledby="startTitle">
       <h2 id="startTitle">New to investing? Start here</h2>
+      <p>Investing means putting money into something you hope will grow. Sometimes it grows, sometimes it shrinks. Here all the money is pretend, so you can try it safely.</p>
       <ol>
-        <li><a href="market.html?m=stocks">Buy your first share</a><span>Pick one company, then press Next week a few times.</span></li>
-        <li><a href="market.html?m=bonds">Lend some money</a><span>See how bonds pay you, and why their prices move.</span></li>
-        <li><a href="vc.html">Back a startup</a><span>Research it first. Some companies will fail.</span></li>
+        <li><a href="market.html?m=stocks">Try stocks first</a><span>A stock, or share, is a small piece of a company. Buy one and see what happens to its price.</span></li>
+        <li><a href="market.html?m=bonds">Then try bonds</a><span>A bond is a loan. You lend money and get paid extra for waiting. It is usually steadier than stocks.</span></li>
+        <li><a href="#modes">Explore other ways to invest</a><span>Property, startups, crypto and more. Each has its own pretend money.</span></li>
       </ol>
+      <p><button type="button" class="secondary" id="tourBtn">Show me around</button></p>
       <p><a href="glossary.html">Look up a word</a> or read the <a href="teach.html">guide for teachers</a>.</p>
     </section>
-    <div class="modes">
+    <div class="modes" id="modes">
       <a class="mode feature" href="vc.html"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><h2>Venture capital</h2><p>Run a fund. Research young companies and back the ones you believe in.</p><small data-save="save">Start with $10 million</small><b>Play venture capital</b></a>
       <a class="mode" href="market.html?m=stocks"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><h2>Stock market</h2><p>Buy and sell shares, follow the news and try to beat the index fund.</p><small data-save="stocks">Start with $100,000</small><b>Play stocks</b></a>
       <a class="mode" href="market.html?m=bonds"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><h2>Bonds</h2><p>Lend money, collect interest and watch what rate changes do.</p><small data-save="bonds">Start with $100,000</small><b>Play bonds</b></a>
@@ -56,6 +58,18 @@
     <footer><span>All money, companies and prices are pretend.</span><span><a href="glossary.html">Glossary</a> &nbsp; <a href="teach.html">For teachers</a> &nbsp; <a href="privacy.html">Privacy</a></span></footer>
   </main>
   <script src="theme.js"></script>
+  <script src="tour.js"></script>
+  <script src="config.js"></script>
+  <script src="account.js"></script>
+  <script>(() => {
+    const steps = [
+      [null, "Welcome to VentureLab", "A place to practice investing with pretend money. Nothing to pay and nothing to lose."],
+      [".start", "New to this?", "These three steps explain the basic ideas, one at a time."],
+      [".modes", "Pick a market", "Each card is a different way to invest, with its own pretend money. Start wherever you like."]
+    ];
+    document.getElementById("tourBtn").addEventListener("click", () => Tour.start("home", steps));
+    Tour.first("home", steps);
+  })();</script>
   <script>(() => {
     const rows = [];
     document.querySelectorAll("[data-save]").forEach(el => {

@@ -111,8 +111,8 @@
     login: () => `${tabs("login")}<form>${nameField}${passField("Password", "current-password")}<p class="note">Logging in replaces the progress on this device with your account's progress.</p><p class="account-error" role="alert"></p><button class="primary" type="submit">Log in</button></form>`,
     signup: () => `${tabs("signup")}<form>${nameField}<p class="soft account-hint">Letters, numbers and _ only. Do not use your real name.</p>${passField("Password (8 or more characters)", "new-password")}<p class="note">Your progress on this device is saved to the new account. We keep only your username, a scrambled password and your game progress. <a href="privacy.html">Privacy</a></p><p class="account-error" role="alert"></p><button class="primary" type="submit">Create account</button></form>`,
     reset: () => `${tabs("reset")}<form>${nameField}${field("accCode", "Recovery code", "text", 'autocomplete="off" autocapitalize="none" spellcheck="false"')}${passField("New password", "new-password")}<p class="account-error" role="alert"></p><button class="primary" type="submit">Set new password</button></form>`,
-    code: code => `<p>Write this recovery code down and keep it somewhere safe. It is the only way back in if you forget your password, and it is shown once.</p><p class="recovery noT">${code}</p><button class="primary" type="button" data-acc="done">I wrote it down</button>`,
-    me: () => `<p class="soft">Your progress saves to this account while you play.</p><p class="account-error" role="alert"></p><div class="account-actions"><button class="primary" type="button" data-acc="save">Save now</button><button class="secondary" type="button" data-acc="logout">Log out</button></div><details class="account-delete"><summary>Delete account</summary><p>This removes your username and saved progress from the server. Progress on this device stays.</p><form>${passField("Password", "current-password")}<button class="ghost danger" type="submit">Delete my account</button></form></details>`
+    code: code => `<p>Write this recovery code down and keep it somewhere safe. It is the only way back in if you forget your password, and it is shown once.</p><p class="recovery noT">${code}</p><div class="account-actions"><button class="secondary" type="button" data-acc="copy">Copy code</button><button class="secondary" type="button" data-acc="download">Download as a file</button></div><button class="primary" type="button" data-acc="done">I saved it</button>`,
+    me: () => `<p class="soft">Your progress saves to this account while you play.</p><p class="account-error" role="alert"></p><div class="account-actions"><button class="primary" type="button" data-acc="save">Save now</button><button class="secondary" type="button" data-acc="logout">Log out</button></div><details class="account-delete"><summary>Get a new recovery code</summary><p>Use this if you lost your code. The old one stops working.</p><form data-form="code">${passField("Password", "current-password")}<button class="secondary" type="submit">Make a new code</button></form></details><details class="account-delete"><summary>Delete account</summary><p>This removes your username and saved progress from the server. Progress on this device stays.</p><form>${passField("Password", "current-password")}<button class="ghost danger" type="submit">Delete my account</button></form></details>`
   };
 
   function show(name, extra) {
@@ -134,6 +134,13 @@
     send.disabled = true;
     try {
       const password = value("accPass");
+      if (view === "me" && form.dataset.form === "code") {
+        const s = session();
+        const out = await call({ action: "code", token: s.token, key: await scramble(s.name, password) });
+        if (out.status !== 200) return fail(out);
+        box.load = () => box.close();
+        return show("code", out.code);
+      }
       if (view === "me") {
         const s = session();
         const out = await call({ action: "delete", token: s.token, key: await scramble(s.name, password) });
@@ -161,6 +168,14 @@
     if (what === "close") return box.close();
     if (screens[what] && what !== "code") return show(what);
     if (what === "done") return box.load();
+    if (what === "copy" || what === "download") {
+      const code = box.querySelector(".recovery").textContent, pressed = e.target.closest("[data-acc]");
+      if (what === "copy") { try { await navigator.clipboard.writeText(code); note("Copied."); } catch { note("Could not copy. Write it down instead."); } return; }
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([`VentureLab recovery code: ${code}\n`], { type: "text/plain" }));
+      link.download = "venturelab-recovery-code.txt"; pressed.after(link); link.click(); link.remove();
+      return;
+    }
     if (what === "save") { if (await push()) { box.close(); note("Saved."); } else fail(); }
     if (what === "logout") {
       if (!await push() && !confirm(say("Could not save your latest progress. Log out anyway?"))) return;

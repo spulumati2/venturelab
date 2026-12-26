@@ -4,8 +4,8 @@
   const read = key => { try { return JSON.parse(localStorage.getItem("venturelab-" + key)); } catch { return null; } };
   const money = n => "$" + Math.round(n).toLocaleString("en-US");
   // id, title, page, quizzes available, saved game
-  const GAMES = [["vc", "Venture capital", "vc.html", lessons.length, "save"], ["stocks", "Stock market", "market.html?m=stocks", 5], ["bonds", "Bonds", "market.html?m=bonds", 4], ["crypto", "Crypto", "market.html?m=crypto", 4],
-    ["fx", "Currencies and commodities", "market.html?m=fx", 4], ["property", "Real estate", "market.html?m=property", 4], ["derivatives", "Options and futures", "market.html?m=derivatives", 4]];
+  const GAMES = [["vc", "Venture capital", "vc.html", lessons.length, "save"], ["stocks", "Stock market", "market.html?m=stocks", 7], ["bonds", "Bonds", "market.html?m=bonds", 6], ["crypto", "Crypto", "market.html?m=crypto", 6],
+    ["fx", "Currencies and commodities", "market.html?m=fx", 6], ["property", "Real estate", "market.html?m=property", 6], ["derivatives", "Options and futures", "market.html?m=derivatives", 6]];
   let doneAll = 0, quizAll = 0, markets = 0;
 
   $("cards").innerHTML = GAMES.map(([id, title, page, quizzes, key = id]) => {
@@ -26,5 +26,7 @@
   $("certSummary").textContent = `completed ${doneAll} missions and passed ${quizAll} quizzes in ${markets} markets.`;
   $("certDate").textContent = new Date().toLocaleDateString(document.documentElement.lang === "es" ? "es" : "en-US", { year: "numeric", month: "long", day: "numeric" });
   $("certDate").classList.add("noT");
+  // A certificate needs at least one thing to certify.
+  $("printBtn").disabled = !doneAll && !quizAll;
   $("printBtn").addEventListener("click", () => print());
 })();

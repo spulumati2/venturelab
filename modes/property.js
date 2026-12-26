@@ -88,6 +88,8 @@
       if (s.cash < 0) news.push("You are out of cash. Sell something to cover your bills");
       return news;
     },
+    // The mortgage rate follows the real 10-year government rate, plus the extra a lender charges a landlord.
+    weekly(s, data) { if (data.rates) s.rate = Math.round(Math.min(.11, Math.max(.04, data.rates.y10 / 100 + .025)) * 10000) / 10000; },
     value: s => Object.entries(s.owned).reduce((v, [t, o]) => v + price(s, t) - o.loan, 0),
     bench: (s, n) => s.history.CITY.slice(-n),
     count: s => Object.keys(s.owned).length,

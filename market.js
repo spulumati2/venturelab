@@ -158,7 +158,8 @@ function startMarket() {
         worth: Array.isArray(d.worth) && d.worth.length ? d.worth.filter(Number.isFinite).slice(-1040) : [mode.start],
         news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).map(String).slice(0, 40),
         log: (Array.isArray(d.log) ? d.log : []).filter(e => e && typeof e.text === "string" && Number.isFinite(e.w)).slice(0, 80),
-        passed: (Array.isArray(d.passed) ? d.passed : []).filter(i => mode.lessons[i]), ...mode.restore(d) };
+        passed: (Array.isArray(d.passed) ? d.passed : []).filter(i => mode.lessons[i]),
+        weekly: String(d.weekly || ""), fresh: Array.isArray(d.fresh) ? d.fresh.map(String).slice(0, 4) : [], ...mode.restore(d) };
     } catch { return fresh(); }
   }
 
@@ -170,6 +171,8 @@ function startMarket() {
   function drawMarket() {
     $("quotes").innerHTML = mode.list(state).map(group => `${group.title ? `<li class="group">${group.title}</li>` : ""}${group.rows.map(r =>
       `<li><button data-asset="${r.id}"><span class="ticker ${r.index ? "index" : ""}">${r.tag}</span><span class="who"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span>${r.spark || ""}<span class="quote"><b>${r.price}</b><small class="${tone(r.change)}">${pct(r.change)}</small></span></button></li>`).join("")}`).join("");
+    $("freshNews").hidden = !state.fresh?.length;
+    $("freshList").innerHTML = (state.fresh || []).map(t => `<li>${esc(t)}</li>`).join("");
     $("news").innerHTML = state.news.map(n => `<li>${esc(n)}</li>`).join("") || `<li class="soft">Move forward a ${period} to get headlines.</li>`;
   }
 
@@ -249,6 +252,39 @@ function startMarket() {
     toast(n === 1 ? `One ${period} passed.` : `${n} ${period}s passed.`);
   }
 
+  // Once a week, new headlines (and real interest rates) reach the market.
+  function applyWeekly(data) {
+    if (!data || data.week === state.weekly) return;
+    const events = data.markets[mode.id] || [], told = [];
+    events.forEach(event => {
+      let hit = false;
+      Object.entries(event.moves).forEach(([t, move]) => {
+        // Bonds are priced from interest rates, so the bond mode works out its own prices.
+        if (mode.weeklyBonds || !state.history[t]) return;
+        const h = state.history[t], old = h.at(-1);
+        state.history[t] = [...h.slice(0, -1), old * (1 + move)];
+        Object.entries(mode.parts || {}).forEach(([index, ids]) => {
+          if (!ids.includes(t)) return;
+          const i = state.history[index];
+          state.history[index] = [...i.slice(0, -1), i.at(-1) * (1 + move / ids.length)];
+        });
+        mode.shocked?.(state, t, old);
+        hit = true;
+      });
+      if (hit || mode.weeklyBonds) told.push(event);
+    });
+    mode.weekly?.(state, data, events);
+    state.weekly = data.week;
+    state.fresh = told.map(e => e.text);
+    told.forEach(e => {
+      const up = Object.values(e.moves)[0] * (mode.weeklyBonds ? -1 : 1) > 0;
+      state.log = [{ w: state.week, text: e.text, ids: Object.keys(e.moves), up }, ...(state.log || [])].slice(0, 80);
+    });
+    state.news = [...state.fresh.map(t => `${Period} ${state.week}: ${t}`), ...state.news].slice(0, 30);
+    state.worth = [...state.worth.slice(0, -1), worth()];
+    save(); render();
+  }
+
   function showQuiz(i) {
     const l = mode.lessons[i];
     open(`<h2 id="modalTitle">${l.title}</h2><form id="quizForm">${l.quiz.map(([q, choices], n) => `<fieldset><legend>${q}</legend>${choices.map((c, k) => `<label class="choice"><input type="radio" name="q${n}" value="${k}" required><span>${c}</span></label>`).join("")}</fieldset>`).join("")}<p class="note" id="quizResult" hidden></p><button class="primary" type="submit">Check answers</button></form>`);
@@ -308,7 +344,7 @@ function startMarket() {
     [null, `Welcome to ${mode.title.toLowerCase()}`, mode.intro],
     ["#worth", "Your pretend money", `You start with ${money(mode.start).replace(".00", "")}. Nothing here is real, so mistakes cost nothing.`],
     ["#quotes li:not(.group)", mode.tourPick[0], mode.tourPick[1]],
-    ["#weekBtn", "Move time forward", `Nothing changes until you press this. Each press is one ${period}: prices move and news appears.`],
+    ["#weekBtn", "Move time forward", `Press this to move time forward one ${period}: prices move and news appears. Fresh news also arrives every Monday.`],
     [".nav[data-view=portfolio]", "Check how you are doing", "See what you own, and whether you gained or lost money."],
     [".nav[data-view=lessons]", "Learn as you go", "Short lessons explain this market. Each one has a two-question quiz."],
     [".nav[data-view=mentor]", "Stuck? Ask", "Ask a question in your own words and get a plain answer."]
@@ -328,6 +364,8 @@ function startMarket() {
   Mentor.init(() => ({ mode: mode.title.toLowerCase(), about: mode.about, time: `${period} ${state.week}`, startingCash: mode.start, cash: Math.round(state.cash), accountValue: Math.round(worth()), ...mode.snapshot(state) }),
     { builtIn: answers, start: mode.questions, subject: `About ${mode.title.toLowerCase()} and your game` });
 
+  $("market").querySelector(".how").insertAdjacentHTML("afterend", '<section class="panel fresh" id="freshNews" hidden><h2>New this week</h2><ul id="freshList"></ul></section>');
   save(); render();
   Tour.first(mode.id, tourSteps);
+  Weekly.get().then(applyWeekly);
 }

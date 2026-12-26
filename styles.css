@@ -301,3 +301,4 @@ dialog.tour::backdrop{background:transparent}dialog.tour.plain{background:#0a1a1
 .tour-card h2{margin:0 0 6px;font-size:1.3rem}.tour-card p{margin:0 0 16px;line-height:1.55}
 .tour-card .tour-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.tour-buttons{display:flex;gap:6px;margin-left:auto}
 .how .secondary{margin-top:10px}
+.fresh{border-left:4px solid var(--amber)}.fresh h2{margin:0 0 6px}.fresh ul{margin:0;padding-left:18px}.fresh li+li{margin-top:6px}

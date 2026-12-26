@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17392c">
+  <title>Investing glossary in plain English | VentureLab</title>
+  <meta name="description" content="Short, plain definitions of common investing words for beginners.">
+  <link rel="canonical" href="https://venturelab.pages.dev/glossary">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VentureLab">
+  <meta property="og:url" content="https://venturelab.pages.dev/glossary">
+  <meta property="og:title" content="Investing glossary in plain English | VentureLab">
+  <meta property="og:description" content="Short, plain definitions of common investing words for beginners.">
+  <meta property="og:image" content="https://venturelab.pages.dev/assets/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>try{const t=localStorage.getItem("venturelab-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="lang.js"></script>
+</head>
+<body>
+  <main class="page">
+    <a class="brand" href="./">Venture<b>Lab</b></a>
+    <h1>Investing words, in plain English</h1>
+    <label class="sr" for="find">Search words</label><input id="find" type="search" placeholder="Search words" autocomplete="off">
+    <dl class="glossary">
+      <div><dt>Asset</dt><dd>Something you own that has value.</dd></div>
+      <div><dt>Bond</dt><dd>A loan to a government or company that pays interest and is repaid on a set date.</dd></div>
+      <div><dt>Call option</dt><dd>The right to buy at a set price before a set date.</dd></div>
+      <div><dt>Cash flow</dt><dd>Money coming in minus money going out over a period.</dd></div>
+      <div><dt>Commodity</dt><dd>A basic good such as oil, wheat or gold.</dd></div>
+      <div><dt>Coupon</dt><dd>The interest a bond pays.</dd></div>
+      <div><dt>Default</dt><dd>When a borrower cannot pay back what it owes.</dd></div>
+      <div><dt>Dilution</dt><dd>Your share of a company shrinking when it issues new shares.</dd></div>
+      <div><dt>Diversification</dt><dd>Spreading money across different things so one loss hurts less.</dd></div>
+      <div><dt>Dividend</dt><dd>Part of a company's profit paid to its shareholders.</dd></div>
+      <div><dt>Due diligence</dt><dd>Checking the facts before you invest.</dd></div>
+      <div><dt>Equity</dt><dd>The part you own outright. In property, value minus the loan.</dd></div>
+      <div><dt>Exchange rate</dt><dd>The price of one currency in another.</dd></div>
+      <div><dt>Exit</dt><dd>When investors get their money out, for example through a sale of the company.</dd></div>
+      <div><dt>Future</dt><dd>An agreement to trade later at a price set now.</dd></div>
+      <div><dt>Index fund</dt><dd>A fund that holds many investments and follows a market as a group.</dd></div>
+      <div><dt>Inflation</dt><dd>Prices rising over time, so money buys less.</dd></div>
+      <div><dt>Interest rate</dt><dd>The price of borrowing money, usually shown per year.</dd></div>
+      <div><dt>Leverage</dt><dd>Using borrowed money or a small deposit to control something bigger. It enlarges gains and losses.</dd></div>
+      <div><dt>Liquidity</dt><dd>How quickly something can be sold at a fair price.</dd></div>
+      <div><dt>Margin call</dt><dd>A demand for more money when a deposit falls too low.</dd></div>
+      <div><dt>Mortgage</dt><dd>A loan used to buy property, with the property as security.</dd></div>
+      <div><dt>Portfolio</dt><dd>Everything you have invested in.</dd></div>
+      <div><dt>Premium</dt><dd>The price paid for an option.</dd></div>
+      <div><dt>Put option</dt><dd>The right to sell at a set price before a set date.</dd></div>
+      <div><dt>Return</dt><dd>What you gained or lost, often as a percentage.</dd></div>
+      <div><dt>Share</dt><dd>A small piece of ownership in a company.</dd></div>
+      <div><dt>Stablecoin</dt><dd>A crypto token that aims to hold a fixed price.</dd></div>
+      <div><dt>Strike price</dt><dd>The set price in an option.</dd></div>
+      <div><dt>Valuation</dt><dd>What a company is judged to be worth.</dd></div>
+      <div><dt>Volatility</dt><dd>How much and how fast a price moves.</dd></div>
+      <div><dt>Yield</dt><dd>The income from an investment as a percentage of its price.</dd></div>
+    </dl>
+    <p class="soft" id="none" hidden>No word matches. Try a shorter search.</p>
+    <footer><a href="./">All modes</a><a href="privacy.html">Privacy</a></footer>
+  </main>
+  <script>
+    document.getElementById("find").addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase(); let shown = 0;
+      document.querySelectorAll(".glossary div").forEach(d => { d.hidden = !d.textContent.toLowerCase().includes(q); if (!d.hidden) shown++; });
+      document.getElementById("none").hidden = shown > 0;
+    });
+  </script>
+</body>
+</html>

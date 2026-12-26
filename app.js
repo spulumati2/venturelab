@@ -86,7 +86,7 @@ function go(view) {
 /* ---------- drawing the screen ---------- */
 const monogram = s => `<span class="monogram ${hue(s.sector)}" aria-hidden="true">${esc(s.name.charAt(0))}</span>`;
 const card = s => `<article class="startup-card">
-  <div class="card-top">${monogram(s)}<div><h3>${esc(s.name)}</h3><span>${esc(s.sector)}, ${esc(s.stage.toLowerCase())}</span></div></div>
+  <div class="card-top">${monogram(s)}<div><h2>${esc(s.name)}</h2><span>${esc(s.sector)}, ${esc(s.stage.toLowerCase())}</span></div></div>
   <p>${esc(s.desc)}</p><p class="traction">${esc(s.traction)}</p>
   <div class="card-foot"><span>Raising <b>${fmt(s.ask)}</b></span><button class="${backed(s.id) ? "ghost" : "secondary"}" data-detail="${esc(s.id)}">${backed(s.id) ? icon("check") + "Backed" : "Read pitch"}</button></div>
 </article>`;
@@ -149,7 +149,7 @@ function drawLessons() {
   const open = [...document.querySelectorAll(".lesson details[open]")].map(d => d.dataset.i);
   $("lessonGrid").innerHTML = lessons.map((l, i) => {
     const done = state.completed.includes(i);
-    return `<article class="lesson ${done ? "done" : ""}"><h3>${l.title}</h3><p>${l.summary}</p>
+    return `<article class="lesson ${done ? "done" : ""}"><h2>${l.title}</h2><p>${l.summary}</p>
       <details data-i="${i}" ${open.includes(String(i)) ? "open" : ""}><summary>Read the lesson</summary><div class="lesson-content">${l.sections.map(([h, b]) => `<h4>${h}</h4><p>${b}</p>`).join("")}
       <h4>Example</h4><p>${l.example}</p><h4>In the game</h4><p>${l.game}</p></div></details>
       <button class="${done ? "ghost" : "secondary"}" data-quiz="${i}">${done ? icon("check") + "Passed. Retake quiz" : "Take the quiz"}</button></article>`;
@@ -307,6 +307,7 @@ function tour(step = 0) {
 }
 
 /* ---------- theme and install ---------- */
+$("shareBtn").addEventListener("click", () => shareResult(`My VentureLab fund is worth ${fmt(fundValue())} after ${state.quarter - 1} quarters. I started with $10M. Can you beat it?`, "vc.html", toast));
 const dark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
 const themeIcon = () => $("themeBtn").innerHTML = icon(dark() ? "sun" : "moon");
 $("themeBtn").addEventListener("click", () => {

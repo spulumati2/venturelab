@@ -19,9 +19,12 @@ const STOCKS = [
 const NEWS = [
   ["{name} beats sales forecasts", .09], ["{name} signs a large new contract", .07], ["{name} raises its dividend", .03],
   ["Analysts turn hopeful about {name}", .04], ["{name} misses sales forecasts", -.10], ["{name} recalls a product", -.08],
-  ["{name} chief executive steps down", -.05], ["{name} faces a government inquiry", -.07]
+  ["{name} chief executive steps down", -.05], ["{name} faces a government inquiry", -.07],
+  ["{name} unveils a new product and buyers line up", .08], ["A rival stumbles, and {name} gains customers", .05],
+  ["{name} will buy back its own shares", .04], ["{name} is hit by a data leak", -.06]
 ];
-const MARKET_NEWS = [["Interest rates rise, and the whole market slips", -.035], ["Jobs report is strong, and stocks climb", .025], ["Recession worries spread", -.055], ["Inflation cools, and investors cheer", .03]];
+const MARKET_NEWS = [["Interest rates rise, and the whole market slips", -.035], ["Jobs report is strong, and stocks climb", .025], ["Recession worries spread", -.055], ["Inflation cools, and investors cheer", .03],
+  ["The central bank cuts rates, and stocks rally", .035], ["A shipping jam raises costs for many companies", -.025], ["Shoppers spend more than expected", .02]];
 
 const STOCK_LESSONS = [
   { title: "What a share is", summary: "Owning a small piece of a company.", body: "A share is a slice of ownership in a company. If the company becomes more valuable, people will usually pay more for the slice. Some companies also pay part of their profit to shareholders, called a dividend. This game does not pay dividends.",
@@ -40,15 +43,17 @@ MODES.stocks = spotMode({
   about: "Buy shares of made-up companies. VLX is an index fund of equal parts of all twelve. No fees or dividends.",
   questions: ["What is an index fund?", "Why should I spread my money?", "Review my portfolio"], lessons: STOCK_LESSONS,
   assets: STOCKS.map(([t, name, sector, price, vol, desc]) => ({ t, name, sector, price, vol, desc })),
+  market: MARKET_NEWS, own: () => NEWS,
+  shape: a => ({ vol: (a?.vol || .02) * .7, drift: .0009, market: MARKET_NEWS, own: NEWS }),
   index: { t: "VLX", name: "VentureLab Index Fund", sector: "All industries", desc: "Equal parts of all twelve companies." },
   move(prices, s, withNews) {
     const news = [], market = .0028 + Kit.rand() * .014, sectors = {}, next = {};
     let shared = 0, total = 0;
-    if (withNews && Math.random() < .12) { const [text, move] = Kit.pick(MARKET_NEWS); shared = move; news.push(text); }
+    if (withNews && Math.random() < .15) { const [text, move] = Kit.pick(MARKET_NEWS); shared = move; news.push(text); }
     this.assets.forEach(a => {
       sectors[a.sector] ??= Kit.rand() * .012;
       let r = market + shared + sectors[a.sector] + Kit.rand() * a.vol * .75;
-      if (withNews && Math.random() < .045) { const [text, move] = Kit.pick(NEWS); r += move; news.push(text.replace("{name}", a.name)); }
+      if (withNews && Math.random() < .06) { const [text, move] = Kit.pick(NEWS); r += move; news.push(text.replace("{name}", a.name)); }
       next[a.t] = Math.max(1, prices[a.t] * (1 + Math.max(r, -.5)));
       total += next[a.t] / prices[a.t] - 1;
     });

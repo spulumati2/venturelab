@@ -12,13 +12,18 @@
     ["COFF", "Coffee, per pound", "Commodity", 1.9, .042, "Very sensitive to weather."]
   ].map(([t, name, sector, price, vol, desc, drift = 0]) => ({ t, name, sector, price, vol, desc, drift }));
   const NEWS = [["A drought damages coffee farms", { COFF: .14 }], ["A record wheat harvest comes in", { WHT: -.11 }], ["Oil producers agree to pump less", { OIL: .10, NOK: .025 }], ["A new oil field opens", { OIL: -.09, NOK: -.02 }],
-    ["Investors get nervous and buy gold", { GOLD: .06, ZEF: .015 }], ["Builders slow down, and copper demand drops", { COPR: -.09 }], ["Talani prints more money", { TAL: -.10 }], ["Norvia raises interest rates", { NOK: .03 }]];
+    ["Investors get nervous and buy gold", { GOLD: .06, ZEF: .015 }], ["Builders slow down, and copper demand drops", { COPR: -.09 }], ["Talani prints more money", { TAL: -.10 }], ["Norvia raises interest rates", { NOK: .03 }],
+    ["Frost hits coffee-growing hills", { COFF: .10 }], ["Coffee growers report a huge crop", { COFF: -.11 }], ["Floods ruin wheat fields", { WHT: .11 }], ["A new power grid plan lifts copper demand", { COPR: .08 }],
+    ["Calm returns and investors sell gold", { GOLD: -.05 }], ["Talani's new budget wins trust", { TAL: .08 }]];
+  const MOVES = NEWS.map(([text, moves]) => [text, Object.values(moves)[0], moves]);
 
   MODES.fx = spotMode({
     id: "fx", title: "Currencies and commodities", start: 100000, unitsName: "Units", benchName: "Equal basket", step: 1, startQty: 100,
     listHint: "Prices are in dollars for one unit. Pick one to see its chart and trade.",
     about: "Made-up currencies priced in dollars, plus commodities (gold, oil, wheat, copper, coffee) with made-up prices. No fees. FXC tracks an equal mix of all eight.",
     questions: ["What moves an exchange rate?", "Why do people buy gold?", "Review my portfolio"],
+    market: MOVES,
+    shape: a => ({ vol: a?.vol || .012, drift: (a?.drift || 0) * .35, pull: a?.drift ? 0 : .012, market: MOVES, gap: .09 }),
     assets: list, index: { t: "FXC", name: "Equal Basket", sector: "All eight in equal parts", desc: "Equal parts of every currency and commodity here.", price: 100 },
     move(prices, s, withNews) {
       const news = [], next = {};

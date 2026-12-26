@@ -1,6 +1,6 @@
 // Options and futures on made-up companies and goods.
 (() => {
-  const { money, signed, pct, tone, rand, num, series, back, facts, chart, orderForm } = Kit;
+  const { money, signed, rand, num, series, back, facts, orderForm } = Kit;
   const stocks = [["PXL", "Pixelworks", 142, .045], ["CLDR", "Calder Chips", 88, .06], ["VOLT", "Voltway Motors", 205, .075], ["WATR", "Clearwater Utility", 82, .014]]
     .map(([t, name, price, vol]) => ({ t, name, price, vol }));
   // ticker, name, start price, weekly swing, units in one contract
@@ -21,22 +21,35 @@
   const worthOf = (s, o) => premium(o.type, price(s, o.t), o.strike, o.expiry - s.week, info[o.t].vol) * SIZE;
   const label = o => `${o.t} ${money(o.strike)} ${o.type}`;
 
-  function move(s) {
+  const MARKET = [["Recession worries spread", -.05], ["Inflation cools, and investors cheer", .03], ["Jobs report is strong, and stocks climb", .025], ["Interest rates rise, and the whole market slips", -.03]];
+  const OWN = [["{name} beats sales forecasts", .09], ["{name} signs a large new contract", .07], ["{name} misses sales forecasts", -.09], ["{name} recalls a product", -.07]];
+  const GOODS = [["Supply trouble pushes {name} higher", .08], ["A surplus drags {name} down", -.08]];
+
+  function move(s, news) {
     const market = .001 + rand() * .012;
-    let total = 0;
+    let total = 0, shared = 0;
+    if (news && Math.random() < .1) { const [text, m] = Kit.pick(MARKET); shared = m; news.push(text); }
     all.forEach(a => {
       const old = price(s, a.t), stock = !a.size;
       const next = old * Math.exp((stock ? market : Math.log(a.price / old) * .012) + rand() * a.vol);
-      s.history[a.t] = [...s.history[a.t], next].slice(-261);
-      if (stock) total += next / old - 1;
+      let jolt = stock ? shared : 0;
+      if (news && Math.random() < .025) { const [text, m] = Kit.pick(stock ? OWN : GOODS); jolt += m; news.push(text.replace("{name}", stock ? a.name : a.name.replace(" futures", ""))); }
+      s.history[a.t] = [...s.history[a.t], next * (1 + jolt)].slice(-1040);
+      if (stock) total += s.history[a.t].at(-1) / old - 1;
     });
-    s.history.IDX = [...s.history.IDX, s.history.IDX.at(-1) * (1 + total / stocks.length)].slice(-261);
+    s.history.IDX = [...s.history.IDX, s.history.IDX.at(-1) * (1 + total / stocks.length)].slice(-1040);
   }
 
   let pick = { weeks: 8, type: "call", off: 0 };
 
   MODES.derivatives = {
     id: "derivatives", title: "Options and futures", start: 100000, benchName: "Share index", heldLabel: "In positions",
+    parts: { IDX: stocks.map(a => a.t) },
+    shape: t => {
+      const a = info[t];
+      return a?.size ? { name: a.name.replace(" futures", ""), vol: a.vol, pull: .012, own: GOODS, gap: .02 } : { name: a?.name, vol: (a?.vol || .02) * .9, drift: .0008, market: MARKET, own: OWN, gap: .05 };
+    },
+    headlines: { market: MARKET, named: all.flatMap(a => (a.size ? GOODS : OWN).map(([line, m]) => [line, m, a.t, a.size ? a.name.replace(" futures", "") : a.name])) },
     listTitle: "What you can trade", listHint: "These are the riskiest tools in the app. Read the lessons first.",
     about: "Buy call and put options (100 shares per contract) on four made-up stocks, priced with Black-Scholes. They expire after 4, 8 or 13 weeks. Go long or short futures on oil, gold or wheat with a 10% deposit, settled weekly, with a margin call below 7%.",
     questions: ["What is a call option?", "What is a margin call?", "Review my portfolio"],
@@ -56,8 +69,9 @@
     }),
     advance(s) {
       const before = Object.fromEntries(all.map(a => [a.t, price(s, a.t)]));
-      move(s);
-      const news = [], week = s.week + 1;
+      const news = [];
+      move(s, news);
+      const week = s.week + 1;
       s.options = s.options.filter(o => {
         if (o.expiry > week) return true;
         const value = premium(o.type, price(s, o.t), o.strike, 0) * SIZE * o.n;
@@ -78,17 +92,17 @@
     value: s => s.options.reduce((v, o) => v + worthOf(s, o) * o.n, 0) + s.futures.reduce((v, f) => v + f.margin, 0),
     bench: (s, n) => s.history.IDX.slice(-n),
     count: s => s.options.length + s.futures.length,
-    list: s => [
-      { title: "Options on shares", rows: stocks.map(a => ({ id: a.t, tag: a.t, name: a.name, sub: "Share price. Buy calls or puts", price: money(price(s, a.t)), change: back(s.history[a.t]) })) },
-      { title: "Futures", rows: goods.map(a => ({ id: a.t, tag: a.t, index: true, name: a.name, sub: `One contract is ${a.size.toLocaleString("en-US")} units`, price: money(price(s, a.t)), change: back(s.history[a.t]) })) }
-    ],
+    list(s) { return [
+      { title: "Options on shares", rows: stocks.map(a => ({ id: a.t, tag: a.t, name: a.name, sub: "Share price. Buy calls or puts", spark: StockChart.spark(this, s, a.t, 5), price: money(price(s, a.t)), change: back(s.history[a.t]) })) },
+      { title: "Futures", rows: goods.map(a => ({ id: a.t, tag: a.t, index: true, spark: StockChart.spark(this, s, a.t, 5), name: a.name, sub: `One contract is ${a.size.toLocaleString("en-US")} units`, price: money(price(s, a.t)), change: back(s.history[a.t]) })) }
+    ]; },
     holdings: s => ({ head: ["Position", "Contracts", "Ends", "Value now", "Gain or loss"], rows: [
       ...s.options.map(o => { const v = worthOf(s, o) * o.n, diff = v - o.cost * o.n; return { id: o.t, name: label(o), cells: [o.n, `Week ${o.expiry}`, money(v), signed(diff)], diff }; }),
       ...s.futures.map(f => { const diff = f.margin - f.paid; return { id: f.t, name: `${info[f.t].name}, ${f.dir > 0 ? "betting on a rise" : "betting on a fall"}`, cells: [f.n, "No end date", money(f.margin), signed(diff)], diff }; })
     ] }),
     detail(s, t) {
-      const a = info[t], p = price(s, t), data = s.history[t].slice(-53);
-      const head = `<p class="big-price">${money(p)} <small class="${tone(back(s.history[t]))}">${pct(back(s.history[t]))} this week</small></p>${chart([{ data, from: "1 year ago" }], `${a.name} price history`)}`;
+      const a = info[t], p = price(s, t);
+      const head = StockChart.block(this, s, t, a.name, 5);
       const redraw = () => document.querySelector(`.quotes [data-asset="${t}"], .table [data-asset="${t}"]`)?.click();
 
       if (a.size) {

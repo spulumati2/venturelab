@@ -229,3 +229,47 @@ a.ghost,a.nav{text-decoration:none}
 @media(max-width:400px){.stat-row>div{min-width:0}.stat-row strong{font-size:1.2rem}}
 #dialogContent .card-top>div{min-width:0}
 @media(max-width:400px){#dialogContent h2{font-size:1.35rem}#dialogContent .ticker{min-width:46px}}
+/* start here, how to play, glossary, teacher page */
+.start{margin-top:26px}.start h2{font-size:1.35rem}.start ol{list-style:none;counter-reset:s;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.start li{counter-increment:s;border-top:3px solid var(--amber);padding-top:10px}.start li::before{content:counter(s);font:600 1.4rem Fraunces,Georgia,serif;margin-right:8px}.start li a{font-weight:650}.start li span{display:block;color:var(--soft);font-size:.92rem}
+.start p{margin:0;font-size:.93rem}
+.how summary{cursor:pointer;font-weight:620}.how ol{margin:10px 0 0;padding-left:20px}.how.panel{padding:14px 18px}
+.share-row{display:flex;justify-content:flex-end;margin-bottom:12px}
+main.page .brand{display:block;padding:0 0 20px;text-decoration:none}main.page h1{margin-bottom:16px}main.page h2{font-size:1.35rem;margin-top:1.4em}main.page footer{margin-top:28px}
+#find{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 14px;margin-bottom:18px}
+.glossary{columns:2 280px;column-gap:28px;margin:0}.glossary div{break-inside:avoid;border-top:1px solid var(--line);padding:10px 0}.glossary dt{font:600 1.1rem Fraunces,Georgia,serif}.glossary dd{margin:0;color:var(--soft)}
+main.page .table th:not(:first-child),main.page .table td:not(:first-child){text-align:left}
+.learn-top{margin-bottom:18px}.learn-top p{margin:0 0 6px}.learn-top .bar{max-width:320px;margin-bottom:10px}
+.accounts h2{font-size:1.35rem}.accounts td a{font-weight:650}.accounts.panel{margin-top:26px}
+/* panel and card headings are second level, sized like the old third level */
+.panel>h2,.section-heading>h2,.lesson>h2,.startup-card h2{font-size:1.25rem}
+.start.panel>h2,.accounts.panel>h2{font-size:1.35rem}
+/* amber text needs to be darker on light backgrounds */
+.page .brand b,.picker .brand b,.guide-number,.grade b{color:#8f5a0a}
+:root[data-theme="dark"] :is(.page .brand b,.picker .brand b,.guide-number,.grade b){color:var(--amber)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.page .brand b,.picker .brand b,.guide-number,.grade b){color:var(--amber)}}
+/* language button and narrow headers */
+.lang-btn b{font-weight:inherit}.lang-btn i{display:none;font-style:normal}
+.topbar>div:first-child{min-width:0}.topbar h1{overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:480px){.lang-btn b{display:none}.lang-btn i{display:inline}.top-actions{gap:0}.top-actions .ghost,.picker .lang-btn{padding-inline:8px;min-width:38px}.topbar{gap:6px}.topbar h1{font-size:1.3rem;overflow-wrap:normal}}
+.picker-top .lang-btn{margin-left:auto}
+@media(max-width:380px){.picker{padding-inline:16px}.picker-top .brand{font-size:1.35rem}.picker-top .top-actions a.ghost{font-size:0;gap:0}.picker-top .top-actions a.ghost .icon{font-size:1rem}}
+
+/* Stocks-app style charts */
+.chart.stock{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;overflow:visible}
+.chart.stock.up{color:var(--good)}.chart.stock.down{color:var(--bad)}
+.chart.stock polyline{stroke:currentColor;stroke-width:2.2}
+.chart.stock line.base{stroke:var(--soft);stroke-dasharray:3 5;opacity:.6}
+.chart.stock #scrub line{stroke:var(--ink);stroke-width:1}.chart.stock #scrub circle{fill:currentColor;stroke:var(--card);stroke-width:2}
+.chart.stock circle.dot{stroke:var(--card);stroke-width:2}.chart.stock circle.dot.up{fill:var(--good)}.chart.stock circle.dot.down{fill:var(--bad)}
+.big-price{font-variant-numeric:tabular-nums}
+.chart-change{margin:0 0 8px;color:var(--soft);font-size:.92rem;font-variant-numeric:tabular-nums}.chart-change b{margin-right:4px}.chart-change.up b{color:var(--good)}.chart-change.down b{color:var(--bad)}
+.stock-ranges{flex-wrap:nowrap;justify-content:space-between;gap:2px}.stock-ranges button{flex:1;min-width:0;padding:6px 0;border-color:transparent;font-weight:600}
+.news-head{margin:18px 0 6px;font-size:1.05rem}
+.chart-news{list-style:none;margin:0;padding:0}.chart-news li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.chart-news li::before{content:"▲";color:var(--good);font-size:.7rem;line-height:1.9}.chart-news li.down::before{content:"▼";color:var(--bad)}
+.chart-news b{display:block;font-weight:550}.chart-news small{color:var(--soft)}
+.spark{width:56px;height:24px;flex:none}.spark polyline{fill:none;stroke:var(--good);stroke-width:1.6;stroke-linejoin:round}.spark.down polyline{stroke:var(--bad)}
+.spark-hint{font-size:.8rem;margin-top:-6px}
+@media(max-width:400px){.spark{width:36px}.quotes button{gap:9px}.stock-ranges button{font-size:.75rem}}
+#dialogContent .invest-row button{white-space:normal;min-width:0;max-width:100%}

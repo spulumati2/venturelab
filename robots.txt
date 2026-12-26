@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://venturelab.pages.dev/sitemap.xml

@@ -302,3 +302,18 @@ dialog.tour::backdrop{background:transparent}dialog.tour.plain{background:#0a1a1
 .tour-card .tour-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.tour-buttons{display:flex;gap:6px;margin-left:auto}
 .how .secondary{margin-top:10px}
 .fresh{border-left:4px solid var(--amber)}.fresh h2{margin:0 0 6px}.fresh ul{margin:0;padding-left:18px}.fresh li+li{margin-top:6px}
+/* coach, missions, progress and tools */
+.real-link+.real-link{margin-top:-20px}
+.why h2,.certificate-form h2,.tool h2{font-size:1.25rem;margin:0 0 6px}
+.changes{list-style:none;padding:0;margin:8px 0}.changes li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--line)}.changes b{white-space:nowrap}
+.tip{border-left:4px solid var(--amber);background:var(--card);border-radius:8px;padding:10px 14px;margin:12px 0 0}
+.missions summary span{color:var(--soft);font-weight:400;margin-left:8px}.missions ul{list-style:none;padding:0;margin:10px 0 0}
+.missions li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.missions li .icon{flex:none;opacity:.2}.missions li.done .icon{opacity:1;color:var(--amber)}.missions li b,.missions li small{display:block}.missions li small{color:var(--soft)}
+.rules li{margin-bottom:12px}.rules li b,.rules li span,.rules li small{display:block}.rules li small{color:var(--soft)}
+.progress-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;margin:18px 0}.progress-grid h2{font-size:1.2rem;margin:0}.progress-grid p{margin:10px 0 4px}
+.certificate{margin:18px 0;padding:32px 20px;text-align:center;border:6px double var(--amber);border-radius:12px;background:var(--card)}.certificate h2{font-size:1.8rem;margin:4px 0 14px}.cert-brand{font:600 1.1rem Fraunces,Georgia,serif}.cert-name{font:600 2rem Fraunces,Georgia,serif;border-bottom:1px solid var(--line);display:inline-block;min-width:60%;overflow-wrap:anywhere}.cert-small{font-size:.82rem;color:var(--soft)}
+.tool{margin:18px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}.fields input{width:100%;min-height:44px}.answer{font:600 1.15rem Fraunces,Georgia,serif;margin:14px 0}
+@media print{body:has(#certificate) .page>:not(#certificate){display:none}body:has(#certificate),body:has(#certificate) .page{background:#fff;margin:0;padding:0;min-height:0}#certificate{margin:0;background:#fff;color:#000;break-inside:avoid}#certificate .cert-small{color:#333}}
+.fields input{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:1.05rem;color:inherit}
+.why h2,.certificate-form h2,.tool h2,.progress-grid h2{margin-top:0}.cert-name{min-height:1.7em}
+main.page .panel>h2{margin-top:0}@media print{body:has(#certificate) .page{max-width:none;width:auto}}

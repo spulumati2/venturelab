@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17392c">
+  <title>Money tools | VentureLab</title>
+  <meta name="description" content="Simple calculators for saving, inflation and loans.">
+  <link rel="canonical" href="https://venturelab.pages.dev/tools">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VentureLab">
+  <meta property="og:url" content="https://venturelab.pages.dev/tools">
+  <meta property="og:title" content="Money tools | VentureLab">
+  <meta property="og:description" content="Simple calculators for saving, inflation and loans.">
+  <meta property="og:image" content="https://venturelab.pages.dev/assets/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>try{const t=localStorage.getItem("venturelab-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="lang.js"></script>
+</head>
+<body>
+  <main class="page">
+    <a class="brand" href="./">Venture<b>Lab</b></a>
+    <h1>Money tools</h1>
+    <p>Change the numbers and see what happens. These are estimates to learn with, not a promise of what you will get.</p>
+    <section class="panel tool" id="grow"><h2>How savings grow</h2><p>Money you earn can start earning too. This is called compound growth.</p>
+      <div class="fields"><div><label for="gStart">Money to start with ($)</label><input id="gStart" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="100"></div><div><label for="gMonth">Added each month ($)</label><input id="gMonth" type="number" inputmode="decimal" min="0" max="100000" step="any" value="25"></div><div><label for="gRate">Yearly return (%)</label><input id="gRate" type="number" inputmode="decimal" min="0" max="20" step="any" value="5"></div><div><label for="gYears">Years</label><input id="gYears" type="number" inputmode="decimal" min="0" max="60" step="any" value="20"></div></div>
+      <p class="answer" id="gOut" aria-live="polite"></p><div id="gChart"></div><p class="soft">Real returns go up and down, and some years lose money.</p></section>
+    <section class="panel tool" id="infl"><h2>What inflation does</h2><p>Inflation means prices rising over time, so the same money buys less.</p>
+      <div class="fields"><div><label for="iMoney">Money today ($)</label><input id="iMoney" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="100"></div><div><label for="iRate">Yearly inflation (%)</label><input id="iRate" type="number" inputmode="decimal" min="0" max="25" step="any" value="3"></div><div><label for="iYears">Years</label><input id="iYears" type="number" inputmode="decimal" min="0" max="60" step="any" value="10"></div></div><p class="answer" id="iOut" aria-live="polite"></p></section>
+    <section class="panel tool" id="loan"><h2>What a loan really costs</h2><p>Borrowed money comes back with interest.</p>
+      <div class="fields"><div><label for="lAmount">Amount borrowed ($)</label><input id="lAmount" type="number" inputmode="decimal" min="0" max="2000000" step="any" value="15000"></div><div><label for="lRate">Yearly interest (%)</label><input id="lRate" type="number" inputmode="decimal" min="0" max="40" step="any" value="8"></div><div><label for="lYears">Years to pay back</label><input id="lYears" type="number" inputmode="decimal" min="0" max="40" step="any" value="5"></div></div><p class="answer" id="lOut" aria-live="polite"></p></section>
+    <footer><a href="./">All modes</a><a href="privacy.html">Privacy</a></footer>
+  </main>
+  <script src="tools.js"></script>
+</body>
+</html>

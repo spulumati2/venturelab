@@ -103,6 +103,13 @@
     },
     // Futures settle on any price change, including the weekly news.
     shocked(s, t, old) { s.futures.filter(f => f.t === t).forEach(f => f.margin += f.dir * f.n * f.size * (price(s, t) - old)); },
+    positions(s) {
+      const by = {};
+      const add = (t, v) => by[t] = (by[t] || 0) + v;
+      s.options.forEach(o => add(o.t, worthOf(s, o) * o.n));
+      s.futures.forEach(f => add(f.t, f.margin));
+      return Object.entries(by).map(([t, value]) => ({ id: t, name: info[t].name, sector: info[t].size ? "Futures" : "Options", value }));
+    },
     value: s => s.options.reduce((v, o) => v + worthOf(s, o) * o.n, 0) + s.futures.reduce((v, f) => v + f.margin, 0),
     bench: (s, n) => s.history.IDX.slice(-n),
     count: s => s.options.length + s.futures.length,

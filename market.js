@@ -89,6 +89,7 @@ function spotMode(cfg) {
       ids.forEach(t => s.history[t] = [...s.history[t], next[t]].slice(-1040));
       return news;
     },
+    positions: s => Object.entries(s.holdings).map(([t, h]) => ({ id: t, name: info[t].name, sector: info[t].sector, index: t === IDX, value: h.shares * (price(s, t) + owed(s, t)) })),
     value: s => Object.entries(s.holdings).reduce((a, [t, h]) => a + h.shares * (price(s, t) + owed(s, t)), 0),
     bench: (s, n) => s.history[IDX].slice(-n),
     count: s => Object.keys(s.holdings).length,
@@ -122,10 +123,14 @@ function spotMode(cfg) {
             const cost = n * unit;
             if (cost > s.cash + 1e-6) return { error: "Not enough cash for that many." };
             s.cash -= cost;
+            s.fees = (s.fees || 0) + n * p * fee;
+            if (t !== IDX) { s.since ||= {}; if (!h) s.since[t] = s.week; if (back(s.history[t]) > .08) s.chased = true; }
             s.holdings[t] = { shares: round(own + n), cost: (own * (h ? h.cost : 0) + n * p * (1 + fee)) / (own + n) };
           } else {
             if (n > own + 1e-9) return { error: `You only own ${units(own)}.` };
             s.cash += n * (p * (1 - fee) + extra);
+            s.fees = (s.fees || 0) + n * p * fee;
+            if (t !== IDX && back(s.history[t]) < -.08 && h.cost > p) s.dumped = true;
             const left = round(own - n);
             if (left < step) delete s.holdings[t]; else s.holdings[t] = { shares: left, cost: h.cost };
           }
@@ -159,7 +164,9 @@ function startMarket() {
         news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).map(String).slice(0, 40),
         log: (Array.isArray(d.log) ? d.log : []).filter(e => e && typeof e.text === "string" && Number.isFinite(e.w)).slice(0, 80),
         passed: (Array.isArray(d.passed) ? d.passed : []).filter(i => mode.lessons[i]),
-        weekly: String(d.weekly || ""), fresh: Array.isArray(d.fresh) ? d.fresh.map(String).slice(0, 4) : [], ...mode.restore(d) };
+        weekly: String(d.weekly || ""),
+        done: Array.isArray(d.done) ? d.done.map(String).slice(0, 20) : [], since: d.since && typeof d.since === "object" ? d.since : {}, turns: d.turns && typeof d.turns === "object" ? d.turns : {},
+        dip: Array.isArray(d.dip) ? d.dip.map(String) : [], stayed: !!d.stayed, fees: num(d.fees), moves: num(d.moves), fresh: Array.isArray(d.fresh) ? d.fresh.map(String).slice(0, 4) : [], ...mode.restore(d) };
     } catch { return fresh(); }
   }
 
@@ -208,7 +215,7 @@ function startMarket() {
   let view = "market";
   function render() {
     $("dateLabel").textContent = `${Period} ${state.week}`;
-    if (view === "market") drawMarket();
+    if (view === "market") { drawMarket(); drawCoach(); }
     if (view === "portfolio") drawPortfolio();
     if (view === "lessons") drawLessons();
   }
@@ -228,7 +235,7 @@ function startMarket() {
       const out = d.trade(e.submitter ? e.submitter.value : "buy", Number(input.value));
       if (out.error) return toast(out.error);
       state.trades = [`${Period} ${state.week}: ${out.done}`, ...state.trades].slice(0, 40);
-      save(); $("modal").close(); render(); toast(out.done);
+      state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(out.done); missions(); drawCoach();
     });
   }
 
@@ -238,8 +245,28 @@ function startMarket() {
     return null;
   }
 
+  let report = null;
+  function missions() {
+    const won = Coach.check(mode, state);
+    if (won.length) { save(); setTimeout(() => toast(`Mission done: ${won[0]}`), 2700); }
+    return won;
+  }
+  const line = (label, v) => `<li><span>${label}</span><b class="${tone(v)}">${signed(v)}</b></li>`;
+  function drawCoach() {
+    const tips = Coach.tips(mode, state);
+    $("why").hidden = !report && !tips.length;
+    $("why").innerHTML = (report ? `<h2>Why your money changed</h2><p>${report.total > .005 ? `Your account went up ${money(report.total)}.` : report.total < -.005 ? `Your account went down ${money(-report.total)}.` : "Your account did not change."}</p>
+      <ul class="changes">${report.rows.map(r => line(esc(r.name), r.delta)).join("")}${report.other ? line("Interest, rent, bills and closed positions", report.other) : ""}${report.fees ? line("Trading costs from your earlier trades", -report.fees) : ""}</ul>
+      ${report.news.length ? `<p class="soft">News that touched what you own:</p><ul>${report.news.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+      ${!report.rows.length && !report.other ? `<p class="soft">You did not own anything that moved, so there is nothing to explain yet.</p>` : ""}` : "<h2>A tip for you</h2>")
+      + tips.map(t => `<p class="tip">${esc(t)}</p>`).join("");
+    const list = Coach.MISSIONS[mode.id], done = state.done || [];
+    $("missionCount").textContent = `${list.filter(m => done.includes(m[0])).length} of ${list.length} done`;
+    $("missionList").innerHTML = list.map(([key, title, how]) => `<li class="${done.includes(key) ? "done" : ""}">${icon("check")}<span><b>${title}</b><small>${how}</small></span></li>`).join("");
+  }
+
   function advance(n) {
-    const headlines = [];
+    const headlines = [], was = Coach.before(mode, state);
     for (let i = 0; i < n; i++) {
       const news = mode.advance(state);
       state.week++;
@@ -248,8 +275,11 @@ function startMarket() {
       news.forEach(t => headlines.unshift(`${Period} ${state.week}: ${t}`));
     }
     state.news = [...headlines, ...state.news].slice(0, 30);
+    report = Coach.after(mode, state, was);
+    state.moves = 0; state.chased = state.dumped = false;
     save(); render();
     toast(n === 1 ? `One ${period} passed.` : `${n} ${period}s passed.`);
+    missions();
   }
 
   // Once a week, new headlines (and real interest rates) reach the market.
@@ -293,7 +323,7 @@ function startMarket() {
       const form = new FormData(e.target), right = l.quiz.filter((q, n) => Number(form.get("q" + n)) === q[2]).length;
       $("quizResult").hidden = false;
       $("quizResult").textContent = right === l.quiz.length ? "All correct." : `${right} of ${l.quiz.length} right. Check the lesson and try again.`;
-      if (right === l.quiz.length && !state.passed.includes(i)) { state.passed.push(i); save(); drawLessons(); }
+      if (right === l.quiz.length && !state.passed.includes(i)) { state.passed.push(i); save(); drawLessons(); missions(); }
     });
   }
 
@@ -315,14 +345,14 @@ function startMarket() {
     else if ((el = hit("[data-opt]"))) current.d.choose(el.dataset.opt, el.dataset.v);
     else if ((el = hit("[data-sell]"))) {
       const done = current.d.sell(Number(el.dataset.sell));
-      if (done) { state.trades = [`${Period} ${state.week}: ${done}`, ...state.trades].slice(0, 40); save(); $("modal").close(); render(); toast(done); }
+      if (done) { state.trades = [`${Period} ${state.week}: ${done}`, ...state.trades].slice(0, 40); state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(done); missions(); drawCoach(); }
     }
   });
   $("weekBtn").innerHTML = icon("next") + `Next ${period}`;
   $("monthBtn").textContent = `Skip ${mode.skip || 4} ${period}s`;
   $("weekBtn").addEventListener("click", () => advance(1));
   $("monthBtn").addEventListener("click", () => advance(mode.skip || 4));
-  $("resetBtn").addEventListener("click", () => { if (!confirm(`Start ${mode.title.toLowerCase()} over? Your other modes are not affected.`)) return; state = fresh(); save(); Mentor.clear(); render(); toast("Started over."); });
+  $("resetBtn").addEventListener("click", () => { if (!confirm(`Start ${mode.title.toLowerCase()} over? Your other modes are not affected.`)) return; state = fresh(); report = null; save(); Mentor.clear(); render(); toast("Started over."); });
   $("closeDialog").addEventListener("click", () => $("modal").close());
   $("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").close(); });
 
@@ -365,6 +395,9 @@ function startMarket() {
     { builtIn: answers, start: mode.questions, subject: `About ${mode.title.toLowerCase()} and your game` });
 
   $("market").querySelector(".how").insertAdjacentHTML("afterend", '<section class="panel fresh" id="freshNews" hidden><h2>New this week</h2><ul id="freshList"></ul></section>');
+  const rules = mode.id !== "stocks" ? "" : `<details class="how panel rules"><summary>Buffett's rules for investing</summary><p>Warren Buffett was one of the most successful investors ever. These are his ideas in our words.</p><ol>${Coach.RULES.map(([rule, means, from, url]) => `<li><b>${rule}</b><span>${means}</span><small>${url ? `<a href="${url}" target="_blank" rel="noopener">${from}</a>` : from}</small></li>`).join("")}</ol><p class="soft">VentureLab is not connected to Warren Buffett or Berkshire Hathaway. This is for learning, not real investing advice.</p></details>`;
+  $("freshNews").insertAdjacentHTML("afterend", `<section class="panel why" id="why" aria-live="polite" hidden></section><details class="how panel missions"><summary>Missions <span id="missionCount"></span></summary><ul id="missionList"></ul><p><a href="progress.html">See all your progress</a></p></details>${rules}`);
+  missions();
   save(); render();
   Tour.first(mode.id, tourSteps);
   Weekly.get().then(applyWeekly);

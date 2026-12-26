@@ -8,14 +8,19 @@
     ["PUP", "PupCoin", "Meme coin", .18, .24, "Started as a joke. Moves on social media chatter."],
     ["USDX", "Dollar token", "Stablecoin", 1, .001, "Aims to stay at exactly $1. That promise can break."]
   ].map(([t, name, sector, price, vol, desc]) => ({ t, name, sector, price, vol, desc }));
+  const SUPPLY = { BLOK: 19.8e6, ETHR: 120e6, SOLI: 500e6, PUP: 140e9, USDX: 30e9 };
+  const big = n => n >= 1e12 ? (n / 1e12).toFixed(2) + " trillion" : n >= 1e9 ? (n / 1e9).toFixed(1) + " billion" : (n / 1e6).toFixed(1) + " million";
   const NEWS = [["A large exchange is hacked, and coins fall", -.16], ["A big company says it will accept crypto", .13], ["Regulators announce new rules", -.09], ["Buyers rush in after a viral week", .18], ["A lending firm freezes withdrawals", -.18], ["A large fund starts buying coins", .12], ["A new law gives coin holders clearer rights", .09], ["A country moves to ban coin trading", -.12]];
   const PUP = [["A viral post sends PupCoin soaring", .36], ["Interest in PupCoin fades and it drops sharply", -.36]];
 
   MODES.crypto = spotMode({
     id: "crypto", title: "Crypto", start: 100000, unitsName: "Coins", benchName: "Coin basket", heldLabel: "In coins", step: .0001, fee: .005, startQty: 1,
-    listHint: "Prices swing hard. You can buy parts of a coin. Each trade has a 0.5% fee.",
+    intro: "Crypto coins are digital money that trades all day, every day. Prices can jump or crash fast, and no government insurance protects you.",
+    tourPick: ["Pick a coin", "Tap a coin to see its chart. You can buy a small part of one."],
+    listHint: "Coins trade all day, every day, and swing hard. You can buy part of a coin. Each trade has a 0.5% fee.",
     about: "Made-up coins with large price swings, fractions allowed, 0.5% fee on each trade. USDX is a stablecoin that can lose its peg. CRX tracks an equal mix of the four non-stable coins.",
     questions: ["What is a stablecoin?", "Why is crypto so volatile?", "Review my portfolio"],
+    facts: (a, s, p) => [["Coins in existence", big(SUPPLY[a.t])], ["Value of all coins together", "$" + big(SUPPLY[a.t] * p)], ["Trading hours", "All day, every day"], ["Government insurance", "None"]],
     market: NEWS, own: a => a.t === "PUP" ? PUP : a.t === "USDX" ? [["The Dollar token slips far below $1 as holders rush to cash out", -.28]] : [],
     shape: a => a.t === "CRX" ? { vol: .03, carry: -.0017, market: NEWS } : a.t === "USDX" ? { vol: .001, pull: .25 } : { vol: (a?.vol || .08) * .6, drift: .0004, pull: .008, market: NEWS, own: a?.t === "PUP" ? PUP : [], gap: .025 },
     assets: list, index: { t: "CRX", name: "Coin Basket", sector: "Four coins in equal parts", desc: "Equal parts of every coin except the stablecoin.", price: 100 },

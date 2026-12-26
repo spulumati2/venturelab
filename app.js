@@ -300,11 +300,14 @@ const TOUR = [
   ["Research, then invest", "Each pitch lets you check two things: founders, customers, money or competition. Pick well, because warning signs matter."],
   ["Move time forward", "On the Portfolio page, advance a quarter at a time. Some companies grow and some shut down. After a year you can sell a stake."]
 ];
-function tour(step = 0) {
-  const [title, text] = TOUR[step], last = step === TOUR.length - 1;
-  openModal(`<h2 id="modalTitle">${title}</h2><p>${text}</p><div class="tour-foot"><span class="soft">${step + 1} of ${TOUR.length}</span><button class="primary" id="tourNext">${last ? "Start playing" : "Next"}</button></div>`);
-  $("tourNext").addEventListener("click", () => last ? $("modal").close() : tour(step + 1));
-}
+const VC_TOUR = [
+  [null, "Welcome to venture capital", "Venture capital means giving money to young companies in return for a share of them. Many fail. A few can grow a lot."],
+  ["#overview .ledger", "Your pretend fund", "You have $10 million of pretend money. Watch here to see what it turns into."],
+  [".nav[data-view=marketplace]", "Meet the companies", "Read a pitch, research two things about it, then decide whether to invest."],
+  [".nav[data-view=portfolio]", "Move time forward", "In your portfolio, press Advance one quarter to move three months ahead and see what happened."],
+  [".nav[data-view=academy]", "Learn as you go", "Short lessons and quizzes explain the words and ideas."]
+];
+const tour = () => { go("overview"); Tour.start("vc", VC_TOUR); };
 
 /* ---------- theme and install ---------- */
 $("shareBtn").addEventListener("click", () => shareResult(`My VentureLab fund is worth ${fmt(fundValue())} after ${state.quarter - 1} quarters. I started with $10M. Can you beat it?`, "vc.html", toast));
@@ -374,5 +377,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
 Mentor.init(() => ({ quarter: state.quarter, cash: Math.round(state.cash), lessonsPassed: state.completed.length,
   investments: state.investments.map(x => ({ name: x.name, sector: x.sector, invested: Math.round(x.amount), value: Math.round(x.value), ownership: +x.ownership.toFixed(2), shutDown: x.failed })) }));
 themeIcon(); render();
-if (!state.seenTour) { state.seenTour = true; save(); tour(); }
+if (!state.seenTour) { state.seenTour = true; save(); }
+Tour.first("vc", VC_TOUR);
 })();

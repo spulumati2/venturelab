@@ -1,9 +1,9 @@
 // Currencies and commodities. The countries and prices are made up.
 (() => {
-  const { rand, pick } = Kit;
+  const { rand, pick, money } = Kit;
   const list = [
     ["NOK", "Norvian krone", "Currency", 1.10, .010, "Money of Norvia, which sells a lot of oil."],
-    ["TAL", "Talani peso", "Currency", .06, .022, "Money of Talani, which has high inflation.", -.0022],
+    ["TAL", "Talani peso", "Currency", .06, .022, "Money of Talani, which has high inflation.", -.005],
     ["ZEF", "Zeffran franc", "Currency", 1.45, .006, "Money of Zeffra, known for being steady."],
     ["GOLD", "Gold, per ounce", "Commodity", 2000, .018, "Often bought when people are nervous."],
     ["OIL", "Oil, per barrel", "Commodity", 78, .038, "Moves with supply and the economy."],
@@ -11,6 +11,9 @@
     ["COPR", "Copper, per pound", "Commodity", 4.2, .028, "Used in wiring and construction."],
     ["COFF", "Coffee, per pound", "Commodity", 1.9, .042, "Very sensitive to weather."]
   ].map(([t, name, sector, price, vol, desc, drift = 0]) => ({ t, name, sector, price, vol, desc, drift }));
+  // Currencies earn their country's interest. Holding goods costs money for storage.
+  const INTEREST = { NOK: .045, TAL: .22, ZEF: .01 };
+  const STORAGE = { GOLD: .004, OIL: .08, WHT: .06, COPR: .03, COFF: .05 };
   const NEWS = [["A drought damages coffee farms", { COFF: .14 }], ["A record wheat harvest comes in", { WHT: -.11 }], ["Oil producers agree to pump less", { OIL: .10, NOK: .025 }], ["A new oil field opens", { OIL: -.09, NOK: -.02 }],
     ["Investors get nervous and buy gold", { GOLD: .06, ZEF: .015 }], ["Builders slow down, and copper demand drops", { COPR: -.09 }], ["Talani prints more money", { TAL: -.10 }], ["Norvia raises interest rates", { NOK: .03 }],
     ["Frost hits coffee-growing hills", { COFF: .10 }], ["Coffee growers report a huge crop", { COFF: -.11 }], ["Floods ruin wheat fields", { WHT: .11 }], ["A new power grid plan lifts copper demand", { COPR: .08 }],
@@ -19,10 +22,23 @@
 
   MODES.fx = spotMode({
     id: "fx", title: "Currencies and commodities", start: 100000, unitsName: "Units", benchName: "Equal basket", step: 1, startQty: 100,
-    listHint: "Prices are in dollars for one unit. Pick one to see its chart and trade.",
-    about: "Made-up currencies priced in dollars, plus commodities (gold, oil, wheat, copper, coffee) with made-up prices. No fees. FXC tracks an equal mix of all eight.",
+    intro: "Here you trade money from other countries and raw goods such as gold, oil and wheat. Prices move with news about weather, supply and governments.",
+    tourPick: ["Pick a currency or good", "Tap one to see its price, then buy. You pay a slightly higher price than you can sell for."],
+    listHint: "Prices are in dollars for one unit. Currencies earn interest. Goods cost money to store.",
+    about: "Made-up currencies priced in dollars, plus commodities (gold, oil, wheat, copper, coffee) with made-up prices. You buy slightly above and sell slightly below the shown price. Currencies earn their country's interest weekly; commodities cost storage. FXC tracks an equal mix of all eight.",
     questions: ["What moves an exchange rate?", "Why do people buy gold?", "Review my portfolio"],
     market: MOVES,
+    fee: a => INTEREST[a.t] ? .001 : .003, feeName: "trading spread",
+    facts: a => [INTEREST[a.t] ? ["Interest it earns each year", +(INTEREST[a.t] * 100).toFixed(1) + "%"] : ["Storage cost each year", +(STORAGE[a.t] * 100).toFixed(1) + "%"]],
+    after(s, now, next) {
+      let net = 0;
+      Object.entries(s.holdings).forEach(([t, h]) => { if (t !== "FXC") net += h.shares * next[t] * (INTEREST[t] || -STORAGE[t]) / 52; });
+      s.cash = Math.max(0, s.cash + net);
+      s.extra.carry = (s.extra.carry || 0) + net;
+      if (s.week % 4 || Math.abs(s.extra.carry) < .01) return [];
+      const total = s.extra.carry; s.extra.carry = 0;
+      return [total > 0 ? `Interest earned after storage costs: ${money(total)}` : `Storage costs after interest: ${money(-total)}`];
+    },
     shape: a => ({ vol: a?.vol || .012, drift: (a?.drift || 0) * .35, pull: a?.drift ? 0 : .012, market: MOVES, gap: .09 }),
     assets: list, index: { t: "FXC", name: "Equal Basket", sector: "All eight in equal parts", desc: "Equal parts of every currency and commodity here.", price: 100 },
     move(prices, s, withNews) {
@@ -39,7 +55,7 @@
       return { next, news };
     },
     lessons: [
-      { title: "Exchange rates", summary: "The price of one country's money in another's.", body: "An exchange rate tells you how much one currency costs in another. It moves with interest rates, inflation, trade and confidence. If you buy a currency and it strengthens, you can exchange it back for more dollars.",
+      { title: "Exchange rates", summary: "The price of one country's money in another's.", body: "An exchange rate tells you how much one currency costs in another. Real quotes come in pairs, with a slightly higher price to buy than to sell. It moves with interest rates, inflation, trade and confidence. If you buy a currency and it strengthens, you can exchange it back for more dollars.",
         quiz: [["You buy krone at $1.10 and it rises to $1.20. You:", ["Gained", "Lost"], 0], ["A country with very high inflation usually sees its money:", ["Get stronger", "Get weaker"], 1]] },
       { title: "What commodities are", summary: "Raw goods such as oil, wheat and metals.", body: "A commodity is a basic good that is much the same whoever produces it. Prices move with supply and demand: droughts, wars, new mines and slow economies all matter. Commodities pay no interest or dividends.",
         quiz: [["A drought hits coffee farms. Price usually:", ["Rises", "Falls"], 0], ["Does a bar of gold pay interest?", ["Yes", "No"], 1]] },

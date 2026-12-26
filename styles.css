@@ -254,3 +254,22 @@ main.page .table th:not(:first-child),main.page .table td:not(:first-child){text
 @media(max-width:480px){.lang-btn b{display:none}.lang-btn i{display:inline}.top-actions{gap:0}.top-actions .ghost,.picker .lang-btn{padding-inline:8px;min-width:38px}.topbar{gap:6px}.topbar h1{font-size:1.3rem;overflow-wrap:normal}}
 .picker-top .lang-btn{margin-left:auto}
 @media(max-width:380px){.picker{padding-inline:16px}.picker-top .brand{font-size:1.35rem}.picker-top .top-actions a.ghost{font-size:0;gap:0}.picker-top .top-actions a.ghost .icon{font-size:1rem}}
+
+/* Stocks-app style charts */
+.chart.stock{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;overflow:visible}
+.chart.stock.up{color:var(--good)}.chart.stock.down{color:var(--bad)}
+.chart.stock polyline{stroke:currentColor;stroke-width:2.2}
+.chart.stock line.base{stroke:var(--soft);stroke-dasharray:3 5;opacity:.6}
+.chart.stock #scrub line{stroke:var(--ink);stroke-width:1}.chart.stock #scrub circle{fill:currentColor;stroke:var(--card);stroke-width:2}
+.chart.stock circle.dot{stroke:var(--card);stroke-width:2}.chart.stock circle.dot.up{fill:var(--good)}.chart.stock circle.dot.down{fill:var(--bad)}
+.big-price{font-variant-numeric:tabular-nums}
+.chart-change{margin:0 0 8px;color:var(--soft);font-size:.92rem;font-variant-numeric:tabular-nums}.chart-change b{margin-right:4px}.chart-change.up b{color:var(--good)}.chart-change.down b{color:var(--bad)}
+.stock-ranges{flex-wrap:nowrap;justify-content:space-between;gap:2px}.stock-ranges button{flex:1;min-width:0;padding:6px 0;border-color:transparent;font-weight:600}
+.news-head{margin:18px 0 6px;font-size:1.05rem}
+.chart-news{list-style:none;margin:0;padding:0}.chart-news li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.chart-news li::before{content:"▲";color:var(--good);font-size:.7rem;line-height:1.9}.chart-news li.down::before{content:"▼";color:var(--bad)}
+.chart-news b{display:block;font-weight:550}.chart-news small{color:var(--soft)}
+.spark{width:56px;height:24px;flex:none}.spark polyline{fill:none;stroke:var(--good);stroke-width:1.6;stroke-linejoin:round}.spark.down polyline{stroke:var(--bad)}
+.spark-hint{font-size:.8rem;margin-top:-6px}
+@media(max-width:400px){.spark{width:36px}.quotes button{gap:9px}.stock-ranges button{font-size:.75rem}}
+#dialogContent .invest-row button{white-space:normal;min-width:0;max-width:100%}

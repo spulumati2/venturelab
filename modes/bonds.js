@@ -12,11 +12,15 @@
   ].map(([t, name, sector, years, spread, risk, desc]) => ({ t, name, sector, years, spread, risk, desc }));
   const worthOf = (coupon, yld, years) => { const d = Math.pow(1 + yld, -years); return 1000 * (coupon * (1 - d) / yld + d); };
 
+  const RATES = [["The central bank raises interest rates, and older bonds lose value", -.012], ["The central bank cuts interest rates, and older bonds gain value", .012]];
   MODES.bonds = spotMode({
     id: "bonds", title: "Bonds", start: 100000, unitsName: "Bonds", benchName: "Bond fund", heldLabel: "In bonds",
     listHint: "Each bond has a face value of $1,000. Pick one to see it and trade.",
     about: "Bonds with $1,000 face value and weekly interest payments. Prices fall when interest rates rise. Risky borrowers can default and repay only 40%. BNDX is a fund of all six.",
     questions: ["Why do bond prices fall when rates rise?", "What is a junk bond?", "Review my portfolio"],
+    market: RATES,
+    own: a => a.risk > .004 ? [[`Lenders grow worried about ${a.name.replace(/ \d.*| city.*/, "")}`, -.02]] : [],
+    shape: a => a?.years ? { vol: .0012 + a.years * .00045 + a.spread * .05, pull: .03, market: RATES } : { vol: .003, carry: .0008, market: RATES },
     assets: list, index: { t: "BNDX", name: "VentureLab Bond Fund", sector: "All six bonds", desc: "Equal parts of all six bonds. Interest is reinvested.", price: 100 },
     sub: (a, s) => a.t === "BNDX" ? a.sector : `${a.sector}. Pays ${(s.extra.bonds[a.t].coupon * 100).toFixed(1)}% a year`,
     setup() {
@@ -29,7 +33,7 @@
       if (withNews && Math.random() < .07) {
         const up = Math.random() < .5;
         shock += up ? .005 : -.005;
-        news.push(up ? "The central bank raises interest rates, and older bonds lose value" : "The central bank cuts interest rates, and older bonds gain value");
+        news.push(RATES[up ? 0 : 1][0]);
       }
       x.rate = Math.min(.09, Math.max(.01, x.rate + shock));
       let total = 0;

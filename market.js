@@ -39,7 +39,7 @@ const Kit = (() => {
 
 // Markets where you buy units at one price: stocks, bonds, coins, currencies.
 function spotMode(cfg) {
-  const { money, signed, pct, tone, esc, num, series, back, facts, chart, orderForm } = Kit;
+  const { money, signed, esc, num, series, back, facts, orderForm } = Kit;
   const IDX = cfg.index.t;
   const info = Object.fromEntries([...cfg.assets, cfg.index].map(a => [a.t, a]));
   const ids = [IDX, ...cfg.assets.map(a => a.t)];
@@ -48,16 +48,24 @@ function spotMode(cfg) {
   const units = n => Number(n.toFixed(4)).toLocaleString("en-US", { maximumFractionDigits: 4 });
   const clean = n => Math.floor(n / step + 1e-7) * step;
   const round = n => Number(n.toFixed(4));
-  let range = 52;
 
   return {
     ...cfg,
+    headlines: {
+      market: cfg.market || [],
+      named: cfg.assets.flatMap(a => (cfg.own?.(a) || []).map(([line, move]) => [line, move, a.t, a.name]))
+    },
+    per: 5,
+    parts: { [IDX]: cfg.assets.filter(a => a.t !== "USDX").map(a => a.t) },
+    // How each price behaves, used to draw the years before the game began.
+    shape: t => ({ name: info[t]?.name, ...cfg.shape(info[t]) }),
     fresh() {
       const s = { holdings: {}, history: {}, extra: cfg.setup ? cfg.setup() : {} };
       let p = {}; ids.forEach(t => p[t] = info[t].price || 100);
       const past = [p];
       for (let i = 0; i < 52; i++) { p = cfg.move(p, s, false).next; past.push(p); }
-      ids.forEach(t => s.history[t] = past.map(x => x[t]));
+      // The first entry is only a placeholder to start the simulation from.
+      ids.forEach(t => s.history[t] = past.slice(1).map(x => x[t]));
       s.indexStart = p[IDX];
       return s;
     },
@@ -65,22 +73,24 @@ function spotMode(cfg) {
     restore(d) {
       const holdings = {};
       ids.forEach(t => { const h = d.holdings && d.holdings[t]; if (h && num(h.shares) >= step) holdings[t] = { shares: round(clean(h.shares)), cost: num(h.cost) }; });
+      // Older bond saves kept that placeholder, which drew as a jump from $100 to $1,000.
+      if (ids.some(t => d.history[t][1] / d.history[t][0] > 5)) ids.forEach(t => d.history[t] = d.history[t].slice(1));
       return { holdings, history: d.history, indexStart: num(d.indexStart) || d.history[IDX].at(-1), extra: d.extra || (cfg.setup ? cfg.setup() : {}) };
     },
     advance(s) {
       const now = {}; ids.forEach(t => now[t] = price(s, t));
       const { next, news } = cfg.move(now, s, true);
       if (cfg.after) news.push(...cfg.after(s, now, next));
-      ids.forEach(t => s.history[t] = [...s.history[t], next[t]].slice(-261));
+      ids.forEach(t => s.history[t] = [...s.history[t], next[t]].slice(-1040));
       return news;
     },
     value: s => Object.entries(s.holdings).reduce((a, [t, h]) => a + h.shares * price(s, t), 0),
     bench: (s, n) => s.history[IDX].slice(-n),
     count: s => Object.keys(s.holdings).length,
-    list: s => [{ rows: ids.map(t => {
+    list(s) { return [{ rows: ids.map(t => {
       const h = s.holdings[t];
-      return { id: t, tag: t, index: t === IDX, name: info[t].name, sub: (cfg.sub ? cfg.sub(info[t], s) : info[t].sector) + (h ? `. You own ${units(h.shares)}` : ""), price: money(price(s, t)), change: back(s.history[t]) };
-    }) }],
+      return { id: t, tag: t, index: t === IDX, name: info[t].name, sub: (cfg.sub ? cfg.sub(info[t], s) : info[t].sector) + (h ? `. You own ${units(h.shares)}` : ""), price: money(price(s, t)), change: back(s.history[t]), spark: StockChart.spark(this, s, t, 5) };
+    }) }]; },
     holdings(s) {
       return { head: ["Name", cfg.unitsName, "Average cost", "Price", "Value", "Gain or loss"], rows: Object.entries(s.holdings).map(([t, h]) => {
         const value = h.shares * price(s, t), diff = value - h.shares * h.cost;
@@ -88,18 +98,15 @@ function spotMode(cfg) {
       }) };
     },
     detail(s, t) {
-      const a = info[t], h = s.holdings[t], p = price(s, t), data = s.history[t].slice(-(range + 1));
+      const a = info[t], h = s.holdings[t], p = price(s, t);
       return {
         tag: t, index: t === IDX, title: a.name, sub: a.desc,
-        body: `<p class="big-price">${money(p)} <small class="${tone(back(s.history[t]))}">${pct(back(s.history[t]))} this week</small></p>
-          ${chart([{ data, from: `${data.length - 1} weeks ago` }], `${a.name} price history`)}
-          <div class="ranges">${[[13, "3 months"], [52, "1 year"], [260, "5 years"]].map(([n, label]) => `<button type="button" data-range="${n}" class="${range === n ? "on" : ""}" aria-pressed="${range === n}">${label}</button>`).join("")}</div>
+        body: `${StockChart.block(this, s, t, a.name, 5)}
           ${cfg.facts && t !== IDX ? facts(cfg.facts(a, s, p)) : ""}
           <p class="note">${h ? `You own ${units(h.shares)}, bought at ${money(h.cost)} each on average.` : "You do not own any yet."} Cash available: ${money(s.cash)}.</p>
           ${orderForm({ label: `Number of ${cfg.unitsName.toLowerCase()}`, step, value: cfg.startQty || 1, canSell: !!h })}`,
         max: () => round(clean(s.cash / (p * (1 + fee)))),
         preview: n => `Buying costs ${money(n * p * (1 + fee))}${fee ? `, including a ${fee * 100}% fee` : ""}. You can buy up to ${units(round(clean(s.cash / (p * (1 + fee)))))}.`,
-        setRange: n => range = n,
         trade(side, raw) {
           const n = round(clean(raw)), own = h ? h.shares : 0;
           if (!(raw > 0) || Math.abs(n - raw) > 1e-7) return { error: step === 1 ? "Enter a whole number." : `Use steps of ${step}.` };
@@ -140,8 +147,9 @@ function startMarket() {
       const d = JSON.parse(localStorage.getItem(KEY));
       if (!d || !mode.valid(d)) return fresh();
       return { week: Math.max(1, Math.floor(num(d.week, 1))), cash: Number.isFinite(d.cash) ? d.cash : mode.start,
-        worth: Array.isArray(d.worth) && d.worth.length ? d.worth.filter(Number.isFinite).slice(-260) : [mode.start],
+        worth: Array.isArray(d.worth) && d.worth.length ? d.worth.filter(Number.isFinite).slice(-1040) : [mode.start],
         news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).map(String).slice(0, 40),
+        log: (Array.isArray(d.log) ? d.log : []).filter(e => e && typeof e.text === "string" && Number.isFinite(e.w)).slice(0, 80),
         passed: (Array.isArray(d.passed) ? d.passed : []).filter(i => mode.lessons[i]), ...mode.restore(d) };
     } catch { return fresh(); }
   }
@@ -153,7 +161,7 @@ function startMarket() {
 
   function drawMarket() {
     $("quotes").innerHTML = mode.list(state).map(group => `${group.title ? `<li class="group">${group.title}</li>` : ""}${group.rows.map(r =>
-      `<li><button data-asset="${r.id}"><span class="ticker ${r.index ? "index" : ""}">${r.tag}</span><span class="who"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span><span class="quote"><b>${r.price}</b><small class="${tone(r.change)}">${pct(r.change)}</small></span></button></li>`).join("")}`).join("");
+      `<li><button data-asset="${r.id}"><span class="ticker ${r.index ? "index" : ""}">${r.tag}</span><span class="who"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span>${r.spark || ""}<span class="quote"><b>${r.price}</b><small class="${tone(r.change)}">${pct(r.change)}</small></span></button></li>`).join("")}`).join("");
     $("news").innerHTML = state.news.map(n => `<li>${esc(n)}</li>`).join("") || `<li class="soft">Move forward a ${period} to get headlines.</li>`;
   }
 
@@ -213,12 +221,19 @@ function startMarket() {
     });
   }
 
+  function moved(text) {
+    for (const [line, move, only] of mode.headlines?.market || []) if (line === text) return only ? { ids: Object.keys(only), up: move > 0 } : { up: move > 0 };
+    for (const [line, move, id, name] of mode.headlines?.named || []) if (line.replace("{name}", name) === text) return { ids: [id], up: move > 0 };
+    return null;
+  }
+
   function advance(n) {
     const headlines = [];
     for (let i = 0; i < n; i++) {
       const news = mode.advance(state);
       state.week++;
-      state.worth = [...state.worth, worth()].slice(-260);
+      news.forEach(text => { const hit = moved(text); if (hit) state.log = [{ w: state.week, text, ...hit }, ...(state.log || [])].slice(0, 80); });
+      state.worth = [...state.worth, worth()].slice(-1040);
       news.forEach(t => headlines.unshift(`${Period} ${state.week}: ${t}`));
     }
     state.news = [...headlines, ...state.news].slice(0, 30);
@@ -271,6 +286,7 @@ function startMarket() {
   $("pageTitle").textContent = $("listPanel").dataset.title = mode.title;
   $("listTitle").textContent = mode.listTitle || "Today's prices";
   $("listHint").textContent = mode.listHint;
+  $("sparkHint").textContent = "Small chart: past month. Percent: this " + period + ".";
   $("heldLabel").textContent = mode.heldLabel || "Invested";
   $("benchTitle").textContent = `You against the ${mode.benchName.toLowerCase()}`;
 

@@ -8,13 +8,16 @@
     ["PUP", "PupCoin", "Meme coin", .18, .24, "Started as a joke. Moves on social media chatter."],
     ["USDX", "Dollar token", "Stablecoin", 1, .001, "Aims to stay at exactly $1. That promise can break."]
   ].map(([t, name, sector, price, vol, desc]) => ({ t, name, sector, price, vol, desc }));
-  const NEWS = [["A large exchange is hacked, and coins fall", -.16], ["A big company says it will accept crypto", .13], ["Regulators announce new rules", -.09], ["Buyers rush in after a viral week", .18], ["A lending firm freezes withdrawals", -.18], ["A large fund starts buying coins", .12]];
+  const NEWS = [["A large exchange is hacked, and coins fall", -.16], ["A big company says it will accept crypto", .13], ["Regulators announce new rules", -.09], ["Buyers rush in after a viral week", .18], ["A lending firm freezes withdrawals", -.18], ["A large fund starts buying coins", .12], ["A new law gives coin holders clearer rights", .09], ["A country moves to ban coin trading", -.12]];
+  const PUP = [["A viral post sends PupCoin soaring", .36], ["Interest in PupCoin fades and it drops sharply", -.36]];
 
   MODES.crypto = spotMode({
     id: "crypto", title: "Crypto", start: 100000, unitsName: "Coins", benchName: "Coin basket", heldLabel: "In coins", step: .0001, fee: .005, startQty: 1,
     listHint: "Prices swing hard. You can buy parts of a coin. Each trade has a 0.5% fee.",
     about: "Made-up coins with large price swings, fractions allowed, 0.5% fee on each trade. USDX is a stablecoin that can lose its peg. CRX tracks an equal mix of the four non-stable coins.",
     questions: ["What is a stablecoin?", "Why is crypto so volatile?", "Review my portfolio"],
+    market: NEWS, own: a => a.t === "PUP" ? PUP : a.t === "USDX" ? [["The Dollar token slips far below $1 as holders rush to cash out", -.28]] : [],
+    shape: a => a.t === "CRX" ? { vol: .03, carry: -.0017, market: NEWS } : a.t === "USDX" ? { vol: .001, pull: .25 } : { vol: (a?.vol || .08) * .6, drift: .0004, pull: .008, market: NEWS, own: a?.t === "PUP" ? PUP : [], gap: .025 },
     assets: list, index: { t: "CRX", name: "Coin Basket", sector: "Four coins in equal parts", desc: "Equal parts of every coin except the stablecoin.", price: 100 },
     move(prices, s, withNews) {
       const news = [], next = {}, mood = rand() * .045;
@@ -28,7 +31,7 @@
           return;
         }
         let r = -.0012 + mood + shared + rand() * a.vol * .6;
-        if (withNews && a.t === "PUP" && Math.random() < .05) { const up = Math.random() < .5; r += up ? .36 : -.36; news.push(up ? "A viral post sends PupCoin soaring" : "Interest in PupCoin fades and it drops sharply"); }
+        if (withNews && a.t === "PUP" && Math.random() < .05) { const up = Math.random() < .5; r += up ? .36 : -.36; news.push(PUP[up ? 0 : 1][0]); }
         next[a.t] = Math.max(a.price * .01, prices[a.t] * Math.exp(Math.max(r, -.9)));
         total += next[a.t] / prices[a.t] - 1;
       });

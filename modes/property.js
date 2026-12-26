@@ -1,6 +1,6 @@
 // Real estate. Every property is made up. Time moves in months.
 (() => {
-  const { money, signed, pct, tone, rand, num, series, back, facts, chart } = Kit;
+  const { money, signed, rand, num, series, back, facts } = Kit;
   // id, name, kind, price, monthly rent, price swing, description
   const list = [
     ["GAR", "Elm Street garage", "Parking", 45000, 380, .008, "A single garage rented to a neighbor."],
@@ -15,24 +15,31 @@
   const price = (s, t) => s.history[t].at(-1);
   const rent = (s, t) => info[t].rent * Math.pow(price(s, t) / info[t].price, .6);
   const payment = loan => loan * RATE / 12;
-  let range = 60;
+  const MARKET = [["A large employer moves to town, and home prices climb", .025], ["A local employer closes, and property prices slip", -.035],
+    ["Mortgage rates fall, and more buyers appear", .02], ["Mortgage rates jump, and buyers hold back", -.025]];
+  const OWN = [["A new train station is planned near {name}", .04], ["Roadworks near {name} put buyers off", -.03]];
 
   function move(s, withNews) {
     const news = [];
     let shared = .0025 + rand() * .005;
-    if (withNews && Math.random() < .05) { const good = Math.random() < .5; shared += good ? .025 : -.035; news.push(good ? "A large employer moves to town, and home prices climb" : "A local employer closes, and property prices slip"); }
+    if (withNews && Math.random() < .06) { const [text, m] = Kit.pick(MARKET); shared += m; news.push(text); }
     let total = 0;
     list.forEach(a => {
-      const old = price(s, a.t), next = Math.max(a.price * .25, old * (1 + shared + rand() * a.vol));
-      s.history[a.t] = [...s.history[a.t], next].slice(-261);
+      let own = 0;
+      if (withNews && Math.random() < .012) { const [text, m] = Kit.pick(OWN); own = m; news.push(text.replace("{name}", a.name)); }
+      const old = price(s, a.t), next = Math.max(a.price * .25, old * (1 + shared + own + rand() * a.vol));
+      s.history[a.t] = [...s.history[a.t], next].slice(-1040);
       total += next / old - 1;
     });
-    s.history.CITY = [...s.history.CITY, s.history.CITY.at(-1) * (1 + total / list.length)].slice(-261);
+    s.history.CITY = [...s.history.CITY, s.history.CITY.at(-1) * (1 + total / list.length)].slice(-1040);
     return news;
   }
 
   MODES.property = {
     id: "property", title: "Real estate", start: 300000, period: "month", skip: 6, benchName: "City price index", heldLabel: "Your equity",
+    per: 21, parts: { CITY: list.map(a => a.t) },
+    shape: t => ({ name: info[t]?.name, vol: info[t]?.vol || .007, drift: .0028, pull: .02, market: MARKET, own: OWN, gap: .035 }),
+    headlines: { market: MARKET, named: list.flatMap(a => OWN.map(([line, m]) => [line, m, a.t, a.name])) },
     listTitle: "Properties for sale", listHint: "Pay in full, or put 25% down and borrow the rest at 6.5% a year.",
     about: "Buy made-up rental properties. Time moves in months. Buying costs 3% and selling 6%. A mortgage covers 75% at 6.5% interest only. Upkeep takes 30% of rent; homes can sit empty or need repairs. Account value counts property value minus loans.",
     questions: ["How does a mortgage change my risk?", "What is rental yield?", "Review my portfolio"],
@@ -70,26 +77,23 @@
     value: s => Object.entries(s.owned).reduce((v, [t, o]) => v + price(s, t) - o.loan, 0),
     bench: (s, n) => s.history.CITY.slice(-n),
     count: s => Object.keys(s.owned).length,
-    list: s => [{ rows: list.map(a => ({ id: a.t, tag: a.t, name: a.name, sub: s.owned[a.t] ? `Yours. ${s.owned[a.t].empty ? "Empty right now" : "Rented"}` : `${a.sector}. Rents for ${money(rent(s, a.t))} a month`, price: money(price(s, a.t)), change: back(s.history[a.t]) })) }],
+    list(s) { return [{ rows: list.map(a => ({ spark: StockChart.spark(this, s, a.t, 21), id: a.t, tag: a.t, name: a.name, sub: s.owned[a.t] ? `Yours. ${s.owned[a.t].empty ? "Empty right now" : "Rented"}` : `${a.sector}. Rents for ${money(rent(s, a.t))} a month`, price: money(price(s, a.t)), change: back(s.history[a.t]) })) }]; },
     holdings: s => ({ head: ["Property", "Value", "Loan", "Monthly cash flow", "Gain or loss"], rows: Object.entries(s.owned).map(([t, o]) => {
       const flow = (o.empty ? (t === "DUP" ? rent(s, t) / 2 : 0) : rent(s, t)) - rent(s, t) * UPKEEP - payment(o.loan), diff = price(s, t) - o.paid;
       return { id: t, name: info[t].name, cells: [money(price(s, t)), money(o.loan), signed(flow), signed(diff)], diff };
     }) }),
     detail(s, t) {
-      const a = info[t], o = s.owned[t], p = price(s, t), r = rent(s, t), data = s.history[t].slice(-(range + 1));
+      const a = info[t], o = s.owned[t], p = price(s, t), r = rent(s, t);
       const cashNeed = p * (1 + BUY), downNeed = p * (DOWN + BUY), loanFlow = r * (1 - UPKEEP) - payment(p * (1 - DOWN));
       const buttons = o
         ? `<p class="note">You paid ${money(o.paid)}. Selling today costs ${money(p * SELL)} in fees${o.loan ? ` and repays the ${money(o.loan)} loan` : ""}, leaving you ${money(p * (1 - SELL) - o.loan)}.</p><form id="tradeForm"><input type="hidden" id="qty" value="1"><div class="invest-row"><button class="primary" type="submit" value="sell">Sell this property</button></div><p class="soft" id="tradePreview"></p></form>`
         : `<p class="note">Cash available: ${money(s.cash)}.</p><form id="tradeForm"><input type="hidden" id="qty" value="1"><div class="invest-row"><button class="primary" type="submit" value="loan">Buy with a loan (${money(downNeed)})</button><button class="secondary" type="submit" value="cash">Pay in full (${money(cashNeed)})</button></div><p class="soft" id="tradePreview"></p></form>`;
       return {
         tag: t, title: a.name, sub: a.desc,
-        body: `<p class="big-price">${money(p)} <small class="${tone(back(s.history[t]))}">${pct(back(s.history[t]))} this month</small></p>
-          ${chart([{ data, from: `${data.length - 1} months ago` }], `${a.name} value history`)}
-          <div class="ranges">${[[12, "1 year"], [60, "5 years"], [260, "All"]].map(([n, label]) => `<button type="button" data-range="${n}" class="${range === n ? "on" : ""}" aria-pressed="${range === n}">${label}</button>`).join("")}</div>
+        body: `${StockChart.block(this, s, t, a.name, 21)}
           ${facts([["Rent each month", money(r)], ["Upkeep each month", money(r * UPKEEP)], ["Rental yield after upkeep", (r * (1 - UPKEEP) * 1200 / p).toFixed(1) + "%"], ["Monthly cash flow with a loan", signed(loanFlow)]])}
           ${buttons}`,
         preview: () => o ? "" : "Buying costs include a 3% fee.",
-        setRange: n => range = n,
         trade(side) {
           if (side === "sell") { if (!o) return { error: "You do not own it." }; s.cash += p * (1 - SELL) - o.loan; delete s.owned[t]; return { done: `Sold ${a.name} for ${money(p)}` }; }
           const loan = side === "loan" ? p * (1 - DOWN) : 0, need = p - loan + p * BUY;

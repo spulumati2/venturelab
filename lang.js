@@ -50,7 +50,7 @@
   window.ES_MISSING = missing;
 
   const ATTRS = ["placeholder", "aria-label", "title", "data-label"];
-  const skip = el => !el || el.closest("script,style,.brand,.ticker,.lang-btn");
+  const skip = el => !el || el.closest("script,style,.brand,.ticker,.lang-btn,.noT");
   function walk(node) {
     if (node.nodeType === 3) {
       if (skip(node.parentElement)) return;

@@ -273,3 +273,21 @@ main.page .table th:not(:first-child),main.page .table td:not(:first-child){text
 .spark-hint{font-size:.8rem;margin-top:-6px}
 @media(max-width:400px){.spark{width:36px}.quotes button{gap:9px}.stock-ranges button{font-size:.75rem}}
 #dialogContent .invest-row button{white-space:normal;min-width:0;max-width:100%}
+
+/* Accounts */
+.account-btn svg,.account-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.account-btn span{max-width:11ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picker-top .account-btn{margin-left:auto}.picker-top .account-btn~.lang-btn,.picker-top .lang-btn~.account-btn{margin-left:0}
+.account-inside{padding:28px}.account-inside h2{margin-top:0;padding-right:36px}
+.account-tabs{margin:0 0 18px}
+.field{display:block;margin-bottom:12px}.field span{display:block;font-weight:620;margin-bottom:5px}
+.field input{width:100%;box-sizing:border-box;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:1.05rem}
+.account-hint{font-size:.85rem;margin:-6px 0 14px}
+.account-error{color:var(--bad);font-weight:600}.account-error:empty{display:none}
+.account-inside form>.primary{width:100%}
+.account-actions{display:flex;gap:8px;flex-wrap:wrap}.account-actions button{flex:1}
+.account-delete{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}.account-delete summary{cursor:pointer;color:var(--soft)}.danger{color:var(--bad);border-color:var(--bad)}
+.recovery{font:700 1.35rem ui-monospace,monospace;letter-spacing:.04em;text-align:center;background:var(--tint);border:1px dashed var(--line);border-radius:10px;padding:14px 8px;user-select:all;overflow-wrap:anywhere}
+.welcome{margin:0 0 6px;font-size:1.05rem}
+.account-note{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:60;background:var(--ink);color:var(--paper);border-radius:10px;padding:11px 18px;box-shadow:0 10px 30px #0004;max-width:calc(100% - 32px);margin:0}
+@media(max-width:760px){.account-btn span{display:none}.top-actions .account-btn,.picker-top .account-btn{padding-inline:8px;min-width:38px}.account-inside{padding:22px 16px}}

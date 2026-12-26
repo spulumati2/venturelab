@@ -1,0 +1,28 @@
+name: Weekly market update
+on:
+  schedule:
+    - cron: "17 11 * * 1" # Mondays, about 6-7am US Eastern
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/weekly.yml"]
+permissions:
+  contents: write
+concurrency: weekly
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/weekly.mjs
+      - name: Save the new file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add weekly.json
+          git diff --cached --quiet || (git commit -m "Weekly market update" && git push)

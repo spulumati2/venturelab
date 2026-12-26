@@ -34,7 +34,7 @@
     },
     move(prices, s, withNews) {
       const x = s.extra, news = [], next = {};
-      let shock = rand() * .0011 + (.04 - x.rate) * .006;
+      let shock = rand() * .0011 + ((x.anchor || .04) - x.rate) * .006;
       if (withNews && Math.random() < .07) {
         const up = Math.random() < .5;
         shock += up ? .005 : -.005;
@@ -52,6 +52,20 @@
       });
       next.BNDX = Math.max(1, prices.BNDX * (1 + total / list.length));
       return { next, news };
+    },
+    weeklyBonds: true,
+    // Follow the real 10-year government rate, and let this week's news move one borrower's rate.
+    weekly(s, data, events) {
+      const x = s.extra;
+      if (data.rates) x.rate = x.anchor = Math.min(.09, Math.max(.01, data.rates.y10 / 100 - .004));
+      events.forEach(e => Object.entries(e.moves).forEach(([t, m]) => { if (x.bonds[t]) x.bonds[t].scare = Math.max(0, x.bonds[t].scare + m); }));
+      let total = 0;
+      list.forEach(a => {
+        const b = x.bonds[a.t], h = s.history[a.t], next = worthOf(b.coupon, x.rate + a.spread + b.scare, Math.max(b.years, 1 / 52));
+        total += next / h.at(-1) - 1;
+        s.history[a.t] = [...h.slice(0, -1), next];
+      });
+      s.history.BNDX = [...s.history.BNDX.slice(0, -1), s.history.BNDX.at(-1) * (1 + total / list.length)];
     },
     // Pay interest, repay bonds that come due and handle defaults.
     after(s, now, next) {

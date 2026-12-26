@@ -24,3 +24,7 @@ GitHub → Settings → Pages → Deploy from a branch → `main`, `/(root)`.
 
 ## Good to know
 Educational simulation, not investment advice. Progress is saved in your browser, and also to your account if you make one. Fonts are Fraunces and Inter (licenses in `assets/fonts`); icons are from Lucide (ISC license).
+
+## Weekly update
+
+`.github/workflows/weekly.yml` runs every Monday. It runs `scripts/weekly.mjs`, which writes `weekly.json`: made-up headlines from `scripts/headlines.mjs`, two new startups, and the latest 2-year and 10-year rates from the US Treasury. To run it now, open the Actions tab, pick "Weekly market update" and press Run workflow. If a run fails, the site keeps last week's file.

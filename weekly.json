@@ -1,0 +1,76 @@
+{
+ "week": "2026-12-21",
+ "rates": null,
+ "markets": {
+  "stocks": [
+   {
+    "text": "A new rival takes customers from Harbor Trust",
+    "moves": {
+     "HRBR": -0.05
+    }
+   },
+   {
+    "text": "Calder Chips pays off a large part of its debt",
+    "moves": {
+     "CLDR": 0.03
+    }
+   }
+  ],
+  "bonds": [
+   {
+    "text": "Petrel Oil posts a better than expected quarter",
+    "moves": {
+     "PETR": -0.003
+    }
+   }
+  ],
+  "crypto": [
+   {
+    "text": "A major app adds Solstice payments",
+    "moves": {
+     "SOLI": 0.1
+    }
+   }
+  ],
+  "fx": [
+   {
+    "text": "Zeffra's bank moves to hold the franc down",
+    "moves": {
+     "ZEF": -0.02
+    }
+   }
+  ],
+  "property": [
+   {
+    "text": "Several similar places near Maple Court condo sit unsold",
+    "moves": {
+     "CON": -0.02
+    }
+   }
+  ],
+  "derivatives": [
+   {
+    "text": "Clearwater Utility wins a long court case",
+    "moves": {
+     "WATR": 0.06
+    }
+   }
+  ]
+ },
+ "startups": [
+  {
+   "name": "Atlas Systems",
+   "sector": "Climate",
+   "ask": 650000,
+   "valuation": 5850000,
+   "pick": 100
+  },
+  {
+   "name": "Bright Works",
+   "sector": "Climate",
+   "ask": 825000,
+   "valuation": 8250000,
+   "pick": 101
+  }
+ ]
+}

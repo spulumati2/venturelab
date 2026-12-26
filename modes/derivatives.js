@@ -101,6 +101,8 @@
       });
       return news;
     },
+    // Futures settle on any price change, including the weekly news.
+    shocked(s, t, old) { s.futures.filter(f => f.t === t).forEach(f => f.margin += f.dir * f.n * f.size * (price(s, t) - old)); },
     value: s => s.options.reduce((v, o) => v + worthOf(s, o) * o.n, 0) + s.futures.reduce((v, f) => v + f.margin, 0),
     bench: (s, n) => s.history.IDX.slice(-n),
     count: s => s.options.length + s.futures.length,

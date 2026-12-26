@@ -32,7 +32,7 @@ function normalize(d) {
   return { cash: num(d.cash, FUND), investments, generated, research, quarter, xp: num(d.xp), report: String(d.report || ""),
     completed: [...new Set(list(d.completed).filter(i => Number.isInteger(i) && i >= 0 && i < lessons.length))],
     history: history.length ? history : [num(d.cash, FUND) + investments.reduce((a, x) => a + x.value, 0)],
-    log: list(d.log).map(String).slice(0, 40), exits: num(d.exits), wins: num(d.wins), seenTour: !!d.seenTour || investments.length > 0 };
+    log: list(d.log).map(String).slice(0, 40), exits: num(d.exits), wins: num(d.wins), seenTour: !!d.seenTour || investments.length > 0, weekly: String(d.weekly || "") };
 }
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -249,16 +249,31 @@ function sell(i) {
 
 /* ---------- new startups ---------- */
 const IDEAS = { "AI & Software": "Software that cuts paperwork for small repair shops.", "Healthcare": "Appointment and follow-up tools for small clinics.", "Climate": "Sensors that catch water leaks in apartment buildings.", "Fintech": "Simple invoicing and payments for freelancers.", "Consumer": "Repairable everyday products sold directly to buyers.", "Education": "Short practice sessions for adults learning job skills." };
+const TRACTION = ["20 customer interviews", "3 unpaid pilots", "$2K in monthly revenue", "300 waitlist signups"];
 function generate() {
   const used = new Set([...startups().map(s => s.name), ...state.investments.map(x => x.name)]);
   const free = ["Bright", "Orbit", "Pioneer", "Atlas", "Nova", "Summit", "Harbor", "Juniper"].flatMap(a => ["Labs", "Works", "Systems", "Network", "Studio", "Collective"].map(b => `${a} ${b}`)).filter(n => !used.has(n));
   if (!free.length) return toast("No new startups right now.");
   const name = pick(free), sector = pick(SECTORS), ask = 25000 * (6 + Math.floor(Math.random() * 34));
   state.generated.unshift({ id: "gen" + Date.now(), name, sector, stage: "Seed", desc: IDEAS[sector], ask, valuation: ask * (5 + Math.floor(Math.random() * 6)),
-    traction: pick(["20 customer interviews", "3 unpaid pilots", "$2K in monthly revenue", "300 waitlist signups"]), team: pick(["1 founder", "2 founders", "3 founders"]), research: randomNotes() });
+    traction: pick(TRACTION), team: pick(["1 founder", "2 founders", "3 founders"]), research: randomNotes() });
   state.generated = state.generated.slice(0, 12);
   $("searchInput").value = ""; $("sectorFilter").value = "All";
   save(); drawStartups(); toast(name + " is now pitching.");
+}
+
+// Two new companies pitch every Monday.
+function applyWeekly(data) {
+  if (!data || data.week === state.weekly) return;
+  const used = new Set([...startups().map(s => s.name), ...state.investments.map(x => x.name)]);
+  data.startups.filter(s => !used.has(s.name) && SECTORS.includes(s.sector)).forEach(s => {
+    const at = list => list[s.pick % list.length];
+    state.generated.unshift({ id: "week-" + data.week + "-" + s.pick, name: s.name, sector: s.sector, stage: "Seed", desc: IDEAS[s.sector], ask: s.ask, valuation: s.valuation,
+      traction: at(TRACTION), team: at(["1 founder", "2 founders", "3 founders"]), research: NOTE_POOL.map((options, i) => [...options[(s.pick + i * 2) % options.length]]) });
+  });
+  state.generated = state.generated.slice(0, 12);
+  state.weekly = data.week;
+  save(); drawStartups();
 }
 
 /* ---------- quizzes, report card, walkthrough ---------- */
@@ -379,4 +394,5 @@ Mentor.init(() => ({ quarter: state.quarter, cash: Math.round(state.cash), lesso
 themeIcon(); render();
 if (!state.seenTour) { state.seenTour = true; save(); }
 Tour.first("vc", VC_TOUR);
+Weekly.get().then(applyWeekly);
 })();

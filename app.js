@@ -32,7 +32,7 @@ function normalize(d) {
   return { cash: num(d.cash, FUND), investments, generated, research, quarter, xp: num(d.xp), report: String(d.report || ""),
     completed: [...new Set(list(d.completed).filter(i => Number.isInteger(i) && i >= 0 && i < lessons.length))],
     history: history.length ? history : [num(d.cash, FUND) + investments.reduce((a, x) => a + x.value, 0)],
-    log: list(d.log).map(String).slice(0, 40), exits: num(d.exits), wins: num(d.wins), seenTour: !!d.seenTour || investments.length > 0, weekly: String(d.weekly || "") };
+    log: list(d.log).map(String).slice(0, 40), exits: num(d.exits), wins: num(d.wins), seenTour: !!d.seenTour || investments.length > 0, weekly: String(d.weekly || ""), done: list(d.done).map(String).slice(0, 20) };
 }
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -180,7 +180,22 @@ function drawProgress() {
   $("progressItems").innerHTML = [["Level", LEVELS[level]], ["Total XP", state.xp], ["Lessons passed", `${state.completed.length} of ${lessons.length}`]].map(([a, b]) => `<div class="progress-row"><span>${a}</span><b>${b}</b></div>`).join("");
 }
 
-function render() { drawStartups(); drawPortfolio(); drawLessons(); drawProgress(); }
+function drawMissions() {
+  const invested = state.investments;
+  const won = Coach.award("vc", state, {
+    three: () => invested.length >= 3, spread: () => new Set(invested.map(x => x.sector)).size >= 3,
+    research: () => invested.length >= 2 && invested.every(x => x.researched >= 2), year: () => state.quarter > 4, quiz: () => state.completed.length >= 5
+  });
+  if (won.length) { save(); toast(`Mission done: ${won[0]}`); }
+  const all = Coach.MISSIONS.vc;
+  $("missionCount").textContent = `${all.filter(m => state.done.includes(m[0])).length} of ${all.length} done`;
+  $("missionList").innerHTML = all.map(([key, title, how]) => `<li class="${state.done.includes(key) ? "done" : ""}">${icon("check")}<span><b>${title}</b><small>${how}</small></span></li>`).join("");
+  const tips = [];
+  if (live().some(x => x.amount > FUND * .25)) tips.push("One company has more than a quarter of your whole fund. Startups often fail, so spread it out.");
+  if (live().some(x => !x.researched)) tips.push("You backed a company without checking anything. Research can reveal warning signs.");
+  $("vcTips").innerHTML = tips.map(t => `<p class="tip">${t}</p>`).join("");
+}
+function render() { drawStartups(); drawPortfolio(); drawLessons(); drawProgress(); drawMissions(); }
 
 /* ---------- pitch and research ---------- */
 const SIGNAL = { "1": ["good", "Good sign"], "0": ["mixed", "Mixed"], "-1": ["bad", "Warning"] };
@@ -227,9 +242,12 @@ function quarterFor(x) {
 }
 
 function advance() {
+  const was = fundValue();
   state.quarter++;
   const news = live().map(quarterFor);
   state.report = news.length ? `Last quarter: ${news.join(". ")}.` : "A quarter passed. You have no active investments.";
+  const change = fundValue() - was;
+  if (Math.abs(change) >= 1) state.report += change > 0 ? ` Your fund went up ${money(change)}.` : ` Your fund went down ${money(-change)}.`;
   news.filter(n => /shut down|raised/.test(n)).forEach(n => logEvent(n + "."));
   state.history = [...state.history, fundValue()].slice(-80);
   if (news.length) state.xp += 5;

@@ -90,6 +90,7 @@
     },
     // The mortgage rate follows the real 10-year government rate, plus the extra a lender charges a landlord.
     weekly(s, data) { if (data.rates) s.rate = Math.round(Math.min(.11, Math.max(.04, data.rates.y10 / 100 + .025)) * 10000) / 10000; },
+    positions: s => Object.entries(s.owned).map(([t, o]) => ({ id: t, name: info[t].name, sector: info[t].sector, value: price(s, t) - o.loan })),
     value: s => Object.entries(s.owned).reduce((v, [t, o]) => v + price(s, t) - o.loan, 0),
     bench: (s, n) => s.history.CITY.slice(-n),
     count: s => Object.keys(s.owned).length,
@@ -121,7 +122,7 @@
           }
           const loan = side === "loan" ? p * (1 - DOWN) : 0, need = p - loan + p * BUY;
           if (need > s.cash) return { error: "Not enough cash for that." };
-          s.cash -= need; s.owned[t] = { paid: p * (1 + BUY), loan, orig: loan, rate: s.rate, empty: false, selling: false };
+          s.cash -= need; s.fees = (s.fees || 0) + p * BUY; s.owned[t] = { paid: p * (1 + BUY), loan, orig: loan, rate: s.rate, empty: false, selling: false };
           return { done: `Bought ${a.name} ${loan ? "with a loan" : "outright"}` };
         }
       };

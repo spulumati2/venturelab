@@ -34,7 +34,7 @@
     let out = window.ES?.[text] ?? find(text);
     if (out === null) {
       // "Week 3: headline", "• item" and strings made of several sentences.
-      const head = text.match(/^((?:Week|Month|Quarter)[^:]*): (.+)$/);
+      const head = text.match(/^((?:Week|Month|Quarter|Mission done)[^:]*): (.+)$/);
       if (head) out = `${translate(head[1])}: ${translate(head[2])}`;
       else {
         const parts = text.split(/(?<=[.!?]) +(?=[A-Z"$])/);

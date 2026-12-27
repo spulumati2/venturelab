@@ -8,6 +8,8 @@
     ["PUP", "PupCoin", "Meme coin", .18, .24, "Started as a joke. Moves on social media chatter."],
     ["USDX", "Dollar token", "Stablecoin", 1, .001, "Aims to stay at exactly $1. That promise can break."]
   ].map(([t, name, sector, price, vol, desc]) => ({ t, name, sector, price, vol, desc }));
+  // Years since each made-up coin launched. No coin has a chart older than that.
+  const AGE = { BLOK: 17, ETHR: 11, USDX: 8, SOLI: 6, PUP: 5, CRX: 5 };
   const SUPPLY = { BLOK: 19.8e6, ETHR: 120e6, SOLI: 500e6, PUP: 140e9, USDX: 30e9 };
   const big = n => n >= 1e12 ? (n / 1e12).toFixed(2) + " trillion" : n >= 1e9 ? (n / 1e9).toFixed(1) + " billion" : (n / 1e6).toFixed(1) + " million";
   const NEWS = [["A large exchange is hacked, and coins fall", -.16], ["A big company says it will accept crypto", .13], ["Regulators announce new rules", -.09], ["Buyers rush in after a viral week", .18], ["A lending firm freezes withdrawals", -.18], ["A large fund starts buying coins", .12], ["A new law gives coin holders clearer rights", .09], ["A country moves to ban coin trading", -.12]];
@@ -15,6 +17,8 @@
 
   MODES.crypto = spotMode({
     fund: ["CRX", "What is the coin basket (CRX)?", "A basket is one thing you buy that holds several things. CRX holds four of the coins here in equal parts, leaving out the stablecoin. It still swings a lot, because coins often rise and fall together."], id: "crypto", title: "Crypto", start: 100000, unitsName: "Coins", benchName: "Coin basket", heldLabel: "In coins", step: .0001, fee: .005, startQty: 1,
+    // Crypto never closes: seven days a week, 365 a year.
+    per: 7, chart: a => ({ year: 365, life: AGE[a?.t], grows: true }),
     intro: "Crypto coins are digital money that trades all day, every day. Prices can jump or crash fast, and no government insurance protects you.",
     tourPick: ["Pick a coin", "Tap a coin to see its chart. You can buy a small part of one."],
     listHint: "Coins trade all day, every day, and swing hard. You can buy part of a coin. Each trade has a 0.5% fee.",

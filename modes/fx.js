@@ -22,6 +22,7 @@
 
   MODES.fx = spotMode({
     fund: ["FXC", "What is the equal basket (FXC)?", "A basket is one thing you buy that holds several things. FXC holds every currency and raw good here in equal parts, so one bad price matters less."], id: "fx", title: "Currencies and commodities", start: 100000, unitsName: "Units", benchName: "Equal basket", step: 1, startQty: 100,
+    digits: a => a?.sector === "Currency" ? 4 : 0,
     intro: "Here you trade money from other countries and raw goods such as gold, oil and wheat. Prices move with news about weather, supply and governments.",
     tourPick: ["Pick a currency or good", "Tap one to see its price, then buy. You pay a slightly higher price than you can sell for."],
     listHint: "Prices are in dollars for one unit. Currencies earn interest. Goods cost money to store.",

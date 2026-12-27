@@ -16,6 +16,8 @@
   const RATES = [["The central bank raises interest rates, and older bonds lose value", -.012], ["The central bank cuts interest rates, and older bonds gain value", .012]];
   MODES.bonds = spotMode({
     fund: ["BNDX", "What is the bond fund (BNDX)?", "A bond is a loan you make, and you get paid interest for it. BNDX is a fund: buy one share and you own a small piece of all six loans here. If one borrower cannot pay, the other five still can."], id: "bonds", title: "Bonds", start: 100000, unitsName: "Bonds", benchName: "Bond fund", heldLabel: "In bonds",
+    // A single bond only lives as long as its term, and is quoted as a share of face value with its yield.
+    chart: (a, s) => a?.years ? { life: a.years, under: `${(s.history[a.t].at(-1) / 10).toFixed(2)}% of face value. Yield if held to the end: ${((s.extra.rate + a.spread + s.extra.bonds[a.t].scare) * 100).toFixed(1)}%.` } : {},
     intro: "A bond is a loan. You lend money to a government or company. It pays you interest twice a year and gives back $1,000 per bond at the end. The risk is that the borrower cannot pay.",
     tourPick: ["Pick a loan", "Tap a bond to see who is borrowing, what it pays and how risky it is."],
     listHint: "Each bond repays $1,000 at the end and pays interest twice a year. Pick one to see it and trade.",

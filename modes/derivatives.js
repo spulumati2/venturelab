@@ -61,11 +61,25 @@
       <p class="soft">The dot is today's share price. Break even at ${money(even)}. Most you can lose on one contract: ${money(cost)}.</p>`;
   }
 
+  // An option only lives until expiry. This shows its value on the way there if the share price stays put.
+  function decay(type, spot, strike, weeks, vol) {
+    const W = 340, H = 130, L = 8, R = 8, T = 18, B = 20;
+    const points = Array.from({ length: weeks * 4 + 1 }, (_, i) => premium(type, spot, strike, weeks - i / 4, vol) * SIZE);
+    const top = Math.max(...points, 1);
+    const x = i => L + i / (points.length - 1) * (W - L - R), y = v => T + (1 - v / top) * (H - T - B);
+    return `<svg class="chart payoff" viewBox="0 0 ${W} ${H}" role="img" aria-label="Value of this option until it expires">
+      <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>
+      <polyline points="${points.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/>
+      <text x="${L}" y="${T - 6}">${money(points[0])}</text><text x="${W - R}" y="${T - 6}" text-anchor="end">Ends at ${money(points.at(-1))}</text>
+      <text x="${L}" y="${H - 4}">Today</text><text x="${W - R}" y="${H - 4}" text-anchor="end">Expiry in ${weeks} weeks</text></svg>`;
+  }
+
   let pick = { weeks: 8, type: "call", off: 0 };
 
   MODES.derivatives = {
     fund: ["IDX", "What is the share index?", "An index is an average. This one follows the four company share prices below. You cannot buy it here. It is there so you can see whether you did better or worse than just watching those companies."], id: "derivatives", title: "Options and futures", start: 100000, benchName: "Share index", heldLabel: "In positions",
     parts: { IDX: stocks.map(a => a.t) },
+    chart: (t, s) => ({ under: info[t]?.size ? `Continuous price: one contract after another, joined up. A contract opened now expires in week ${s.week + LIFE}.` : info[t] ? "This is the share price. An option has its own price, shown below." : "" }),
     shape: t => {
       const a = info[t];
       return a?.size ? { name: a.name.replace(" futures", ""), vol: a.vol, pull: .012, own: GOODS, gap: .02 } : { name: a?.name, vol: (a?.vol || .02) * .9, drift: .0008, market: MARKET, own: OWN, gap: .05 };
@@ -180,6 +194,7 @@
           ${chips("off", [[-.1, `Strike ${money(strikeAt(p * .9))}`], [0, `Strike ${money(strikeAt(p))}`], [.1, `Strike ${money(strikeAt(p * 1.1))}`]])}
           ${chips("weeks", [[4, "4 weeks"], [8, "8 weeks"], [13, "13 weeks"]])}
           ${facts([["Price to buy one contract", money(each)], ["You could sell it back now for", money(bid(mid))], ["Most you can lose", "What you pay"], ["Breaks even at expiry", money(pick.type === "call" ? strike + each / SIZE : strike - each / SIZE)], ["Expires in", `Week ${s.week + pick.weeks}`]])}
+          <section class="report"><h3>This option's value, if the share price stays put</h3>${decay(pick.type, p, strike, pick.weeks, a.vol)}</section>
           <section class="adv-only report"><h3>Gain or loss if held to the end</h3>${payoff(pick.type, p, strike, each)}</section>
           <p class="note">Cash available: ${money(s.cash)}.</p>
           ${orderForm({ label: "Number of contracts", sell: "" })}

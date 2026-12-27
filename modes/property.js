@@ -39,7 +39,7 @@
   }
 
   MODES.property = {
-    id: "property", title: "Real estate", start: 300000, period: "month", skip: 6, benchName: "City price index", heldLabel: "Your equity",
+    fund: ["CITY", "What is the city price index?", "An index is an average. This one shows how home and shop prices across the made-up city are doing. You cannot buy it. It is there so you can compare your properties with the rest of the city."], id: "property", title: "Real estate", start: 300000, period: "month", skip: 6, benchName: "City price index", heldLabel: "Your equity",
     per: 21, parts: { CITY: list.map(a => a.t) },
     shape: t => ({ name: info[t]?.name, vol: info[t]?.vol || .007, drift: .0028, pull: .02, market: MARKET, own: OWN, gap: .035 }),
     headlines: { market: MARKET, named: list.flatMap(a => OWN.map(([line, m]) => [line, m, a.t, a.name])) },
@@ -60,7 +60,7 @@
     valid: d => d.history && series(d.history.CITY) && list.every(a => series(d.history[a.t])),
     restore(d) {
       const owned = {};
-      list.forEach(a => { const o = d.owned && d.owned[a.t]; if (o) owned[a.t] = { paid: num(o.paid, a.price), loan: num(o.loan), orig: num(o.orig) || num(o.loan), rate: num(o.rate) || .065, empty: !!o.empty, selling: !!o.selling }; });
+      list.forEach(a => { const o = d.owned && d.owned[a.t]; if (o) owned[a.t] = { paid: num(o.paid, a.price), loan: num(o.loan), orig: num(o.orig) || num(o.loan), rate: num(o.rate) || .065, empty: !!o.empty, selling: !!o.selling, at: num(o.at) }; });
       return { owned, rate: num(d.rate) || RATE, history: d.history, indexStart: num(d.indexStart) || d.history.CITY.at(-1) };
     },
     advance(s) {
@@ -97,7 +97,7 @@
     list(s) { return [{ rows: list.map(a => ({ spark: StockChart.spark(this, s, a.t, 21), id: a.t, tag: a.t, name: a.name, sub: s.owned[a.t] ? `Yours. ${s.owned[a.t].selling ? "Up for sale" : s.owned[a.t].empty ? "Empty right now" : "Rented"}` : `${a.sector}. Rents for ${money(rent(s, a.t))} a month`, price: money(price(s, a.t)), change: back(s.history[a.t]) })) }]; },
     holdings: s => ({ head: ["Property", "Value", "Loan", "Monthly cash flow", "Gain or loss"], rows: Object.entries(s.owned).map(([t, o]) => {
       const flow = (o.empty ? (t === "DUP" ? rent(s, t) / 2 : 0) : rent(s, t)) - rent(s, t) * UPKEEP - due(o), diff = price(s, t) - o.paid;
-      return { id: t, name: info[t].name, cells: [money(price(s, t)), money(o.loan), signed(flow), signed(diff)], diff };
+      return { id: t, at: o.at, name: info[t].name, cells: [money(price(s, t)), money(o.loan), signed(flow), signed(diff)], diff };
     }) }),
     detail(s, t) {
       const a = info[t], o = s.owned[t], p = price(s, t), r = rent(s, t);
@@ -122,7 +122,7 @@
           }
           const loan = side === "loan" ? p * (1 - DOWN) : 0, need = p - loan + p * BUY;
           if (need > s.cash) return { error: "Not enough cash for that." };
-          s.cash -= need; s.fees = (s.fees || 0) + p * BUY; s.owned[t] = { paid: p * (1 + BUY), loan, orig: loan, rate: s.rate, empty: false, selling: false };
+          s.cash -= need; s.fees = (s.fees || 0) + p * BUY; s.owned[t] = { paid: p * (1 + BUY), loan, orig: loan, rate: s.rate, empty: false, selling: false, at: Date.now() };
           return { done: `Bought ${a.name} ${loan ? "with a loan" : "outright"}` };
         }
       };

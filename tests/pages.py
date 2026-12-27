@@ -1,5 +1,5 @@
 # Opens every page in a real browser. Run with: python tests/pages.py (needs Playwright).
-import functools, threading, http.server, pathlib, sys
+import datetime, functools, threading, http.server, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -10,7 +10,7 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Qui
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}/"
 MARKETS = ["stocks", "bonds", "crypto", "fx", "property", "derivatives"]
-PAGES = ["", "vc.html", "progress.html", "tools.html", "teach.html", "glossary.html", "privacy.html", "real.html"] + [f"market.html?m={m}" for m in MARKETS]
+PAGES = ["", "basics.html", "vc.html", "progress.html", "tools.html", "teach.html", "glossary.html", "privacy.html", "real.html"] + [f"market.html?m={m}" for m in MARKETS]
 NO_TOURS = "['home','vc',...%s].forEach(k=>localStorage.setItem('venturelab-tour-'+k,'1'))" % MARKETS
 problems = []
 
@@ -78,6 +78,35 @@ with sync_playwright() as p:
         else:
             words.first.click()
             if not page.locator(".meaning").first.inner_text().strip(): problems.append(f"{lang}: empty meaning")
+        c.close()
+    # Orders are dated, a week can be played a day at a time, and every market takes orders on a Saturday.
+    def at(day, market):
+        c = browser.new_context(viewport={"width": 1280, "height": 844}, service_workers="block", timezone_id="America/New_York")
+        c.add_init_script(NO_TOURS)
+        c.route("**/*workers.dev/**", lambda r: r.abort())
+        page = c.new_page()
+        page.clock.set_fixed_time(datetime.datetime(2026, 12, day, 18, 0, tzinfo=datetime.timezone.utc))
+        page.goto(f"{base}market.html?m={market}")
+        return c, page
+    saved = "JSON.parse(localStorage.getItem('venturelab-stocks'))"
+    c, page = at(18, "stocks")  # a Friday
+    page.click('#quotes [data-asset="PXL"]')
+    page.click('#tradeForm button[value="buy"]')
+    page.click(".nav[data-view=portfolio] >> visible=true")
+    if "12/18/2026, 1:00 PM" not in page.inner_text("#trades"): problems.append("order has no date and time")
+    for _ in range(4):
+        page.click("#dayBtn")
+    state = page.evaluate(saved)
+    if state["week"] != 1 or state["partial"]["d"] != 4: problems.append("four days should still be week 1")
+    page.click("#dayBtn")
+    state = page.evaluate(saved)
+    if state["week"] != 2 or state["partial"]: problems.append("the fifth day should finish the week")
+    c.close()
+    for market in MARKETS:
+        c, page = at(19, market)  # a Saturday
+        page.click("#quotes [data-asset] >> nth=1")
+        if page.locator("#tradeForm button >> nth=0").is_disabled():
+            problems.append(f"{market}: cannot order on a Saturday")
         c.close()
     browser.close()
 

@@ -22,7 +22,8 @@ function normalize(d) {
     const known = SEED.find(s => s.id === x.id || s.name === x.name);
     return { id: String(x.id || (known && known.id) || x.name), name: String(x.name), sector: String(x.sector), amount: num(x.amount), value: num(x.value),
       ownership: clamp(num(x.ownership), 0, 100), since: clamp(Math.floor(num(x.since, quarter)), 1, quarter), failed: !!x.failed,
-      quality: clamp(Math.round(+x.quality || 0), -4, 4), researched: clamp(Math.floor(num(x.researched)), 0, 4) };
+      quality: clamp(Math.round(+x.quality || 0), -4, 4), researched: clamp(Math.floor(num(x.researched)), 0, 4), at: num(x.at), why: String(x.why || "").slice(0, 140),
+      round: x.round && num(x.round.was) ? { q: num(x.round.q), was: clamp(num(x.round.was), 0, 100) } : null };
   });
   const research = {};
   Object.entries(d.research && typeof d.research === "object" ? d.research : {}).forEach(([id, seen]) => {
@@ -137,10 +138,11 @@ function drawPortfolio() {
   $("history").innerHTML = state.log.map(e => `<li>${esc(e)}</li>`).join("") || '<li class="soft">Your investments, sales and company news will show up here.</li>';
   $("portfolioTable").innerHTML = !state.investments.length
     ? '<div class="empty"><p>No companies yet.</p><button class="primary" data-go="marketplace">Meet the startups</button></div>'
-    : `<table class="table"><thead><tr><th>Company</th><th>Invested</th><th>You own</th><th>Paper value</th><th>Gain or loss</th><th><span class="sr">Action</span></th></tr></thead><tbody>${state.investments.map((x, i) => {
+    : `<table class="table"><thead><tr><th>Company</th><th>Bought</th><th>Invested</th><th>You own</th><th>Paper value</th><th>Gain or loss</th><th><span class="sr">Action</span></th></tr></thead><tbody>${state.investments.map((x, i) => {
       const diff = x.value - x.amount, wait = 4 - (state.quarter - x.since);
       const action = x.failed ? `<button class="ghost" data-remove="${i}">Shut down. Remove</button>` : wait > 0 ? `<span class="soft">Can sell in ${wait} quarter${wait > 1 ? "s" : ""}</span>` : `<button class="secondary" data-exit="${i}">Sell stake</button>`;
-      return `<tr class="${x.failed ? "failed" : ""}"><td><b>${esc(x.name)}</b><small>${esc(x.sector)}</small></td><td data-label="Invested">${fmt(x.amount)}</td><td data-label="You own">${x.failed ? "Nothing" : x.ownership.toFixed(2) + "%"}</td><td data-label="Paper value">${fmt(x.value)}</td><td data-label="Gain or loss" class="${diff < 0 ? "down" : diff > 0 ? "up" : ""}">${diff > 0 ? "+" : ""}${fmt(diff)}</td><td class="actions">${action}</td></tr>`;
+      const more = followCost(x), keep = more ? `<button class="secondary adv-only" data-follow="${i}" title="Buy into the new round">Keep my share: ${fmt(more)}</button>` : "";
+      return `<tr class="${x.failed ? "failed" : ""}"><td><b>${esc(x.name)}</b><small>${esc(x.sector)}</small>${x.why ? `<small><q class="noT">${esc(x.why)}</q></small>` : ""}</td><td data-label="Bought">${x.at ? `<span class="noT">${Clock.stamp(x.at)}</span>` : "Earlier"}</td><td data-label="Invested">${fmt(x.amount)}</td><td data-label="You own">${x.failed ? "Nothing" : x.ownership.toFixed(2) + "%"}</td><td data-label="Paper value">${fmt(x.value)}</td><td data-label="Gain or loss" class="${diff < 0 ? "down" : diff > 0 ? "up" : ""}">${diff > 0 ? "+" : ""}${fmt(diff)}</td><td class="actions">${keep}${action}</td></tr>`;
     }).join("")}</tbody></table>`;
   drawChart(); drawAllocation();
 }
@@ -209,7 +211,7 @@ function showPitch(id, amount) {
   }).join("");
   const form = mine ? '<p class="note">You already back this company. It is in your portfolio.</p>'
     : max < 10000 ? '<p class="note">You need at least $10,000 in cash to invest.</p>'
-    : `<form id="investForm" novalidate><label for="investAmount">How much will you invest? $10,000 to ${money(max)}</label><div class="invest-row"><input id="investAmount" type="number" inputmode="numeric" min="10000" max="${max}" step="any" value="${clamp(amount || max, 10000, max)}"><button class="primary" type="submit">Invest</button></div><p class="soft" id="ownershipPreview"></p></form>`;
+    : `<form id="investForm" novalidate><label for="investAmount">How much will you invest? $10,000 to ${money(max)}</label><div class="invest-row"><input id="investAmount" type="number" inputmode="numeric" min="10000" max="${max}" step="any" value="${clamp(amount || max, 10000, max)}"><button class="primary" type="submit">Invest</button></div><label class="why-note">Why this company? (optional, no personal details)<input id="whyNote" maxlength="140" autocomplete="off"></label><p class="soft" id="ownershipPreview"></p></form>`;
   openModal(`<div class="card-top">${monogram(s)}<div><h2 id="modalTitle">${esc(s.name)}</h2><span>${esc(s.sector)}, ${esc(s.stage.toLowerCase())}</span></div></div>
     <p>${esc(s.desc)} ${esc(s.traction)}. ${esc(s.team)}.</p>
     <dl class="terms"><div><dt>Raising</dt><dd>${fmt(s.ask)}</dd></div><div><dt>Value before investment</dt><dd>${fmt(s.valuation)}</dd></div></dl>
@@ -224,7 +226,7 @@ function showPitch(id, amount) {
     if (!(a >= 10000 && a <= max) || backed(id)) { toast(`Enter between $10,000 and ${money(max)}.`); return; }
     state.cash -= a;
     state.investments.push({ id, name: s.name, sector: s.sector, amount: a, value: a, ownership: own(a), since: state.quarter, failed: false,
-      quality: s.research.reduce((t, n) => t + n[1], 0), researched: seen.length });
+      quality: s.research.reduce((t, n) => t + n[1], 0), researched: seen.length, at: Date.now(), why: $("whyNote")?.value.trim() || "" });
     state.xp += 15; logEvent(`Invested ${fmt(a)} in ${s.name}.`); save();
     $("modal").close(); render(); toast(`You invested in ${s.name}.`);
   });
@@ -235,8 +237,8 @@ function showPitch(id, amount) {
 function quarterFor(x) {
   const r = Math.random(), fail = clamp(.055 - x.quality * .014, .012, .12), up = clamp(.09 + x.quality * .012, .04, .15);
   if (r < fail) { x.value = 0; x.failed = true; return `${x.name} shut down`; }
-  if (r < fail + up) { x.value *= 1.3 + Math.random() * 1.2; x.ownership *= .8; return `${x.name} raised a new round, and you now own ${x.ownership.toFixed(2)}%`; }
-  if (r < fail + up + .03) { x.value *= .6; x.ownership *= .8; return `${x.name} raised money at a lower value`; }
+  if (r < fail + up) { x.round = { q: state.quarter, was: x.ownership }; x.value *= 1.3 + Math.random() * 1.2; x.ownership *= .8; return `${x.name} raised a new round, and you now own ${x.ownership.toFixed(2)}%`; }
+  if (r < fail + up + .03) { x.round = { q: state.quarter, was: x.ownership }; x.value *= .6; x.ownership *= .8; return `${x.name} raised money at a lower value`; }
   const m = .92 + Math.random() * .17; x.value *= m;
   return `${x.name} ${m >= 1 ? "up" : "down"} ${Math.abs((m - 1) * 100).toFixed(1)}%`;
 }
@@ -265,6 +267,17 @@ function sell(i) {
   save(); render(); toast("You sold for " + fmt(got));
 }
 
+// Follow-on: in the quarter of a new round, pay the new price to get your old share back.
+const followCost = x => x.round && x.round.q === state.quarter && !x.failed ? Math.ceil((x.round.was - x.ownership) / x.ownership * x.value) : 0;
+function follow(i) {
+  const x = state.investments[i], cost = x ? followCost(x) : 0;
+  if (!cost) return;
+  if (cost > state.cash) return toast("Not enough cash for that.");
+  state.cash -= cost; x.amount += cost; x.value += cost; x.ownership = x.round.was; x.round = null;
+  logEvent(`Put ${fmt(cost)} more into ${x.name} to keep your share.`);
+  save(); render(); toast("You kept your share.");
+}
+
 /* ---------- new startups ---------- */
 const IDEAS = { "AI & Software": "Software that cuts paperwork for small repair shops.", "Healthcare": "Appointment and follow-up tools for small clinics.", "Climate": "Sensors that catch water leaks in apartment buildings.", "Fintech": "Simple invoicing and payments for freelancers.", "Consumer": "Repairable everyday products sold directly to buyers.", "Education": "Short practice sessions for adults learning job skills." };
 const TRACTION = ["20 customer interviews", "3 unpaid pilots", "$2K in monthly revenue", "300 waitlist signups"];
@@ -280,7 +293,7 @@ function generate() {
   save(); drawStartups(); toast(name + " is now pitching.");
 }
 
-// Two new companies pitch every Monday.
+// A new company pitches every weekday.
 function applyWeekly(data) {
   if (!data || data.week === state.weekly) return;
   const used = new Set([...startups().map(s => s.name), ...state.investments.map(x => x.name)]);
@@ -376,6 +389,7 @@ document.addEventListener("click", e => {
   }
   else if ((el = hit("[data-quiz]"))) showQuiz(Number(el.dataset.quiz));
   else if ((el = hit("[data-exit]"))) sell(Number(el.dataset.exit));
+  else if ((el = hit("[data-follow]"))) follow(Number(el.dataset.follow));
   else if ((el = hit("[data-remove]"))) { state.investments.splice(Number(el.dataset.remove), 1); save(); render(); }
 });
 $("searchInput").addEventListener("input", drawStartups);
@@ -413,5 +427,16 @@ Mentor.init(() => ({ quarter: state.quarter, cash: Math.round(state.cash), lesso
 themeIcon(); render();
 if (!state.seenTour) { state.seenTour = true; save(); }
 Tour.first("vc", VC_TOUR);
+Clock.panel($("tzLine"), drawPortfolio);
+Pro.toggle($("levelBar"), render);
+$("csvBtn").addEventListener("click", () => Pro.download("venturelab-startups.csv", [["Bought", "Company", "Industry", "Invested", "You own (%)", "Paper value", "Why"],
+  ...state.investments.map(x => [x.at ? Clock.stamp(x.at) : "", x.name, x.sector, Math.round(x.amount), x.ownership.toFixed(2), Math.round(x.value), x.why || ""])]));
+// Ownership maths for a SAFE, then a later round that waters it down.
+function safe() {
+  const put = Math.max(0, +$("safeAmount").value || 0), cap = Math.max(1, +$("safeCap").value || 1), sold = clamp(+$("safeNext").value || 0, 0, 90) / 100;
+  const share = Math.min(1, put / cap);
+  $("safeOut").textContent = `Your SAFE is for ${(share * 100).toFixed(2)}% of the company. After a new round sells ${(sold * 100).toFixed(0)}% to new investors, you own about ${(share * (1 - sold) * 100).toFixed(2)}%.`;
+}
+$("safeForm").addEventListener("input", safe); safe();
 Weekly.get().then(applyWeekly);
 })();

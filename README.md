@@ -25,9 +25,15 @@ GitHub → Settings → Pages → Deploy from a branch → `main`, `/(root)`.
 ## Good to know
 Educational simulation, not investment advice. Progress is saved in your browser, and also to your account if you make one. Fonts are Fraunces and Inter (licenses in `assets/fonts`); icons are from Lucide (ISC license).
 
-## Weekly update
+## Beginner and Advanced
 
-`.github/workflows/weekly.yml` runs every Monday. It runs `scripts/weekly.mjs`, which writes `weekly.json`: made-up headlines from `scripts/headlines.mjs`, two new startups, and the latest 2-year and 10-year rates from the US Treasury. To run it now, open the Actions tab, pick "Weekly market update" and press Run workflow. If a run fails, the site keeps last week's file.
+A switch on each game screen. Advanced adds company report cards, limit and stop orders, a portfolio scorecard, an options payoff chart and follow-on investing in startups. Both levels have dividends, a note on each order, spreadsheet downloads and the Money basics page (`basics.html`). Check the figures in `basics.js` each November, when the IRS announces new limits.
+
+## Daily update
+
+`.github/workflows/weekly.yml` runs every weekday. It runs `scripts/weekly.mjs`, which writes `weekly.json`: made-up headlines from `scripts/headlines.mjs`, one new startup, and the latest 2-year and 10-year rates from the US Treasury. To run it now, open the Actions tab, pick "Daily market update" and press Run workflow. If a run fails, the site keeps the last file.
+
+Prices also move in the browser: one step for each day since the last visit (weekdays only, except crypto). Every market takes orders any day.
 
 ## Tests
 

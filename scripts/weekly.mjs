@@ -1,14 +1,15 @@
-// Writes weekly.json: this week's made-up headlines, new startups and real US government interest rates.
-// Run by .github/workflows/weekly.yml every Monday.
+// Writes weekly.json: today's made-up headlines, a new startup and real US government interest rates.
+// Run by .github/workflows/weekly.yml every weekday. (The file keeps its old name so saved apps still find it.)
 import { readFileSync, writeFileSync } from "node:fs";
 import * as H from "./headlines.mjs";
 
 const OUT = new URL("../weekly.json", import.meta.url);
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 
-export function monday(date) {
+// The latest weekday on or before `date`.
+export function weekday(date) {
   const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-  d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
+  while (d.getUTCDay() % 6 === 0) d.setUTCDate(d.getUTCDate() - 1);
   return d;
 }
 
@@ -23,7 +24,7 @@ const fill = (names, lines) => lines.flatMap(([text, move]) => Object.entries(na
 // Ordered so that one line after another is about a different company.
 const goods = H.GOODS.map(([text, moves]) => ({ text, moves }));
 const POOLS = {
-  stocks: { list: fill(H.STOCK_NAMES, H.COMPANY), per: 2 },
+  stocks: { list: fill(H.STOCK_NAMES, H.COMPANY), per: 1 },
   bonds: { list: fill(H.BORROWER_NAMES, H.BORROWER), per: 1 },
   crypto: { list: fill(H.COIN_NAMES, H.COIN), per: 1 },
   fx: { list: goods, per: 1 },
@@ -36,15 +37,16 @@ const FIRST = ["Bright", "Orbit", "Pioneer", "Atlas", "Nova", "Summit", "Harbor"
 const LAST = ["Labs", "Works", "Systems", "Network", "Studio", "Collective"];
 
 export function build(date, rates = null) {
-  const start = monday(date);
-  const n = Math.round((start - Date.UTC(2026, 0, 5)) / 6048e5);
-  const markets = Object.fromEntries(Object.entries(POOLS).map(([id, { list, per }]) => [id, Array.from({ length: per }, (_, k) => take(list, n * per + k))]));
+  const day = weekday(date);
+  // Weekdays since Monday 5 January 2026.
+  const days = Math.round((day - Date.UTC(2026, 0, 5)) / 864e5), n = days - Math.floor(days / 7) * 2;
+  // A day's news moves prices half as far as a week's would.
+  const half = e => ({ text: e.text, moves: Object.fromEntries(Object.entries(e.moves).map(([t, v]) => [t, Math.round(v * 500) / 1000])) });
+  const markets = Object.fromEntries(Object.entries(POOLS).map(([id, { list, per }]) => [id, Array.from({ length: per }, (_, k) => half(take(list, n * per + k)))]));
   const names = FIRST.flatMap(a => LAST.map(b => `${a} ${b}`));
-  const startups = [0, 1].map(k => {
-    const i = n * 2 + k, ask = 25000 * (6 + (i * 7) % 34);
-    return { name: take(names, i), sector: SECTORS[(i * 5 + k) % SECTORS.length], ask, valuation: ask * (5 + i % 6), pick: i };
-  });
-  return { week: start.toISOString().slice(0, 10), rates, markets, startups };
+  const ask = 25000 * (6 + (n * 7) % 34);
+  const startups = [{ name: take(names, n), sector: SECTORS[(n * 5) % SECTORS.length], ask, valuation: ask * (5 + n % 6), pick: n }];
+  return { week: day.toISOString().slice(0, 10), rates, markets, startups };
 }
 
 // The newest day in the US Treasury's daily yield curve feed.

@@ -44,4 +44,7 @@
     L("Position size", "How much to risk.", "Decide how much you can lose before you open a trade. An option can go to zero and a future can lose more than the deposit, so many people risk only a small part of their money on one idea.",
       ["Before opening a trade you should know:", ["How much you could lose", "Only how much you could gain"], 0], ["Putting everything into one option means:", ["You could lose it all", "You cannot lose"], 0])
   ]);
+  MODES.stocks.lessons.push(
+    L("Reading a company", "What the report card numbers mean.", "Sales is money coming in. Profit is what is left after costs. The P/E ratio is the share price divided by the profit per share: it shows how many dollars people pay for one dollar of yearly profit. A high P/E often means buyers expect fast growth, and the price can fall hard if growth disappoints. Debt has to be repaid even in a bad year. Switch to Advanced to see these numbers for each company.",
+      ["A share costs $40 and the company earns $2 per share. The P/E is:", ["20", "80"], 0], ["A company with no profit:", ["Has no useful P/E ratio", "Has a P/E of 100"], 0]));
 })();

@@ -321,3 +321,27 @@ main.page .panel>h2{margin-top:0}@media print{body:has(#certificate) .page{max-w
 .meaning{display:block;border-left:4px solid var(--amber);background:var(--paper);border-radius:8px;padding:8px 12px;margin:6px 0;font-size:.95rem}
 .challenge{border-left:4px solid var(--amber)}main.page .panel.challenge h2,.challenge h2{margin:0 0 6px;font-size:1.25rem}.challenge p{margin:6px 0}#classCode{font-size:1.6rem;letter-spacing:.12em}
 .account-actions+.primary{margin-top:14px}
+
+/* Time zone question, index fund note and dated orders */
+.tz-ask{margin-bottom:16px}.tz-ask h2{margin-top:0}
+.tz-ask select,.tz-line select{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
+.tz-ask select{flex:1;min-width:0}
+.tz-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--soft);font-size:.9rem;margin:0 0 16px}
+.index-help{background:var(--tint);border-radius:8px;padding:12px 14px}.index-help b{display:block;margin-bottom:4px}
+.history li.order{display:grid;grid-template-columns:11.5em 1fr auto;gap:4px 14px;align-items:baseline}
+.order time{font-variant-numeric:tabular-nums;color:var(--soft)}.order small{color:var(--soft)}
+@media(max-width:760px){.history li.order{grid-template-columns:1fr auto}.order span{grid-column:1/-1;grid-row:2}}
+
+/* Beginner / Advanced */
+.adv-only{display:none!important}html.adv .adv-only{display:block!important}html.adv .adv-only[hidden]{display:none!important}
+.level{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px}.level .ranges{margin:0;flex:none}.level .ranges button{min-width:104px}.level small{color:var(--soft)}
+.report{margin:18px 0}.report h3{margin:0 0 8px}.report dd small{display:block;font:400 .78rem/1.35 Inter,system-ui,sans-serif;color:var(--soft);margin-top:2px}
+.later{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.later summary{cursor:pointer;font-weight:620}
+.later label{display:block;margin-top:10px;font-size:.9rem}.later select,.later input,.why-note input{display:block;width:100%;box-sizing:border-box;margin-top:4px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
+.later-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.why-note{display:block;font-size:.85rem;color:var(--soft);margin:4px 0 8px}
+.why-said{grid-column:1/-1;margin:2px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.why-said q{font-style:italic;overflow-wrap:anywhere}
+.payoff polyline{fill:none;stroke:var(--ink);stroke-width:2.5}.payoff circle{fill:var(--ink)}.payoff text{font-size:11px}
+@media(max-width:760px){.why-said{grid-row:3}}
+.safe-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}.safe-fields label{font-size:.9rem}.safe-fields input{display:block;width:100%;box-sizing:border-box;margin-top:4px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
+#csvBtn,.guide-panel button{white-space:normal;max-width:100%}

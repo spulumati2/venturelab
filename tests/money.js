@@ -31,6 +31,9 @@ let def=0, mat=0, neg=0;
 for(let r=0;r<100;r++){[m,s]=mk('bonds'); m.detail(s,'TRND').trade('buy',10); m.detail(s,'GOV2').trade('buy',10);
   for(let i=0;i<110;i++){const n=m.advance(s); s.week++; def+=n.some(x=>x.includes('defaults'))?1:0; mat+=n.some(x=>x.includes('comes due'))?1:0; if(!(s.cash>=0)||!isFinite(m.value(s)))neg++;}}
 ok(def>0&&mat>0&&!neg,'defaults '+def+', repayments '+mat);
+[m,s]=mk('stocks'); m.detail(s,'HRBR').trade('buy',100); c=s.cash; s.week=13; m.advance(s); ok(Math.abs(s.cash-c-90)<1e-6,'dividends paid every 13 weeks');
+[m,s]=mk('stocks'); c=s.cash; s.week=12; m.detail(s,'HRBR').trade('buy',100); c=s.cash; m.advance(s); ok(s.cash===c,'no dividends in other weeks');
+[m,s]=mk('stocks'); ok(!!m.order(s,'HRBR','sell',1).error,'a waiting sell cannot sell what you do not own');
 `,ctx);
 // The progress page counts quizzes on its own, so make sure its numbers match the lessons.
 vm.runInContext(fs.readFileSync('modes/learn.js','utf8')+';globalThis.counts=Object.values(MODES).map(m=>[m.id,m.lessons.length])',ctx);

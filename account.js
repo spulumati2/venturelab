@@ -4,7 +4,7 @@
   const URL_ = window.VENTURELAB_AI_URL;
   if (!URL_ || !window.crypto?.subtle) return;
   const api = new URL("account", URL_).href;
-  const GAMES = ["venturelab-save", ..."stocks bonds crypto fx property derivatives".split(" ").map(m => "venturelab-" + m)];
+  const GAMES = ["venturelab-save", "venturelab-basics", ..."stocks bonds crypto fx property derivatives".split(" ").map(m => "venturelab-" + m)];
   const SESSION = "venturelab-account";
   const store = {
     get: k => { try { return localStorage.getItem(k); } catch { return null; } },

@@ -20,7 +20,8 @@ const StockChart = (() => {
     const count = Math.max(0, Math.ceil((PAST - (hist.length - 1) * per) / per)), events = [];
     const parts = mode.parts?.[id];
     if (parts) {
-      const past = parts.map(p => before(mode, p, mode.state.history[p], per));
+      const whole = p => mode.state.partial ? mode.state.history[p].slice(0, -1) : mode.state.history[p];
+      const past = parts.map(p => before(mode, p, whole(p), per));
       const lines = past.map((x, i) => [...x.prices, mode.state.history[parts[i]][0]]);
       const carry = mode.shape(id).carry || 0; // interest or income the parts' prices do not show
       let p = hist[0]; const prices = [];
@@ -63,9 +64,10 @@ const StockChart = (() => {
     out.push(b);
     return out;
   }
-  const daily = (mode, id, line, per) => {
+  // `part` is how many days of the newest, unfinished turn have gone by.
+  const daily = (mode, id, line, per, part) => {
     const vol = mode.shape(id).vol, out = [line[0]];
-    for (let i = 1; i < line.length; i++) out.push(...days(mode, id, line[i - 1], line[i], per, vol));
+    for (let i = 1; i < line.length; i++) out.push(...days(mode, id, line[i - 1], line[i], part && i === line.length - 1 ? part : per, vol));
     return out;
   };
 
@@ -83,7 +85,7 @@ const StockChart = (() => {
 
   function plot() {
     const { all, events, per, week } = cur;
-    const elapsed = START + (week - 1) * per;
+    const elapsed = START + (week - 1) * per + cur.part;
     const want = range === "YTD" ? Math.max(5, elapsed % YEAR) : RANGES.find(r => r[0] === range)[1];
     const data = all.slice(-(Math.min(want, all.length - 1) + 1)), n = data.length;
     const small = matchMedia("(max-width:760px)").matches;
@@ -125,11 +127,12 @@ const StockChart = (() => {
   // The chart, numbers and news for one thing you can trade.
   function block(mode, state, id, name, per) {
     mode.state = state;
-    const hist = state.history[id], past = before(mode, id, hist, per);
-    const all = daily(mode, id, [...past.prices, ...hist], per);
-    const live = (state.log || []).filter(e => !e.ids || e.ids.includes(id)).map(e => ({ ago: (state.week - e.w) * per, text: e.text, up: e.up }));
+    const part = state.partial?.d || 0;
+    const hist = state.history[id], done = part ? hist.slice(0, -1) : hist, past = before(mode, id, done, per);
+    const all = daily(mode, id, [...past.prices, ...hist], per, part);
+    const live = (state.log || []).filter(e => !e.ids || e.ids.includes(id)).map(e => ({ ago: (state.week - e.w) * per + part, text: e.text, up: e.up }));
     // The newest headlines from before the game began sit just behind the saved history.
-    cur = { all, events: [...live, ...past.events], per, week: state.week, name };
+    cur = { all, events: [...live, ...past.events.map(e => ({ ...e, ago: e.ago + part }))], per, part, week: state.week, name };
     return `<div id="stockChart">${plot()}</div>${headlines()}`;
   }
 
@@ -139,7 +142,7 @@ const StockChart = (() => {
     let hist = state.history[id];
     const turns = Math.max(1, Math.round(22 / per));
     hist = hist.slice(-(turns + 1));
-    const data = daily(mode, id, hist, per).slice(-23), lo = Math.min(...data), hi = Math.max(...data);
+    const data = daily(mode, id, hist, per, state.partial?.d).slice(-23), lo = Math.min(...data), hi = Math.max(...data);
     const points = data.map((v, i) => `${(i * 56 / (data.length - 1)).toFixed(1)},${(22 - (v - lo) / (hi - lo || 1) * 20).toFixed(1)}`).join(" ");
     return `<svg class="spark ${tone(data.at(-1) - data[0]) || "up"}" viewBox="0 0 56 24" aria-hidden="true"><polyline points="${points}"/></svg>`;
   }

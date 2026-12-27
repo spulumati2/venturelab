@@ -14,7 +14,7 @@
   const PUP = [["A viral post sends PupCoin soaring", .36], ["Interest in PupCoin fades and it drops sharply", -.36]];
 
   MODES.crypto = spotMode({
-    id: "crypto", title: "Crypto", start: 100000, unitsName: "Coins", benchName: "Coin basket", heldLabel: "In coins", step: .0001, fee: .005, startQty: 1,
+    fund: ["CRX", "What is the coin basket (CRX)?", "A basket is one thing you buy that holds several things. CRX holds four of the coins here in equal parts, leaving out the stablecoin. It still swings a lot, because coins often rise and fall together."], id: "crypto", title: "Crypto", start: 100000, unitsName: "Coins", benchName: "Coin basket", heldLabel: "In coins", step: .0001, fee: .005, startQty: 1,
     intro: "Crypto coins are digital money that trades all day, every day. Prices can jump or crash fast, and no government insurance protects you.",
     tourPick: ["Pick a coin", "Tap a coin to see its chart. You can buy a small part of one."],
     listHint: "Coins trade all day, every day, and swing hard. You can buy part of a coin. Each trade has a 0.5% fee.",

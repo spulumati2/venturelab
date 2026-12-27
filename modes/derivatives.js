@@ -44,10 +44,27 @@
     s.history.IDX = [...s.history.IDX, s.history.IDX.at(-1) * (1 + total / stocks.length)].slice(-1040);
   }
 
+  // One contract: what you would make or lose at each share price on the last day.
+  function payoff(type, spot, strike, cost) {
+    const W = 340, H = 170, L = 8, R = 8, T = 14, B = 34;
+    const lo = spot * .7, hi = spot * 1.3, even = type === "call" ? strike + cost / SIZE : strike - cost / SIZE;
+    const gain = x => Math.max(0, type === "call" ? x - strike : strike - x) * SIZE - cost;
+    const xs = [lo, strike, even, hi].filter(v => v >= lo && v <= hi).sort((a, b) => a - b);
+    const top = Math.max(gain(lo), gain(hi), cost * .5), bottom = -cost;
+    const x = v => L + (v - lo) / (hi - lo) * (W - L - R), y = v => T + (top - v) / (top - bottom) * (H - T - B);
+    return `<svg class="chart payoff" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gain or loss at expiry">
+      <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>
+      <polyline points="${xs.map(v => `${x(v).toFixed(1)},${y(gain(v)).toFixed(1)}`).join(" ")}"/>
+      <circle cx="${x(spot)}" cy="${y(gain(spot))}" r="4"/>
+      <text x="${L}" y="${H - 18}">${money(lo)}</text><text x="${W - R}" y="${H - 18}" text-anchor="end">${money(hi)}</text>
+      <text x="${W / 2}" y="${H - 4}" text-anchor="middle">Share price on the last day</text></svg>
+      <p class="soft">The dot is today's share price. Break even at ${money(even)}. Most you can lose on one contract: ${money(cost)}.</p>`;
+  }
+
   let pick = { weeks: 8, type: "call", off: 0 };
 
   MODES.derivatives = {
-    id: "derivatives", title: "Options and futures", start: 100000, benchName: "Share index", heldLabel: "In positions",
+    fund: ["IDX", "What is the share index?", "An index is an average. This one follows the four company share prices below. You cannot buy it here. It is there so you can see whether you did better or worse than just watching those companies."], id: "derivatives", title: "Options and futures", start: 100000, benchName: "Share index", heldLabel: "In positions",
     parts: { IDX: stocks.map(a => a.t) },
     shape: t => {
       const a = info[t];
@@ -70,8 +87,8 @@
     valid: d => d.history && series(d.history.IDX) && all.every(a => series(d.history[a.t])),
     restore: d => ({
       history: d.history, indexStart: num(d.indexStart) || d.history.IDX.at(-1),
-      options: (Array.isArray(d.options) ? d.options : []).filter(o => o && info[o.t] && (o.type === "call" || o.type === "put") && o.strike > 0 && o.n >= 1).map(o => ({ t: o.t, type: o.type, strike: +o.strike, expiry: num(o.expiry), n: Math.floor(o.n), cost: num(o.cost) })),
-      futures: (Array.isArray(d.futures) ? d.futures : []).filter(f => f && info[f.t]?.size && (f.dir === 1 || f.dir === -1) && f.n >= 1 && Number.isFinite(f.margin)).map(f => ({ t: f.t, dir: f.dir, n: Math.floor(f.n), margin: f.margin, paid: num(f.paid), size: num(f.size) || OLD_SIZE[f.t], expiry: num(f.expiry) || num(d.week, 1) + LIFE, called: !!f.called }))
+      options: (Array.isArray(d.options) ? d.options : []).filter(o => o && info[o.t] && (o.type === "call" || o.type === "put") && o.strike > 0 && o.n >= 1).map(o => ({ t: o.t, type: o.type, strike: +o.strike, expiry: num(o.expiry), n: Math.floor(o.n), cost: num(o.cost), at: num(o.at) })),
+      futures: (Array.isArray(d.futures) ? d.futures : []).filter(f => f && info[f.t]?.size && (f.dir === 1 || f.dir === -1) && f.n >= 1 && Number.isFinite(f.margin)).map(f => ({ t: f.t, dir: f.dir, n: Math.floor(f.n), margin: f.margin, paid: num(f.paid), size: num(f.size) || OLD_SIZE[f.t], expiry: num(f.expiry) || num(d.week, 1) + LIFE, called: !!f.called, at: num(f.at) }))
     }),
     advance(s) {
       const before = Object.fromEntries(all.map(a => [a.t, price(s, a.t)]));
@@ -118,8 +135,8 @@
       { title: "Futures", rows: goods.map(a => ({ id: a.t, tag: a.t, index: true, spark: StockChart.spark(this, s, a.t, 5), name: a.name, sub: `One contract is ${a.size.toLocaleString("en-US")} units`, price: money(price(s, a.t)), change: back(s.history[a.t]) })) }
     ]; },
     holdings: s => ({ head: ["Position", "Contracts", "Ends", "Value now", "Gain or loss"], rows: [
-      ...s.options.map(o => { const v = worthOf(s, o) * o.n, diff = v - o.cost * o.n; return { id: o.t, name: label(o), cells: [o.n, `Week ${o.expiry}`, money(v), signed(diff)], diff }; }),
-      ...s.futures.map(f => { const diff = f.margin - f.paid; return { id: f.t, name: `${info[f.t].name}, ${f.dir > 0 ? "betting on a rise" : "betting on a fall"}`, cells: [f.n, `Week ${f.expiry}`, money(f.margin), signed(diff)], diff }; })
+      ...s.options.map(o => { const v = worthOf(s, o) * o.n, diff = v - o.cost * o.n; return { id: o.t, at: o.at, name: label(o), cells: [o.n, `Week ${o.expiry}`, money(v), signed(diff)], diff }; }),
+      ...s.futures.map(f => { const diff = f.margin - f.paid; return { id: f.t, at: f.at, name: `${info[f.t].name}, ${f.dir > 0 ? "betting on a rise" : "betting on a fall"}`, cells: [f.n, `Week ${f.expiry}`, money(f.margin), signed(diff)], diff }; })
     ] }),
     detail(s, t) {
       const a = info[t], p = price(s, t);
@@ -147,7 +164,7 @@
             if (!Number.isInteger(raw) || raw < 1) return { error: "Enter a whole number." };
             if (raw * need > s.cash) return { error: "Not enough cash for the deposit." };
             s.cash -= raw * need;
-            s.futures.push({ t, dir: side === "buy" ? 1 : -1, n: raw, margin: raw * need, paid: raw * need, size: a.size, expiry: s.week + LIFE, called: false });
+            s.futures.push({ t, dir: side === "buy" ? 1 : -1, n: raw, margin: raw * need, paid: raw * need, size: a.size, expiry: s.week + LIFE, called: false, at: Date.now() });
             return { done: `Opened ${raw} ${a.name.toLowerCase()} contract(s), betting on a ${side === "buy" ? "rise" : "fall"}` };
           }
         };
@@ -163,6 +180,7 @@
           ${chips("off", [[-.1, `Strike ${money(strikeAt(p * .9))}`], [0, `Strike ${money(strikeAt(p))}`], [.1, `Strike ${money(strikeAt(p * 1.1))}`]])}
           ${chips("weeks", [[4, "4 weeks"], [8, "8 weeks"], [13, "13 weeks"]])}
           ${facts([["Price to buy one contract", money(each)], ["You could sell it back now for", money(bid(mid))], ["Most you can lose", "What you pay"], ["Breaks even at expiry", money(pick.type === "call" ? strike + each / SIZE : strike - each / SIZE)], ["Expires in", `Week ${s.week + pick.weeks}`]])}
+          <section class="adv-only report"><h3>Gain or loss if held to the end</h3>${payoff(pick.type, p, strike, each)}</section>
           <p class="note">Cash available: ${money(s.cash)}.</p>
           ${orderForm({ label: "Number of contracts", sell: "" })}
           ${mine.length ? `<h4>Your ${t} options</h4><ul class="history">${mine.map(o => `<li class="row"><span>${o.n} x ${money(o.strike)} ${o.type}, ${o.expiry - s.week} week(s) left, worth ${money(bid(worthOf(s, o)) * o.n)}</span><button type="button" class="secondary" data-sell="${s.options.indexOf(o)}">Sell</button></li>`).join("")}</ul>` : ""}`,
@@ -174,7 +192,7 @@
           if (!Number.isInteger(raw) || raw < 1) return { error: "Enter a whole number." };
           if (raw * each > s.cash) return { error: "Not enough cash for that many." };
           s.cash -= raw * each;
-          s.options.push({ t, type: pick.type, strike, expiry: s.week + pick.weeks, n: raw, cost: each });
+          s.options.push({ t, type: pick.type, strike, expiry: s.week + pick.weeks, n: raw, cost: each, at: Date.now() });
           return { done: `Bought ${raw} x ${t} ${money(strike)} ${pick.type}` };
         }
       };

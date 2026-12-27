@@ -10,6 +10,10 @@
     L("Growth on growth", "Why time matters.", "If $1,000 grows 7% in a year you have $1,070. The next year you earn 7% on $1,070. After 10 years at that steady rate it is about $1,967. Real returns are never steady and can be negative.",
       ["$1,000 grows 10% twice. You have:", ["$1,200", "$1,210"], 1], ["Are real yearly returns guaranteed?", ["Yes", "No"], 1])
   ]);
+  // Added last: saved quiz results are stored by position, so new lessons go at the end.
+  MODES.stocks.lessons.push(
+  { title: "Buffett's rules", summary: "Six habits from a famous investor.", body: "Avoid big careless losses. Buy only what you understand. Think in years, not weeks. A price tells you what you pay, not what you get. Be careful when everyone is excited. A low-cost index fund is a sensible choice for most people. Open the rules on the Market page to see where each one comes from.",
+    quiz: [["Everyone is rushing to buy one stock. A careful investor would:", ["Buy as much as possible", "Slow down and check what it is worth", "Borrow to buy more"], 1], ["Which follows the idea of buying what you understand?", ["Buying because a friend said so", "Knowing how the company makes money first", "Picking the funniest name"], 1]] });
   add("bonds", "Bond questions and answers, from Investor.gov", gov + "/investing-basics/investment-products/bonds-or-fixed-income-products/bonds", [
     L("Yield", "What you earn for the price you pay.", "A bond paying $50 a year yields 5% at a price of $1,000. If you buy it for $900, that $50 is about 5.6% of what you paid, and you may also get $1,000 back at the end.",
       ["A bond pays $40 a year and costs $800. Interest as a share of price:", ["4%", "5%"], 1], ["When a bond's price falls, its yield:", ["Rises", "Falls"], 0]),

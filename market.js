@@ -172,7 +172,7 @@ function startMarket() {
       if (!d || !mode.valid(d)) return fresh();
       return { week: Math.max(1, Math.floor(num(d.week, 1))), cash: Number.isFinite(d.cash) ? d.cash : mode.start,
         worth: Array.isArray(d.worth) && d.worth.length ? d.worth.filter(Number.isFinite).slice(-1040) : [mode.start],
-        news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).map(t => t && typeof t === "object" ? { at: num(t.at), text: String(t.text), when: String(t.when), why: String(t.why || "").slice(0, 140), t: String(t.t || ""), price: num(t.price) } : String(t)).slice(0, 200),
+        news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).filter(t => typeof t === "string" || t?.text).map(t => typeof t === "string" ? t : { at: num(t.at), text: String(t.text), when: String(t.when || ""), why: String(t.why || "").slice(0, 140), t: String(t.t || ""), price: num(t.price) }).slice(0, 200),
         pending: (Array.isArray(d.pending) ? d.pending : []).filter(o => o && mode.ids?.includes(o.t) && ["buy", "sell", "stop"].includes(o.kind) && o.price > 0 && o.n > 0).map(o => ({ t: o.t, kind: o.kind, price: +o.price, n: +o.n, at: num(o.at) })).slice(0, 20),
         partial: d.partial && d.partial.d >= 1 && typeof d.partial.seed === "string" ? { d: Math.floor(d.partial.d), seed: d.partial.seed, bump: d.partial.bump || {} } : null,
         lastDay: /^\d{4}-\d{2}-\d{2}$/.test(d.lastDay) ? d.lastDay : "",
@@ -300,7 +300,9 @@ function startMarket() {
       if (!(price > 0) || !(n > 0) || Math.abs(Math.round(n / step) * step - n) > 1e-7) return toast("Enter a price and a number.");
       if (kind !== "sell" && price >= now) return toast("Your price must be below the price now.");
       if (kind === "sell" && price <= now) return toast("Your price must be above the price now.");
-      if (kind !== "buy" && !state.holdings[asset]) return toast("You do not own any yet.");
+      const own = state.holdings[asset]?.shares || 0;
+      if (kind !== "buy" && !own) return toast("You do not own any yet.");
+      if (kind !== "buy" && n > own + 1e-9) return toast("You cannot sell more than you own.");
       if ((state.pending || []).length >= 20) return toast("You already have 20 waiting orders.");
       state.pending = [...(state.pending || []), { t: asset, kind, price, n, at: Date.now() }];
       save(); $("modal").close(); render(); toast("Waiting order placed. See it in Portfolio.");
@@ -436,6 +438,8 @@ function startMarket() {
       else report = Coach.change(mode, state, was);
     }
     save(); render();
+    if (fills.length) toast(fills[0]);
+    fills = [];
     if (days.length) missions();
   }
 

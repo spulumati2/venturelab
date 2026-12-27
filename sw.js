@@ -1,5 +1,5 @@
 // Pages and code: network first, so updates show right away. Fonts and icons: cache first.
-const CACHE = 'venturelab-v24';
+const CACHE = 'venturelab-v25';
 const FILES = ['./', './index.html', './vc.html', './market.html', './stocks.html', './real.html', './real.js', './market.js', './stockchart.js', './account.js', './tour.js', './daily.js', './pro.js', './report.js', './basics.html', './basics.js', './weekly.js', './weekly.json', './coach.js', './challenge.js', './words.js', './class.js', './progress.html', './progress.js', './tools.html', './tools.js', './boot.js',
   './modes/stocks.js', './modes/bonds.js', './modes/crypto.js', './modes/fx.js', './modes/property.js', './modes/derivatives.js', './modes/learn.js',
   './theme.js', './styles.css', './config.js', './data.js', './lessons.js', './mentor.js', './app.js', './manifest.webmanifest', './privacy.html', './share.js', './lang.js', './es.js', './es-names.js', './glossary.html', './teach.html',

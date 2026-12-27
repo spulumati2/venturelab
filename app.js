@@ -22,7 +22,7 @@ function normalize(d) {
     const known = SEED.find(s => s.id === x.id || s.name === x.name);
     return { id: String(x.id || (known && known.id) || x.name), name: String(x.name), sector: String(x.sector), amount: num(x.amount), value: num(x.value),
       ownership: clamp(num(x.ownership), 0, 100), since: clamp(Math.floor(num(x.since, quarter)), 1, quarter), failed: !!x.failed,
-      quality: clamp(Math.round(+x.quality || 0), -4, 4), researched: clamp(Math.floor(num(x.researched)), 0, 4) };
+      quality: clamp(Math.round(+x.quality || 0), -4, 4), researched: clamp(Math.floor(num(x.researched)), 0, 4), at: num(x.at) };
   });
   const research = {};
   Object.entries(d.research && typeof d.research === "object" ? d.research : {}).forEach(([id, seen]) => {
@@ -137,10 +137,10 @@ function drawPortfolio() {
   $("history").innerHTML = state.log.map(e => `<li>${esc(e)}</li>`).join("") || '<li class="soft">Your investments, sales and company news will show up here.</li>';
   $("portfolioTable").innerHTML = !state.investments.length
     ? '<div class="empty"><p>No companies yet.</p><button class="primary" data-go="marketplace">Meet the startups</button></div>'
-    : `<table class="table"><thead><tr><th>Company</th><th>Invested</th><th>You own</th><th>Paper value</th><th>Gain or loss</th><th><span class="sr">Action</span></th></tr></thead><tbody>${state.investments.map((x, i) => {
+    : `<table class="table"><thead><tr><th>Company</th><th>Bought</th><th>Invested</th><th>You own</th><th>Paper value</th><th>Gain or loss</th><th><span class="sr">Action</span></th></tr></thead><tbody>${state.investments.map((x, i) => {
       const diff = x.value - x.amount, wait = 4 - (state.quarter - x.since);
       const action = x.failed ? `<button class="ghost" data-remove="${i}">Shut down. Remove</button>` : wait > 0 ? `<span class="soft">Can sell in ${wait} quarter${wait > 1 ? "s" : ""}</span>` : `<button class="secondary" data-exit="${i}">Sell stake</button>`;
-      return `<tr class="${x.failed ? "failed" : ""}"><td><b>${esc(x.name)}</b><small>${esc(x.sector)}</small></td><td data-label="Invested">${fmt(x.amount)}</td><td data-label="You own">${x.failed ? "Nothing" : x.ownership.toFixed(2) + "%"}</td><td data-label="Paper value">${fmt(x.value)}</td><td data-label="Gain or loss" class="${diff < 0 ? "down" : diff > 0 ? "up" : ""}">${diff > 0 ? "+" : ""}${fmt(diff)}</td><td class="actions">${action}</td></tr>`;
+      return `<tr class="${x.failed ? "failed" : ""}"><td><b>${esc(x.name)}</b><small>${esc(x.sector)}</small></td><td data-label="Bought">${x.at ? `<span class="noT">${Clock.stamp(x.at)}</span>` : "Earlier"}</td><td data-label="Invested">${fmt(x.amount)}</td><td data-label="You own">${x.failed ? "Nothing" : x.ownership.toFixed(2) + "%"}</td><td data-label="Paper value">${fmt(x.value)}</td><td data-label="Gain or loss" class="${diff < 0 ? "down" : diff > 0 ? "up" : ""}">${diff > 0 ? "+" : ""}${fmt(diff)}</td><td class="actions">${action}</td></tr>`;
     }).join("")}</tbody></table>`;
   drawChart(); drawAllocation();
 }
@@ -224,7 +224,7 @@ function showPitch(id, amount) {
     if (!(a >= 10000 && a <= max) || backed(id)) { toast(`Enter between $10,000 and ${money(max)}.`); return; }
     state.cash -= a;
     state.investments.push({ id, name: s.name, sector: s.sector, amount: a, value: a, ownership: own(a), since: state.quarter, failed: false,
-      quality: s.research.reduce((t, n) => t + n[1], 0), researched: seen.length });
+      quality: s.research.reduce((t, n) => t + n[1], 0), researched: seen.length, at: Date.now() });
     state.xp += 15; logEvent(`Invested ${fmt(a)} in ${s.name}.`); save();
     $("modal").close(); render(); toast(`You invested in ${s.name}.`);
   });
@@ -280,7 +280,7 @@ function generate() {
   save(); drawStartups(); toast(name + " is now pitching.");
 }
 
-// Two new companies pitch every Monday.
+// A new company pitches every weekday.
 function applyWeekly(data) {
   if (!data || data.week === state.weekly) return;
   const used = new Set([...startups().map(s => s.name), ...state.investments.map(x => x.name)]);
@@ -413,5 +413,6 @@ Mentor.init(() => ({ quarter: state.quarter, cash: Math.round(state.cash), lesso
 themeIcon(); render();
 if (!state.seenTour) { state.seenTour = true; save(); }
 Tour.first("vc", VC_TOUR);
+Clock.panel($("tzLine"), drawPortfolio);
 Weekly.get().then(applyWeekly);
 })();

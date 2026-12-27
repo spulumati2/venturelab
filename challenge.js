@@ -14,11 +14,11 @@ const Challenge = (() => {
     };
   }
   // Runs one piece of the game with the class's random numbers, then puts the normal ones back.
-  function run(part, work) {
-    if (!code) return work();
+  function fixed(seed, work) {
     const normal = Math.random;
-    Math.random = seeded(`${code}:${part}`);
+    Math.random = seeded(seed);
     try { return work(); } finally { Math.random = normal; }
   }
-  return { code, run, END: 13 };
+  const run = (part, work) => code ? fixed(`${code}:${part}`, work) : work();
+  return { code, run, fixed, seeded, END: 13 };
 })();

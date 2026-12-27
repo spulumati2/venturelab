@@ -321,3 +321,14 @@ main.page .panel>h2{margin-top:0}@media print{body:has(#certificate) .page{max-w
 .meaning{display:block;border-left:4px solid var(--amber);background:var(--paper);border-radius:8px;padding:8px 12px;margin:6px 0;font-size:.95rem}
 .challenge{border-left:4px solid var(--amber)}main.page .panel.challenge h2,.challenge h2{margin:0 0 6px;font-size:1.25rem}.challenge p{margin:6px 0}#classCode{font-size:1.6rem;letter-spacing:.12em}
 .account-actions+.primary{margin-top:14px}
+
+/* Time zone question, index fund note, dated orders and the weekend notice */
+.tz-ask{margin-bottom:16px}.tz-ask h2{margin-top:0}
+.tz-ask select,.tz-line select{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
+.tz-ask select{flex:1;min-width:0}
+.tz-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--soft);font-size:.9rem;margin:0 0 16px}
+.index-help{background:var(--tint);border-radius:8px;padding:12px 14px}.index-help b{display:block;margin-bottom:4px}
+.closed{margin-bottom:16px}
+.history li.order{display:grid;grid-template-columns:11.5em 1fr auto;gap:4px 14px;align-items:baseline}
+.order time{font-variant-numeric:tabular-nums;color:var(--soft)}.order small{color:var(--soft)}
+@media(max-width:760px){.history li.order{grid-template-columns:1fr auto}.order span{grid-column:1/-1;grid-row:2}}

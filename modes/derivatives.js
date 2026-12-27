@@ -47,7 +47,7 @@
   let pick = { weeks: 8, type: "call", off: 0 };
 
   MODES.derivatives = {
-    id: "derivatives", title: "Options and futures", start: 100000, benchName: "Share index", heldLabel: "In positions",
+    fund: ["IDX", "What is the share index?", "An index is an average. This one follows the four company share prices below. You cannot buy it here. It is there so you can see whether you did better or worse than just watching those companies."], id: "derivatives", title: "Options and futures", start: 100000, benchName: "Share index", heldLabel: "In positions",
     parts: { IDX: stocks.map(a => a.t) },
     shape: t => {
       const a = info[t];
@@ -70,8 +70,8 @@
     valid: d => d.history && series(d.history.IDX) && all.every(a => series(d.history[a.t])),
     restore: d => ({
       history: d.history, indexStart: num(d.indexStart) || d.history.IDX.at(-1),
-      options: (Array.isArray(d.options) ? d.options : []).filter(o => o && info[o.t] && (o.type === "call" || o.type === "put") && o.strike > 0 && o.n >= 1).map(o => ({ t: o.t, type: o.type, strike: +o.strike, expiry: num(o.expiry), n: Math.floor(o.n), cost: num(o.cost) })),
-      futures: (Array.isArray(d.futures) ? d.futures : []).filter(f => f && info[f.t]?.size && (f.dir === 1 || f.dir === -1) && f.n >= 1 && Number.isFinite(f.margin)).map(f => ({ t: f.t, dir: f.dir, n: Math.floor(f.n), margin: f.margin, paid: num(f.paid), size: num(f.size) || OLD_SIZE[f.t], expiry: num(f.expiry) || num(d.week, 1) + LIFE, called: !!f.called }))
+      options: (Array.isArray(d.options) ? d.options : []).filter(o => o && info[o.t] && (o.type === "call" || o.type === "put") && o.strike > 0 && o.n >= 1).map(o => ({ t: o.t, type: o.type, strike: +o.strike, expiry: num(o.expiry), n: Math.floor(o.n), cost: num(o.cost), at: num(o.at) })),
+      futures: (Array.isArray(d.futures) ? d.futures : []).filter(f => f && info[f.t]?.size && (f.dir === 1 || f.dir === -1) && f.n >= 1 && Number.isFinite(f.margin)).map(f => ({ t: f.t, dir: f.dir, n: Math.floor(f.n), margin: f.margin, paid: num(f.paid), size: num(f.size) || OLD_SIZE[f.t], expiry: num(f.expiry) || num(d.week, 1) + LIFE, called: !!f.called, at: num(f.at) }))
     }),
     advance(s) {
       const before = Object.fromEntries(all.map(a => [a.t, price(s, a.t)]));
@@ -118,8 +118,8 @@
       { title: "Futures", rows: goods.map(a => ({ id: a.t, tag: a.t, index: true, spark: StockChart.spark(this, s, a.t, 5), name: a.name, sub: `One contract is ${a.size.toLocaleString("en-US")} units`, price: money(price(s, a.t)), change: back(s.history[a.t]) })) }
     ]; },
     holdings: s => ({ head: ["Position", "Contracts", "Ends", "Value now", "Gain or loss"], rows: [
-      ...s.options.map(o => { const v = worthOf(s, o) * o.n, diff = v - o.cost * o.n; return { id: o.t, name: label(o), cells: [o.n, `Week ${o.expiry}`, money(v), signed(diff)], diff }; }),
-      ...s.futures.map(f => { const diff = f.margin - f.paid; return { id: f.t, name: `${info[f.t].name}, ${f.dir > 0 ? "betting on a rise" : "betting on a fall"}`, cells: [f.n, `Week ${f.expiry}`, money(f.margin), signed(diff)], diff }; })
+      ...s.options.map(o => { const v = worthOf(s, o) * o.n, diff = v - o.cost * o.n; return { id: o.t, at: o.at, name: label(o), cells: [o.n, `Week ${o.expiry}`, money(v), signed(diff)], diff }; }),
+      ...s.futures.map(f => { const diff = f.margin - f.paid; return { id: f.t, at: f.at, name: `${info[f.t].name}, ${f.dir > 0 ? "betting on a rise" : "betting on a fall"}`, cells: [f.n, `Week ${f.expiry}`, money(f.margin), signed(diff)], diff }; })
     ] }),
     detail(s, t) {
       const a = info[t], p = price(s, t);
@@ -147,7 +147,7 @@
             if (!Number.isInteger(raw) || raw < 1) return { error: "Enter a whole number." };
             if (raw * need > s.cash) return { error: "Not enough cash for the deposit." };
             s.cash -= raw * need;
-            s.futures.push({ t, dir: side === "buy" ? 1 : -1, n: raw, margin: raw * need, paid: raw * need, size: a.size, expiry: s.week + LIFE, called: false });
+            s.futures.push({ t, dir: side === "buy" ? 1 : -1, n: raw, margin: raw * need, paid: raw * need, size: a.size, expiry: s.week + LIFE, called: false, at: Date.now() });
             return { done: `Opened ${raw} ${a.name.toLowerCase()} contract(s), betting on a ${side === "buy" ? "rise" : "fall"}` };
           }
         };
@@ -174,7 +174,7 @@
           if (!Number.isInteger(raw) || raw < 1) return { error: "Enter a whole number." };
           if (raw * each > s.cash) return { error: "Not enough cash for that many." };
           s.cash -= raw * each;
-          s.options.push({ t, type: pick.type, strike, expiry: s.week + pick.weeks, n: raw, cost: each });
+          s.options.push({ t, type: pick.type, strike, expiry: s.week + pick.weeks, n: raw, cost: each, at: Date.now() });
           return { done: `Bought ${raw} x ${t} ${money(strike)} ${pick.type}` };
         }
       };

@@ -77,7 +77,7 @@ function spotMode(cfg) {
     valid: d => d.history && ids.every(t => series(d.history[t])),
     restore(d) {
       const holdings = {};
-      ids.forEach(t => { const h = d.holdings && d.holdings[t]; if (h && num(h.shares) >= step) holdings[t] = { shares: round(clean(h.shares)), cost: num(h.cost) }; });
+      ids.forEach(t => { const h = d.holdings && d.holdings[t]; if (h && num(h.shares) >= step) holdings[t] = { shares: round(clean(h.shares)), cost: num(h.cost), at: num(h.at) }; });
       // Older bond saves kept that placeholder, which drew as a jump from $100 to $1,000.
       if (ids.some(t => d.history[t][1] / d.history[t][0] > 5)) ids.forEach(t => d.history[t] = d.history[t].slice(1));
       return { holdings, history: d.history, indexStart: num(d.indexStart) || d.history[IDX].at(-1), extra: d.extra || (cfg.setup ? cfg.setup() : {}) };
@@ -100,7 +100,7 @@ function spotMode(cfg) {
     holdings(s) {
       return { head: ["Name", cfg.unitsName, "Average cost", "Price", "Value", "Gain or loss"], rows: Object.entries(s.holdings).map(([t, h]) => {
         const value = h.shares * (price(s, t) + owed(s, t)), diff = value - h.shares * h.cost;
-        return { id: t, name: info[t].name, cells: [units(h.shares), money(h.cost), money(price(s, t)), money(value), signed(diff)], diff };
+        return { id: t, at: h.at, name: info[t].name, cells: [units(h.shares), money(h.cost), money(price(s, t)), money(value), signed(diff)], diff };
       }) };
     },
     detail(s, t) {
@@ -125,14 +125,14 @@ function spotMode(cfg) {
             s.cash -= cost;
             s.fees = (s.fees || 0) + n * p * fee;
             if (t !== IDX) { s.since ||= {}; if (!h) s.since[t] = s.week; if (back(s.history[t]) > .08) s.chased = true; }
-            s.holdings[t] = { shares: round(own + n), cost: (own * (h ? h.cost : 0) + n * p * (1 + fee)) / (own + n) };
+            s.holdings[t] = { shares: round(own + n), cost: (own * (h ? h.cost : 0) + n * p * (1 + fee)) / (own + n), at: h?.at || Date.now() };
           } else {
             if (n > own + 1e-9) return { error: `You only own ${units(own)}.` };
             s.cash += n * (p * (1 - fee) + extra);
             s.fees = (s.fees || 0) + n * p * fee;
             if (t !== IDX && back(s.history[t]) < -.08 && h.cost > p) s.dumped = true;
             const left = round(own - n);
-            if (left < step) delete s.holdings[t]; else s.holdings[t] = { shares: left, cost: h.cost };
+            if (left < step) delete s.holdings[t]; else s.holdings[t] = { shares: left, cost: h.cost, at: h.at };
           }
           return { done: `${side === "buy" ? "Bought" : "Sold"} ${units(n)} ${t} at ${money(p)}` };
         }
@@ -161,7 +161,9 @@ function startMarket() {
       if (!d || !mode.valid(d)) return fresh();
       return { week: Math.max(1, Math.floor(num(d.week, 1))), cash: Number.isFinite(d.cash) ? d.cash : mode.start,
         worth: Array.isArray(d.worth) && d.worth.length ? d.worth.filter(Number.isFinite).slice(-1040) : [mode.start],
-        news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).map(String).slice(0, 40),
+        news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).map(t => t && typeof t === "object" ? { at: num(t.at), text: String(t.text), when: String(t.when) } : String(t)).slice(0, 40),
+        partial: d.partial && d.partial.d >= 1 && typeof d.partial.seed === "string" ? { d: Math.floor(d.partial.d), seed: d.partial.seed, bump: d.partial.bump || {} } : null,
+        lastDay: /^\d{4}-\d{2}-\d{2}$/.test(d.lastDay) ? d.lastDay : "",
         log: (Array.isArray(d.log) ? d.log : []).filter(e => e && typeof e.text === "string" && Number.isFinite(e.w)).slice(0, 80),
         passed: (Array.isArray(d.passed) ? d.passed : []).filter(i => mode.lessons[i]),
         weekly: String(d.weekly || ""),
@@ -170,6 +172,12 @@ function startMarket() {
     } catch { return fresh(); }
   }
 
+  // Trading days in one turn. Crypto never closes, so its week has seven.
+  const DAYS = mode.id === "crypto" ? 7 : mode.per || 5;
+  // Stocks, bonds, currencies and contracts take no orders at the weekend. A class challenge is always open.
+  const closes = !["crypto", "property"].includes(mode.id) && !Challenge.code;
+  const closed = () => closes && Clock.weekend();
+  const CLOSED = "This market is closed for the weekend. You can look around now and order again on Monday.";
   let state = load(), current = null, toastTimer;
   const toast = text => { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); };
   const worth = () => state.cash + mode.value(state);
@@ -194,10 +202,13 @@ function startMarket() {
     $("worthChart").innerHTML = chart([{ data: line, from: "Start" }, { data: against, from: "Start", cls: "second" }], `Your account is ${money(total)}`)
       + `<p class="key"><span>You ${pct(gain / mode.start)}</span><span class="theirs">${mode.benchName} ${pct(change)}</span></p>`;
     const { head, rows } = mode.holdings(state);
+    head.splice(-1, 0, "Bought");
+    rows.forEach(r => r.cells.splice(-1, 0, r.at ? `<span class="noT">${Clock.stamp(r.at)}</span>` : "Earlier"));
     $("holdings").innerHTML = !rows.length ? `<div class="empty"><p>You do not own anything here yet.</p><button class="primary" data-view="market">Go to the market</button></div>`
       : `<table class="table"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r =>
         `<tr><td><button class="text-button" data-asset="${r.id}">${esc(r.name)}</button></td>${r.cells.map((c, i) => `<td data-label="${head[i + 1]}" class="${i === r.cells.length - 1 ? tone(r.diff) : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-    $("trades").innerHTML = state.trades.map(n => `<li>${esc(n)}</li>`).join("") || '<li class="soft">Your trades will show up here.</li>';
+    $("trades").innerHTML = state.trades.map(t => typeof t === "string" ? `<li>${esc(t)}</li>`
+      : `<li class="order"><time class="noT">${Clock.stamp(t.at)}</time><span>${esc(t.text)}</span><small>${esc(t.when)}</small></li>`).join("") || '<li class="soft">Your orders will show up here, with the date and time.</li>';
   }
 
   function drawLessons() {
@@ -213,8 +224,11 @@ function startMarket() {
 
   // Only the screen you are looking at is redrawn.
   let view = "market";
+  const when = () => `${Period} ${state.week}` + (state.partial ? `, day ${state.partial.d}` : "");
+  const record = text => { state.trades = [{ at: Date.now(), text, when: when() }, ...state.trades].slice(0, 40); };
   function render() {
-    $("dateLabel").textContent = `${Period} ${state.week}`;
+    $("dateLabel").textContent = when();
+    $("closedNote").hidden = !closed();
     if (Challenge.code && $("challengeResult")) {
       // The score is fixed the first time the finishing line is reached.
       if (state.week >= Challenge.END && !state.score) { state.score = state.worth[Challenge.END - 1] || worth(); save(); }
@@ -230,6 +244,12 @@ function startMarket() {
     const d = mode.detail(state, asset);
     current = { asset, d };
     open(`<div class="card-top"><span class="ticker ${d.index ? "index" : ""}">${d.tag}</span><div><h2 id="modalTitle">${esc(d.title)}</h2><span>${esc(d.sub)}</span></div></div>${d.body}`);
+    if (asset === mode.fund[0]) $("modalTitle").closest(".card-top").insertAdjacentHTML("afterend", `<p class="note">${mode.fund[2]}</p>`);
+    if (closed()) {
+      // Adding money to meet a margin call is still allowed.
+      $("dialogContent").querySelectorAll('#tradeForm button:not([value="add"]), [data-sell]').forEach(b => b.disabled = true);
+      $("modalTitle").closest(".card-top").insertAdjacentHTML("afterend", `<p class="note closed">${CLOSED}</p>`);
+    }
     const input = $("qty");
     if (!input) return;
     const preview = () => $("tradePreview").textContent = d.preview(Math.max(0, +input.value || 0));
@@ -237,9 +257,11 @@ function startMarket() {
     $("maxBtn")?.addEventListener("click", () => { input.value = d.max(); preview(); });
     $("tradeForm").addEventListener("submit", e => {
       e.preventDefault();
-      const out = d.trade(e.submitter ? e.submitter.value : "buy", Number(input.value));
+      const side = e.submitter ? e.submitter.value : "buy";
+      if (closed() && side !== "add") return toast(CLOSED);
+      const out = d.trade(side, Number(input.value));
       if (out.error) return toast(out.error);
-      state.trades = [`${Period} ${state.week}: ${out.done}`, ...state.trades].slice(0, 40);
+      record(out.done);
       state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(out.done); missions(); drawCoach();
     });
   }
@@ -270,24 +292,88 @@ function startMarket() {
     $("missionList").innerHTML = list.map(([key, title, how]) => `<li class="${done.includes(key) ? "done" : ""}">${icon("check")}<span><b>${title}</b><small>${how}</small></span></li>`).join("");
   }
 
+  // Between two turns, `partial` holds how many days have passed. The newest entry in each price
+  // history (and in the worth line) is then a stand-in for today, replaced as more days pass.
+  const tracked = () => Object.keys(state.history);
+  function setLast(t, value) {
+    const old = state.history[t].at(-1);
+    state.history[t] = [...state.history[t].slice(0, -1), value];
+    mode.shocked?.(state, t, old);
+  }
+  function unwind() {
+    if (!state.partial) return;
+    tracked().forEach(t => {
+      const old = state.history[t].at(-1);
+      state.history[t] = state.history[t].slice(0, -1);
+      mode.shocked?.(state, t, old);
+    });
+    state.worth = state.worth.slice(0, -1);
+  }
+  // Finishes the turn in progress and returns its headlines.
+  function turn() {
+    const part = state.partial;
+    unwind(); state.partial = null;
+    const news = part ? Challenge.fixed(part.seed, () => mode.advance(state)) : Challenge.run(`${mode.id}:${state.week}`, () => mode.advance(state));
+    state.week++;
+    Object.entries(part?.bump || {}).forEach(([t, by]) => { if (state.history[t]) setLast(t, state.history[t].at(-1) * by); });
+    news.forEach(text => { const hit = moved(text); if (hit) state.log = [{ w: state.week, text, ...hit }, ...(state.log || [])].slice(0, 80); });
+    state.worth = [...state.worth, worth()].slice(-1040);
+    state.news = [...news.map(t => `${Period} ${state.week}: ${t}`).reverse(), ...state.news].slice(0, 30);
+    state.moves = 0;
+    return news;
+  }
+  // One day: work out where the turn will end, then walk part of the way there.
+  function step() {
+    const part = state.partial || { d: 0, seed: `${Date.now()}:${Math.random()}`, bump: {} };
+    if (part.d + 1 >= DAYS) return turn();
+    unwind();
+    state.partial = { ...part, d: part.d + 1 };
+    const later = JSON.parse(JSON.stringify(state));
+    Challenge.fixed(part.seed, () => mode.advance(later));
+    const d = state.partial.d, rnd = Challenge.seeded(`${part.seed}:${d}`);
+    tracked().forEach(t => {
+      const from = state.history[t].at(-1), to = later.history[t].at(-1) * (part.bump[t] || 1);
+      // A little wobble, biggest mid-turn and gone by the end. Indexes stay smooth.
+      const wobble = mode.parts?.[t] ? 0 : (rnd() - .5) * 2 * mode.shape(t).vol * Math.sqrt(d * (DAYS - d)) / DAYS;
+      state.history[t] = [...state.history[t], from * Math.exp(Math.log(to / from) * d / DAYS + wobble)];
+      mode.shocked?.(state, t, from);
+    });
+    state.worth = [...state.worth, worth()];
+    return null;
+  }
+
+  // Moves time on by whole turns, or by one day.
   function advance(n) {
-    const headlines = [], was = Coach.before(mode, state);
-    for (let i = 0; i < n; i++) {
-      const news = Challenge.run(`${mode.id}:${state.week}`, () => mode.advance(state));
-      state.week++;
-      news.forEach(text => { const hit = moved(text); if (hit) state.log = [{ w: state.week, text, ...hit }, ...(state.log || [])].slice(0, 80); });
-      state.worth = [...state.worth, worth()].slice(-1040);
-      news.forEach(t => headlines.unshift(`${Period} ${state.week}: ${t}`));
-    }
-    state.news = [...headlines, ...state.news].slice(0, 30);
-    report = Coach.after(mode, state, was);
-    state.moves = 0; state.chased = state.dumped = false;
+    const was = Coach.before(mode, state);
+    let finished = false;
+    if (n) { for (let i = 0; i < n; i++) turn(); finished = true; }
+    else finished = !!step();
+    if (finished) { report = Coach.after(mode, state, was); state.chased = state.dumped = false; }
+    else report = Coach.change(mode, state, was);
     save(); render();
-    toast(n === 1 ? `One ${period} passed.` : `${n} ${period}s passed.`);
+    toast(!n ? "One day passed." : n === 1 ? `One ${period} passed.` : `${n} ${period}s passed.`);
     missions();
   }
 
-  // Once a week, new headlines (and real interest rates) reach the market.
+  // Prices move on their own: one step for each day since the last visit.
+  function catchUp() {
+    if (Challenge.code) return;
+    const today = Clock.today();
+    if (!state.lastDay || state.lastDay >= today) { state.lastDay ||= today; return save(); }
+    const days = Clock.since(state.lastDay).filter(day => mode.id === "crypto" || !Clock.isWeekend(day)).slice(-30);
+    state.lastDay = today;
+    if (days.length) {
+      const was = Coach.before(mode, state);
+      let finished = false;
+      days.forEach(() => { if (step()) finished = true; });
+      if (finished) { report = Coach.after(mode, state, was); state.chased = state.dumped = false; }
+      else report = Coach.change(mode, state, was);
+    }
+    save(); render();
+    if (days.length) missions();
+  }
+
+  // Each weekday, new headlines (and real interest rates) reach the market.
   function applyWeekly(data) {
     // A class challenge must be the same for everyone, so this week's extra news stays out.
     if (Challenge.code || !data || data.week === state.weekly) return;
@@ -305,6 +391,7 @@ function startMarket() {
           state.history[index] = [...i.slice(0, -1), i.at(-1) * (1 + move / ids.length)];
         });
         mode.shocked?.(state, t, old);
+        if (state.partial) state.partial.bump[t] = (state.partial.bump[t] || 1) * (1 + move);
         hit = true;
       });
       if (hit || mode.weeklyBonds) told.push(event);
@@ -350,16 +437,21 @@ function startMarket() {
     else if ((el = hit("[data-quiz]"))) showQuiz(Number(el.dataset.quiz));
     else if ((el = hit("[data-opt]"))) current.d.choose(el.dataset.opt, el.dataset.v);
     else if ((el = hit("[data-sell]"))) {
+      if (closed()) return toast(CLOSED);
       const done = current.d.sell(Number(el.dataset.sell));
-      if (done) { state.trades = [`${Period} ${state.week}: ${done}`, ...state.trades].slice(0, 40); state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(done); missions(); drawCoach(); }
+      if (done) { record(done); state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(done); missions(); drawCoach(); }
     }
   });
-  $("weekBtn").innerHTML = icon("next") + `Next ${period}`;
+  $("weekBtn").insertAdjacentHTML("beforebegin", `<button class="primary" id="dayBtn">${icon("next")}Next day</button>`);
+  $("weekBtn").className = "secondary";
+  $("weekBtn").textContent = `Next ${period}`;
+  $("dayBtn").addEventListener("click", () => advance(0));
+  if (Challenge.code) { $("dayBtn").hidden = true; $("weekBtn").className = "primary"; }
   $("monthBtn").textContent = `Skip ${mode.skip || 4} ${period}s`;
   $("weekBtn").addEventListener("click", () => advance(1));
   $("monthBtn").addEventListener("click", () => advance(mode.skip || 4));
   $("resetBtn").addEventListener("click", () => { if (!confirm(`Start ${mode.title.toLowerCase()} over? Your other modes are not affected.`)) return; // Starting over keeps what you have learned.
-    state = { ...fresh(), done: state.done || [], passed: state.passed }; report = null; save(); Mentor.clear(); render(); Weekly.get().then(applyWeekly); toast("Started over."); });
+    state = { ...fresh(), done: state.done || [], passed: state.passed, lastDay: Clock.today() }; report = null; save(); Mentor.clear(); render(); Weekly.get().then(applyWeekly); toast("Started over."); });
   $("closeDialog").addEventListener("click", () => $("modal").close());
   $("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").close(); });
 
@@ -375,13 +467,13 @@ function startMarket() {
     const change = worth() / mode.start - 1;
     shareResult(`My VentureLab ${mode.title.toLowerCase()} account is ${change >= 0 ? "up" : "down"} ${Math.abs(change * 100).toFixed(1)}% after ${state.week - 1} ${period}s. Can you beat it?`, `market.html?m=${mode.id}`, toast);
   });
-  $("market").insertAdjacentHTML("afterbegin", `<details class="how panel"><summary>How to play</summary><button type="button" class="secondary" id="tourBtn">Show me around</button><ol>${[mode.listHint, `Press Next ${period} to move time forward and read the headlines.`, `Open Portfolio to compare your account with the ${mode.benchName.toLowerCase()}.`, "Read the lessons and take the quizzes. All money here is pretend."].map(t => `<li>${t}</li>`).join("")}</ol></details>`);
+  $("market").insertAdjacentHTML("afterbegin", `<details class="how panel"><summary>How to play</summary><button type="button" class="secondary" id="tourBtn">Show me around</button><ol>${[mode.listHint, `Press Next day or Next ${period} to move time forward and read the headlines.`, `Open Portfolio to compare your account with the ${mode.benchName.toLowerCase()}.`, "Read the lessons and take the quizzes. All money here is pretend."].map(t => `<li>${t}</li>`).join("")}</ol></details>`);
   // First visit to this market: what it is, then where everything lives.
   const tourSteps = [
     [null, `Welcome to ${mode.title.toLowerCase()}`, mode.intro],
     ["#worth", "Your pretend money", `You start with ${money(mode.start).replace(".00", "")}. Nothing here is real, so mistakes cost nothing.`],
     ["#quotes li:not(.group)", mode.tourPick[0], mode.tourPick[1]],
-    ["#weekBtn", "Move time forward", `Press this to move time forward one ${period}: prices move and news appears. Fresh news also arrives every Monday.`],
+    [Challenge.code ? "#weekBtn" : "#dayBtn", "Move time forward", `Move time on by a day or a ${period} and watch prices change. They also move on their own each real day.`],
     [".nav[data-view=portfolio]", "Check how you are doing", "See what you own, and whether you gained or lost money."],
     [".nav[data-view=lessons]", "Learn as you go", "Short lessons explain this market. Each one has a two-question quiz."],
     [".nav[data-view=mentor]", "Stuck? Ask", "Ask a question in your own words and get a plain answer."]
@@ -401,15 +493,28 @@ function startMarket() {
   Mentor.init(() => ({ mode: mode.title.toLowerCase(), about: mode.about, time: `${period} ${state.week}`, startingCash: mode.start, cash: Math.round(state.cash), accountValue: Math.round(worth()), ...mode.snapshot(state) }),
     { builtIn: answers, start: mode.questions, subject: `About ${mode.title.toLowerCase()} and your game` });
 
-  $("market").querySelector(".how").insertAdjacentHTML("afterend", '<section class="panel fresh" id="freshNews" hidden><h2>New this week</h2><ul id="freshList"></ul></section>');
+  $("market").querySelector(".how").insertAdjacentHTML("afterend", '<section class="panel fresh" id="freshNews" hidden><h2>New today</h2><ul id="freshList"></ul></section>');
   const rules = mode.id !== "stocks" ? "" : `<details class="how panel rules"><summary>Buffett's rules for investing</summary><p>Warren Buffett was one of the most successful investors ever. These are his ideas in our words.</p><ol>${Coach.RULES.map(([rule, means, from, url]) => `<li><b>${rule}</b><span>${means}</span><small>${url ? `<a href="${url}" target="_blank" rel="noopener">${from}</a>` : from}</small></li>`).join("")}</ol><p class="soft">VentureLab is not connected to Warren Buffett or Berkshire Hathaway. This is for learning, not real investing advice.</p></details>`;
   $("freshNews").insertAdjacentHTML("afterend", `<section class="panel why" id="why" aria-live="polite" hidden></section><details class="how panel missions"><summary>Missions <span id="missionCount"></span></summary><ul id="missionList"></ul><p><a href="progress.html">See all your progress</a></p></details>${rules}`);
   if (Challenge.code) {
     $("market").insertAdjacentHTML("afterbegin", `<section class="panel challenge"><h2>Class challenge</h2><p>Code: <b class="noT">${Challenge.code}</b></p><p>Everyone with this code gets the same prices and news. Play to ${period} ${Challenge.END}, then compare account values.</p><p id="challengeResult" aria-live="polite"></p><p><a href="market.html?m=${mode.id}">Leave the challenge</a></p></section>`);
     $("resetBtn").hidden = true;
   }
+  $("market").insertAdjacentHTML("afterbegin", '<p class="note closed" id="closedNote" hidden></p>');
+  $("closedNote").textContent = CLOSED;
+  $("listHint").insertAdjacentHTML("beforebegin", `<p class="index-help"><b>${mode.fund[1]}</b><span>${mode.fund[2]}</span></p>`);
+  $("market").insertAdjacentHTML("afterbegin", '<div id="tzAsk"></div>');
+  $("portfolio").insertAdjacentHTML("beforeend", '<div id="tzLine"></div>');
+  // The question sits at the top of the market until answered; after that the setting lives in Portfolio.
+  const zones = () => {
+    const asked = !!localStorage.getItem("venturelab-tz");
+    $("tzAsk").innerHTML = "";
+    Clock.panel($(asked ? "tzLine" : "tzAsk"), () => { zones(); render(); });
+  };
+  try { zones(); } catch {}
   missions();
   save(); render();
+  catchUp();
   if (!Challenge.code) Tour.first(mode.id, tourSteps);
   Weekly.get().then(applyWeekly);
 }

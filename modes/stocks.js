@@ -38,6 +38,7 @@ const STOCK_LESSONS = [
 ];
 
 MODES.stocks = spotMode({
+  fund: ["VLX", "What is the index fund (VLX)?", "An index fund is one thing you buy that holds tiny pieces of many companies. VLX holds all 12 companies here in equal parts. If one company has a bad week, the other 11 can make up for some of it."],
   id: "stocks", title: "Stock market", start: 100000, unitsName: "Shares", benchName: "Index fund", heldLabel: "In shares",
   intro: "A share is a small piece of a company. If the company does well, people usually pay more for its shares. You make money by selling for more than you paid, and you can lose money if the price falls.",
     tourPick: ["Pick a company", "Tap a company to see its price chart and news, then buy shares."],

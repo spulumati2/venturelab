@@ -47,6 +47,14 @@ const Coach = (() => {
   // Taken before time moves, so the change can be explained afterwards.
   const before = (mode, s) => ({ week: s.week, worth: worthNow(mode, s), held: held(mode, s), fees: s.fees || 0 });
 
+  // What a single day did, without the once-a-turn bookkeeping below.
+  function change(mode, s, was) {
+    const now = held(mode, s), total = worthNow(mode, s) - was.worth;
+    const rows = was.held.map(old => { const p = now.find(x => x.id === old.id); return p && { id: old.id, name: old.name, delta: p.value - old.value }; }).filter(Boolean);
+    const other = total - rows.reduce((a, r) => a + r.delta, 0);
+    return { total, rows: rows.filter(r => Math.abs(r.delta) >= .005).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 5), other: Math.abs(other) >= .005 ? other : 0, fees: 0, news: [] };
+  }
+
   function after(mode, s, was) {
     const now = held(mode, s), worth = worthNow(mode, s), total = worth - was.worth;
     const rows = was.held.map(old => { const p = now.find(x => x.id === old.id); return p && { id: old.id, name: old.name, delta: p.value - old.value }; }).filter(Boolean);
@@ -94,5 +102,5 @@ const Coach = (() => {
     ["Index funds work for most people", "He said most people do well owning a low-cost fund that holds many companies.", "2013 letter", LETTERS + "2013ltr.pdf"]
   ];
 
-  return { MISSIONS, RULES, award, check, before, after, tips };
+  return { MISSIONS, RULES, award, check, before, change, after, tips };
 })();

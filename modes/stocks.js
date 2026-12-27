@@ -27,7 +27,7 @@ const MARKET_NEWS = [["Interest rates rise, and the whole market slips", -.035],
   ["The central bank cuts rates, and stocks rally", .035], ["A shipping jam raises costs for many companies", -.025], ["Shoppers spend more than expected", .02]];
 
 const STOCK_LESSONS = [
-  { title: "What a share is", summary: "Owning a small piece of a company.", body: "A share is a slice of ownership in a company. If the company becomes more valuable, people will usually pay more for the slice. Some companies also pay part of their profit to shareholders, called a dividend. This game does not pay dividends.",
+  { title: "What a share is", summary: "Owning a small piece of a company.", body: "A share is a slice of ownership in a company. If the company becomes more valuable, people will usually pay more for the slice. Some companies also pay part of their profit to shareholders, called a dividend. In this game dividends are paid every 13 weeks.",
     quiz: [["What do you own when you buy a share?", ["A small piece of the company", "A loan to the company", "One of its products"], 0], ["You buy at $50 and sell at $40. What happened?", ["You gained $10 a share", "You lost $10 a share", "Nothing"], 1]] },
   { title: "Spreading your money", summary: "Why one stock is riskier than many.", body: "One company can fall sharply on bad news. If you own companies in different industries, one bad week matters less. This is called diversification. It lowers risk but cannot remove it, because the whole market can fall together.",
     quiz: [["Which is more spread out?", ["Three oil companies", "A grocer, a bank and a chip maker", "One large company"], 1], ["Can diversification remove all risk?", ["Yes", "No"], 1]] },
@@ -37,17 +37,48 @@ const STOCK_LESSONS = [
     quiz: [["In this game, when you see a headline, the price has:", ["Not moved yet", "Already moved", "Stopped forever"], 1], ["A stock rose last week. Will it rise again?", ["Certainly", "There is no way to know from that alone", "Never"], 1]] }
 ];
 
+// Yearly dividend per share. Growing companies often pay none and keep the money to grow.
+const DIVIDENDS = { PXL: 0, CLDR: .6, MEDI: 0, CARE: 2.4, SUNH: .9, PETR: 3.2, MRKT: 1.4, TRND: 0, HRBR: 3.6, VOLT: 0, AERO: .4, WATR: 2.9 };
+// The index fund passes on the average dividend yield of the twelve companies.
+const FUND_YIELD = STOCKS.reduce((a, [t, , , price]) => a + DIVIDENDS[t] / price, 0) / STOCKS.length;
+
+function companyCard(t, s, price) {
+  const c = typeof Report !== "undefined" && Report.company(t, s.week, DIVIDENDS[t]);
+  if (!c) return "";
+  const { money } = Kit, big = m => (m < 0 ? "-$" : "$") + (Math.abs(m) >= 1000 ? (Math.abs(m) / 1000).toFixed(1) + " billion" : Math.abs(m).toFixed(0) + " million");
+  const row = (name, value, note) => `<div><dt>${name}</dt><dd>${value}<small>${note}</small></dd></div>`;
+  return `<section class="adv-only report"><h3>Company report card</h3><dl class="terms">
+    ${row("Yearly sales", big(c.sales), "Money coming in")}
+    ${row("Yearly profit", big(c.profit), "What is left after costs")}
+    ${row("Profit per share", money(c.eps), "Profit split across all shares")}
+    ${row("P/E ratio", c.eps > 0 ? (price / c.eps).toFixed(1) : "No profit yet", "Price divided by profit per share")}
+    ${row("Debt", big(c.debt), "Money it owes")}
+    ${row("Cash", big(c.cash), "Money it has")}
+    ${row("Yearly dividend", c.dividend ? money(c.dividend) + " a share" : "None", "Cash paid to owners")}
+    ${row("Dividend yield", (c.dividend / price * 100).toFixed(1) + "%", "Dividend divided by price")}
+  </dl><p class="soft">${c.change === null ? "" : `Profit ${c.change >= 0 ? "grew" : "shrank"} ${Math.abs(c.change * 100).toFixed(1)}% in the last report. `}Next report in ${c.next} week(s). The numbers are made up.</p></section>`;
+}
+
 MODES.stocks = spotMode({
   fund: ["VLX", "What is the index fund (VLX)?", "An index fund is one thing you buy that holds tiny pieces of many companies. VLX holds all 12 companies here in equal parts. If one company has a bad week, the other 11 can make up for some of it."],
   id: "stocks", title: "Stock market", start: 100000, unitsName: "Shares", benchName: "Index fund", heldLabel: "In shares",
   intro: "A share is a small piece of a company. If the company does well, people usually pay more for its shares. You make money by selling for more than you paid, and you can lose money if the price falls.",
     tourPick: ["Pick a company", "Tap a company to see its price chart and news, then buy shares."],
     listHint: "Pick a company to see its chart and trade.",
-  about: "Buy shares of made-up companies. VLX is an index fund of equal parts of all twelve. No fees or dividends.",
+  about: "Buy shares of made-up companies. VLX is an index fund of equal parts of all twelve. No fees. Some companies pay dividends every 13 weeks, and VLX passes on their average.",
   questions: ["What is an index fund?", "Why should I spread my money?", "Review my portfolio"], lessons: STOCK_LESSONS,
   assets: STOCKS.map(([t, name, sector, price, vol, desc]) => ({ t, name, sector, price, vol, desc })),
   market: MARKET_NEWS, own: () => NEWS,
   shape: a => ({ vol: (a?.vol || .02) * .7, drift: .0009, market: MARKET_NEWS, own: NEWS }),
+  report: companyCard,
+  after(s) {
+    if (s.week % 13) return [];
+    let paid = 0;
+    Object.entries(s.holdings).forEach(([t, h]) => paid += h.shares * (t === "VLX" ? s.history.VLX.at(-1) * FUND_YIELD : DIVIDENDS[t]) / 4);
+    if (!paid) return [];
+    s.cash += paid;
+    return [`Your shares paid ${Kit.money(paid)} in dividends`];
+  },
   index: { t: "VLX", name: "VentureLab Index Fund", sector: "All industries", desc: "Equal parts of all twelve companies." },
   move(prices, s, withNews) {
     const news = [], market = .0028 + Kit.rand() * .014, sectors = {}, next = {};

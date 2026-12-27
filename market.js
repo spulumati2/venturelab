@@ -54,8 +54,31 @@ function spotMode(cfg) {
   const clean = n => Math.floor(n / step + 1e-7) * step;
   const round = n => Number(n.toFixed(4));
 
+  function order(s, t, side, raw) {
+    const h = s.holdings[t], p = price(s, t), fee = feeOf(t), extra = owed(s, t), unit = p * (1 + fee) + extra;
+    const n = round(clean(raw)), own = h ? h.shares : 0;
+    if (!(raw > 0) || Math.abs(n - raw) > 1e-7) return { error: step === 1 ? "Enter a whole number." : `Use steps of ${step}.` };
+    if (side === "buy") {
+      const cost = n * unit;
+      if (cost > s.cash + 1e-6) return { error: "Not enough cash for that many." };
+      s.cash -= cost;
+      s.fees = (s.fees || 0) + n * p * fee;
+      if (t !== IDX) { s.since ||= {}; if (!h) s.since[t] = s.week; if (back(s.history[t]) > .08) s.chased = true; }
+      s.holdings[t] = { shares: round(own + n), cost: (own * (h ? h.cost : 0) + n * p * (1 + fee)) / (own + n), at: h?.at || Date.now() };
+    } else {
+      if (n > own + 1e-9) return { error: `You only own ${units(own)}.` };
+      s.cash += n * (p * (1 - fee) + extra);
+      s.fees = (s.fees || 0) + n * p * fee;
+      if (t !== IDX && back(s.history[t]) < -.08 && h.cost > p) s.dumped = true;
+      const left = round(own - n);
+      if (left < step) delete s.holdings[t]; else s.holdings[t] = { shares: left, cost: h.cost, at: h.at };
+    }
+    return { done: `${side === "buy" ? "Bought" : "Sold"} ${units(n)} ${t} at ${money(p)}`, price: p };
+  }
+
   return {
     ...cfg,
+    spot: true, order, price, ids, names: t => info[t]?.name,
     headlines: {
       market: cfg.market || [],
       named: cfg.assets.flatMap(a => (cfg.own?.(a) || []).map(([line, move]) => [line, move, a.t, a.name]))
@@ -112,30 +135,18 @@ function spotMode(cfg) {
         body: `${StockChart.block(this, s, t, a.name, 5)}
           ${cfg.facts && t !== IDX ? facts(cfg.facts(a, s, p)) : ""}
           ${fee ? facts([["You can buy at", money(p * (1 + fee))], ["You can sell at", money(p * (1 - fee))]]) : ""}
+          ${cfg.report && t !== IDX ? cfg.report(t, s, p) : ""}
           <p class="note">${h ? `You own ${units(h.shares)}, bought at ${money(h.cost)} each on average.` : "You do not own any yet."} Cash available: ${money(s.cash)}.</p>
-          ${orderForm({ label: `Number of ${cfg.unitsName.toLowerCase()}`, step, value: cfg.startQty || 1, canSell: !!h })}`,
+          ${orderForm({ label: `Number of ${cfg.unitsName.toLowerCase()}`, step, value: cfg.startQty || 1, canSell: !!h })}
+          <details class="adv-only later"><summary>Set a price to trade at later</summary>
+            <form id="laterForm" novalidate><label for="laterKind">What should happen?</label>
+              <select id="laterKind"><option value="buy">Limit buy: buy if the price falls to my price or lower</option><option value="sell">Limit sell: sell if the price rises to my price or higher</option><option value="stop">Stop loss: sell if the price falls to my price or lower</option></select>
+              <div class="later-row"><label>Price ($)<input id="laterPrice" type="number" inputmode="decimal" min="0" step="any" value="${(p * .95).toFixed(p < 10 ? 3 : 2)}"></label><label>How many<input id="laterQty" type="number" inputmode="decimal" min="${step}" step="${step}" value="${cfg.startQty || 1}"></label></div>
+              <button class="secondary" type="submit">Place waiting order</button></form>
+            <p class="soft">The game checks your price each time a day passes. A stop loss sells at whatever the price is then, which can be lower than your price. <a href="https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders" target="_blank" rel="noopener">How real order types work</a></p></details>`,
         max: () => round(clean(s.cash / unit)),
         preview: n => `Buying costs ${money(n * unit)}${note}. You can buy up to ${units(round(clean(s.cash / unit)))}.`,
-        trade(side, raw) {
-          const n = round(clean(raw)), own = h ? h.shares : 0;
-          if (!(raw > 0) || Math.abs(n - raw) > 1e-7) return { error: step === 1 ? "Enter a whole number." : `Use steps of ${step}.` };
-          if (side === "buy") {
-            const cost = n * unit;
-            if (cost > s.cash + 1e-6) return { error: "Not enough cash for that many." };
-            s.cash -= cost;
-            s.fees = (s.fees || 0) + n * p * fee;
-            if (t !== IDX) { s.since ||= {}; if (!h) s.since[t] = s.week; if (back(s.history[t]) > .08) s.chased = true; }
-            s.holdings[t] = { shares: round(own + n), cost: (own * (h ? h.cost : 0) + n * p * (1 + fee)) / (own + n), at: h?.at || Date.now() };
-          } else {
-            if (n > own + 1e-9) return { error: `You only own ${units(own)}.` };
-            s.cash += n * (p * (1 - fee) + extra);
-            s.fees = (s.fees || 0) + n * p * fee;
-            if (t !== IDX && back(s.history[t]) < -.08 && h.cost > p) s.dumped = true;
-            const left = round(own - n);
-            if (left < step) delete s.holdings[t]; else s.holdings[t] = { shares: left, cost: h.cost, at: h.at };
-          }
-          return { done: `${side === "buy" ? "Bought" : "Sold"} ${units(n)} ${t} at ${money(p)}` };
-        }
+        trade: (side, raw) => order(s, t, side, raw)
       };
     },
     snapshot: s => ({ holdings: Object.entries(s.holdings).map(([t, h]) => ({ name: info[t].name, kind: info[t].sector, units: h.shares, averageCost: +h.cost.toFixed(2), price: +price(s, t).toFixed(2) })) })
@@ -161,7 +172,8 @@ function startMarket() {
       if (!d || !mode.valid(d)) return fresh();
       return { week: Math.max(1, Math.floor(num(d.week, 1))), cash: Number.isFinite(d.cash) ? d.cash : mode.start,
         worth: Array.isArray(d.worth) && d.worth.length ? d.worth.filter(Number.isFinite).slice(-1040) : [mode.start],
-        news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).map(t => t && typeof t === "object" ? { at: num(t.at), text: String(t.text), when: String(t.when) } : String(t)).slice(0, 40),
+        news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).map(t => t && typeof t === "object" ? { at: num(t.at), text: String(t.text), when: String(t.when), why: String(t.why || "").slice(0, 140), t: String(t.t || ""), price: num(t.price) } : String(t)).slice(0, 200),
+        pending: (Array.isArray(d.pending) ? d.pending : []).filter(o => o && mode.ids?.includes(o.t) && ["buy", "sell", "stop"].includes(o.kind) && o.price > 0 && o.n > 0).map(o => ({ t: o.t, kind: o.kind, price: +o.price, n: +o.n, at: num(o.at) })).slice(0, 20),
         partial: d.partial && d.partial.d >= 1 && typeof d.partial.seed === "string" ? { d: Math.floor(d.partial.d), seed: d.partial.seed, bump: d.partial.bump || {} } : null,
         lastDay: /^\d{4}-\d{2}-\d{2}$/.test(d.lastDay) ? d.lastDay : "",
         log: (Array.isArray(d.log) ? d.log : []).filter(e => e && typeof e.text === "string" && Number.isFinite(e.w)).slice(0, 80),
@@ -203,8 +215,34 @@ function startMarket() {
     $("holdings").innerHTML = !rows.length ? `<div class="empty"><p>You do not own anything here yet.</p><button class="primary" data-view="market">Go to the market</button></div>`
       : `<table class="table"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r =>
         `<tr><td><button class="text-button" data-asset="${r.id}">${esc(r.name)}</button></td>${r.cells.map((c, i) => `<td data-label="${head[i + 1]}" class="${i === r.cells.length - 1 ? tone(r.diff) : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-    $("trades").innerHTML = state.trades.map(t => typeof t === "string" ? `<li>${esc(t)}</li>`
-      : `<li class="order"><time class="noT">${Clock.stamp(t.at)}</time><span>${esc(t.text)}</span><small>${esc(t.when)}</small></li>`).join("") || '<li class="soft">Your orders will show up here, with the date and time.</li>';
+    $("trades").innerHTML = state.trades.map(t => {
+      if (typeof t === "string") return `<li>${esc(t)}</li>`;
+      const since = t.why && t.t && t.price && mode.price ? mode.price(state, t.t) / t.price - 1 : null;
+      return `<li class="order"><time class="noT">${Clock.stamp(t.at)}</time><span>${esc(t.text)}</span><small>${esc(t.when)}</small>${t.why ? `<p class="why-said"><q class="noT">${esc(t.why)}</q>${since === null ? "" : `<small>Price since then: <b class="${tone(since)}">${pct(since)}</b></small>`}</p>` : ""}</li>`;
+    }).join("") || '<li class="soft">Your orders will show up here, with the date and time.</li>';
+    const waiting = state.pending || [];
+    $("pendingPanel").hidden = !waiting.length;
+    $("pendingList").innerHTML = waiting.map((o, i) => `<li class="row"><span>${KINDS[o.kind]}: ${o.n} ${o.t} at ${money(o.price)}. Price now ${money(mode.price(state, o.t))}</span><button type="button" class="secondary" data-cancel="${i}">Cancel</button></li>`).join("");
+    drawScore();
+  }
+
+  function drawScore() {
+    const whole = state.partial ? state.worth.slice(0, -1) : state.worth, turns = period === "month" ? 12 : 52;
+    const mine = Pro.score(whole, turns), theirs = Pro.score(mode.bench(state, state.worth.length).slice(0, whole.length), turns);
+    const row = (name, note, a, b) => `<tr><td><b>${name}</b><small>${note}</small></td><td data-label="You">${a}</td><td data-label="${mode.benchName}">${b}</td></tr>`;
+    const num2 = v => v === null ? "Not enough movement" : v.toFixed(2);
+    $("score").innerHTML = !mine || !theirs ? `<p class="soft">Move forward at least 4 ${period}s to get your scorecard.</p>`
+      : `<table class="table"><thead><tr><th>Measure</th><th>You</th><th>${mode.benchName}</th></tr></thead><tbody>
+        ${row("Total return", "How much you gained or lost", pct(mine.total), pct(theirs.total))}
+        ${row("Biggest drop", "Worst fall from a high point", pct(mine.drop), pct(theirs.drop))}
+        ${row("Yearly swing", "How bumpy the ride was. Higher means riskier", (mine.swing * 100).toFixed(1) + "%", (theirs.swing * 100).toFixed(1) + "%")}
+        ${row("Return per swing", "Reward for the risk taken. Higher is better", num2(mine.ratio), num2(theirs.ratio))}
+      </tbody></table><p class="soft">A short run is mostly luck. These numbers mean more after a year or more.${mode.id === "stocks" ? " The index line leaves out its dividends." : ""}</p>`;
+  }
+  function download() {
+    const rows = [["Date and time", "Order", "Game time", "Price", "Why"]];
+    state.trades.forEach(t => rows.push(typeof t === "string" ? ["", t, "", "", ""] : [Clock.stamp(t.at), t.text, t.when, t.price ? t.price.toFixed(2) : "", t.why || ""]));
+    Pro.download(`venturelab-${mode.id}-orders.csv`, rows);
   }
 
   function drawLessons() {
@@ -221,7 +259,22 @@ function startMarket() {
   // Only the screen you are looking at is redrawn.
   let view = "market";
   const when = () => `${Period} ${state.week}` + (state.partial ? `, day ${state.partial.d}` : "");
-  const record = text => { state.trades = [{ at: Date.now(), text, when: when() }, ...state.trades].slice(0, 40); };
+  const record = (text, extra) => { state.trades = [{ at: Date.now(), text, when: when(), ...extra }, ...state.trades].slice(0, 200); };
+  const KINDS = { buy: "Limit buy", sell: "Limit sell", stop: "Stop loss" };
+  // Waiting orders are filled at the price of the day they are reached.
+  function fill() {
+    const told = [];
+    state.pending = (state.pending || []).filter(o => {
+      const p = mode.price(state, o.t);
+      if (o.kind === "buy" || o.kind === "stop" ? p > o.price : p < o.price) return true;
+      const out = mode.order(state, o.t, o.kind === "buy" ? "buy" : "sell", o.n);
+      const text = out.error ? `${KINDS[o.kind]} for ${o.t} was cancelled. ${out.error}` : `${KINDS[o.kind]} filled: ${out.done}`;
+      record(text, out.error ? {} : { t: o.t, price: out.price });
+      told.push(text);
+      return false;
+    });
+    return told;
+  }
   function render() {
     $("dateLabel").textContent = when();
     if (Challenge.code && $("challengeResult")) {
@@ -240,6 +293,22 @@ function startMarket() {
     current = { asset, d };
     open(`<div class="card-top"><span class="ticker ${d.index ? "index" : ""}">${d.tag}</span><div><h2 id="modalTitle">${esc(d.title)}</h2><span>${esc(d.sub)}</span></div></div>${d.body}`);
     if (asset === mode.fund[0]) $("modalTitle").closest(".card-top").insertAdjacentHTML("afterend", `<p class="note">${mode.fund[2]}</p>`);
+    $("laterForm")?.addEventListener("submit", e => {
+      e.preventDefault();
+      const kind = $("laterKind").value, price = Number($("laterPrice").value), n = Number($("laterQty").value), now = mode.price(state, asset);
+      const step = mode.step || 1;
+      if (!(price > 0) || !(n > 0) || Math.abs(Math.round(n / step) * step - n) > 1e-7) return toast("Enter a price and a number.");
+      if (kind !== "sell" && price >= now) return toast("Your price must be below the price now.");
+      if (kind === "sell" && price <= now) return toast("Your price must be above the price now.");
+      if (kind !== "buy" && !state.holdings[asset]) return toast("You do not own any yet.");
+      if ((state.pending || []).length >= 20) return toast("You already have 20 waiting orders.");
+      state.pending = [...(state.pending || []), { t: asset, kind, price, n, at: Date.now() }];
+      save(); $("modal").close(); render(); toast("Waiting order placed. See it in Portfolio.");
+    });
+    $("tradeForm")?.querySelector("#tradePreview")?.insertAdjacentHTML("beforebegin", '<label class="why-note">Why are you doing this? (optional, no personal details)<input id="whyNote" maxlength="140" autocomplete="off"></label>');
+    // The company's numbers belong above the news.
+    const report = $("dialogContent").querySelector(".report"), newsHead = $("dialogContent").querySelector(".news-head");
+    if (report && newsHead && asset in (mode.spot ? state.history : {})) newsHead.before(report);
     const input = $("qty");
     if (!input) return;
     const preview = () => $("tradePreview").textContent = d.preview(Math.max(0, +input.value || 0));
@@ -250,7 +319,7 @@ function startMarket() {
       const side = e.submitter ? e.submitter.value : "buy";
       const out = d.trade(side, Number(input.value));
       if (out.error) return toast(out.error);
-      record(out.done);
+      record(out.done, { why: $("whyNote")?.value.trim() || "", t: out.price ? asset : "", price: out.price || 0 });
       state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(out.done); missions(); drawCoach();
     });
   }
@@ -272,7 +341,7 @@ function startMarket() {
     const tips = Coach.tips(mode, state);
     $("why").hidden = !report && !tips.length;
     $("why").innerHTML = (report ? `<h2>Why your money changed</h2><p>${report.total > .005 ? `Your account went up ${money(report.total)}.` : report.total < -.005 ? `Your account went down ${money(-report.total)}.` : "Your account did not change."}</p>
-      <ul class="changes">${report.rows.map(r => line(esc(r.name), r.delta)).join("")}${report.other ? line("Interest, rent, bills and closed positions", report.other) : ""}${report.fees ? line("Trading costs from your earlier trades", -report.fees) : ""}</ul>
+      <ul class="changes">${report.rows.map(r => line(esc(r.name), r.delta)).join("")}${report.other ? line("Interest, dividends, rent, bills and closed positions", report.other) : ""}${report.fees ? line("Trading costs from your earlier trades", -report.fees) : ""}</ul>
       ${report.news.length ? `<p class="soft">News that touched what you own:</p><ul>${report.news.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
       ${!report.rows.length && !report.other ? `<p class="soft">You did not own anything that moved, so there is nothing to explain yet.</p>` : ""}` : "<h2>A tip for you</h2>")
       + tips.map(t => `<p class="tip">${esc(t)}</p>`).join("");
@@ -281,6 +350,7 @@ function startMarket() {
     $("missionList").innerHTML = list.map(([key, title, how]) => `<li class="${done.includes(key) ? "done" : ""}">${icon("check")}<span><b>${title}</b><small>${how}</small></span></li>`).join("");
   }
 
+  let fills = [];
   // Between two turns, `partial` holds how many days have passed. The newest entry in each price
   // history (and in the worth line) is then a stand-in for today, replaced as more days pass.
   const tracked = () => Object.keys(state.history);
@@ -309,6 +379,7 @@ function startMarket() {
     state.worth = [...state.worth, worth()].slice(-1040);
     state.news = [...news.map(t => `${Period} ${state.week}: ${t}`).reverse(), ...state.news].slice(0, 30);
     state.moves = 0;
+    fills.push(...fill());
     return news;
   }
   // One day: work out where the turn will end, then walk part of the way there.
@@ -328,6 +399,7 @@ function startMarket() {
       mode.shocked?.(state, t, from);
     });
     state.worth = [...state.worth, worth()];
+    fills.push(...fill());
     return null;
   }
 
@@ -340,7 +412,8 @@ function startMarket() {
     if (finished) { report = Coach.after(mode, state, was); state.chased = state.dumped = false; }
     else report = Coach.change(mode, state, was);
     save(); render();
-    toast(!n ? "One day passed." : n === 1 ? `One ${period} passed.` : `${n} ${period}s passed.`);
+    toast(fills.length ? fills[0] : !n ? "One day passed." : n === 1 ? `One ${period} passed.` : `${n} ${period}s passed.`);
+    fills = [];
     missions();
   }
 
@@ -414,6 +487,7 @@ function startMarket() {
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === view));
     document.querySelectorAll(".nav[data-view]").forEach(b => { const on = b.dataset.view === view; b.classList.toggle("active", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
     $("timeBar").hidden = view === "lessons" || view === "mentor";
+    if ($("levelBar")) $("levelBar").hidden = view === "mentor" || view === "lessons";
     $("pageTitle").textContent = { market: mode.title, portfolio: "Portfolio", lessons: "Lessons", mentor: "Ask AI" }[view];
     window.scrollTo(0, 0); render();
   }
@@ -422,6 +496,7 @@ function startMarket() {
     const hit = s => e.target.closest(s); let el;
     if ((el = hit("[data-view]"))) go(el.dataset.view);
     else if ((el = hit("[data-asset]"))) showAsset(el.dataset.asset);
+    else if ((el = hit("[data-cancel]"))) { state.pending.splice(Number(el.dataset.cancel), 1); save(); render(); toast("Order cancelled."); }
     else if ((el = hit("[data-range]"))) { current.d.setRange(Number(el.dataset.range)); showAsset(current.asset); }
     else if ((el = hit("[data-quiz]"))) showQuiz(Number(el.dataset.quiz));
     else if ((el = hit("[data-opt]"))) current.d.choose(el.dataset.opt, el.dataset.v);
@@ -498,6 +573,12 @@ function startMarket() {
     Clock.panel($(asked ? "tzLine" : "tzAsk"), () => { zones(); render(); });
   };
   try { zones(); } catch {}
+  $("holdings").closest(".panel").insertAdjacentHTML("afterend", '<div class="panel adv-only" id="pendingPanel" hidden><h2>Waiting orders</h2><ul id="pendingList" class="history"></ul></div>');
+  $("trades").insertAdjacentHTML("afterend", '<p><button type="button" class="secondary" id="csvBtn">Download my orders (spreadsheet)</button></p>');
+  $("csvBtn").addEventListener("click", download);
+  $("benchTitle").closest(".panel").insertAdjacentHTML("afterend", '<div class="panel adv-only"><h2>Your scorecard</h2><div id="score"></div></div>');
+  $("timeBar").insertAdjacentHTML("beforebegin", '<div id="levelBar"></div>');
+  Pro.toggle($("levelBar"), render);
   missions();
   save(); render();
   catchUp();

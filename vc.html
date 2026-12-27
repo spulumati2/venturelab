@@ -73,12 +73,13 @@
 
     <section id="portfolio" class="view">
       <div class="stat-row"><div><span>Cash</span><strong id="cashPortfolio"></strong></div><div><span>Invested</span><strong id="investedMetric"></strong></div><div><span>Paper value</span><strong id="paperMetric"></strong></div><div><span>Gain or loss</span><strong id="gainMetric"></strong></div></div>
-      <div class="toolbar"><button class="primary" id="advanceBtn"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>Advance one quarter</button><div><button class="ghost" id="shareBtn">Share my result</button><button class="ghost" id="exportBtn">Export save</button><button class="ghost" id="importBtn">Import save</button><button class="ghost" id="resetBtn"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
+      <div class="toolbar"><button class="primary" id="advanceBtn"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>Advance one quarter</button><div><button class="ghost" id="shareBtn">Share my result</button><button class="ghost" id="csvBtn">Download spreadsheet</button><button class="ghost" id="exportBtn">Export save</button><button class="ghost" id="importBtn">Import save</button><button class="ghost" id="resetBtn"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
       <div id="quarterReport" class="quarter-report" role="status" hidden></div>
       <div class="two-col wide-left">
         <article class="panel"><h2>Fund value over time</h2><div id="chart"></div></article>
         <article class="panel"><h2>Where your money is</h2><div id="allocation"></div></article>
       </div>
+      <div id="levelBar"></div>
       <div id="tzLine"></div>
       <div class="panel"><div class="section-heading"><h2>Your companies</h2><span class="count" id="portfolioCount"></span></div><div id="portfolioTable"></div></div>
       <div class="panel"><h2>History</h2><ol id="history" class="history"></ol></div>
@@ -108,8 +109,11 @@
           <article class="guide-card"><h2>Portfolio diversification</h2><p>A portfolio is the collection of investments a fund holds. Diversification means spreading investments across different companies or sectors rather than depending on just one outcome.</p><div class="game-connection"><b>In the game:</b> Your portfolio page shows all companies you back and how much virtual capital remains.</div></article>
           <article class="guide-card"><h2>Paper value vs. realized return</h2><p>Paper value is an estimate of what an investment may be worth now. It is not cash in your account. A realized return happens when an investment is sold or otherwise converted into proceeds.</p><div class="game-connection"><b>In the game:</b> Paper value changes as quarters pass. Selling a stake moves fictional proceeds into your virtual cash.</div></article>
           <article class="guide-card"><h2>Exit</h2><p>An exit is a way investors may receive a return, often when a startup is acquired by another company or becomes publicly traded. Exits are uncertain and can take years.</p><div class="game-connection"><b>In the game:</b> You can sell a stake after four quarters. The price is random and is not a forecast.</div></article>
-          <article class="guide-card"><h2>Dilution</h2><p>Dilution happens when a company issues additional shares, often during a later funding round. Earlier investors usually own a smaller percentage afterward, even if the company has become more valuable.</p><div class="game-connection"><b>In the game:</b> Learn this concept in VC Academy and ask the AI how future funding rounds can affect ownership.</div></article>
+          <article class="guide-card"><h2>Dilution</h2><p>Dilution happens when a company issues additional shares, often during a later funding round. Earlier investors usually own a smaller percentage afterward, even if the company has become more valuable.</p><div class="game-connection"><b>In the game:</b> When a company raises a new round, your share goes down. Try the calculator below.</div></article>
         </div>
+        <div class="panel guide-panel"><h2>SAFEs and dilution</h2><p>Very young startups often raise money with a <b>SAFE</b>, a Simple Agreement for Future Equity. You pay now and get your shares later, when the company raises a round with a set price. With a post-money SAFE, your share is the amount you put in divided by the valuation cap. Later rounds then shrink that share. This is dilution.</p>
+          <form id="safeForm" onsubmit="return false" class="safe-fields"><label>You invest ($)<input id="safeAmount" type="number" min="0" step="1000" value="500000"></label><label>Valuation cap ($)<input id="safeCap" type="number" min="1" step="100000" value="6700000"></label><label>Next round sells (%)<input id="safeNext" type="number" min="0" max="90" value="20"></label></form>
+          <p class="answer" id="safeOut" aria-live="polite"></p><p class="soft">Simplified. Source: <a href="https://www.ycombinator.com/safe/" target="_blank" rel="noopener">Y Combinator's SAFE page</a>. In Advanced, you can buy into a new round to keep your share.</p></div>
         <div class="panel guide-panel"><h2>How an investment can work</h2><p>Imagine a fictional startup has a <b>$4 million pre-money valuation</b>. You invest <b>$1 million</b>. Its post-money valuation becomes $5 million, so your estimated ownership is $1 million ÷ $5 million = <b>20%</b>.</p><p>This is a simplified example. Real investment agreements can include additional terms that affect ownership and returns.</p><button class="primary" data-go="marketplace">Practice in the startup marketplace</button></div>
     </section>
 
@@ -145,6 +149,7 @@
   <script src="weekly.js"></script>
   <script src="coach.js"></script>
   <script src="words.js"></script>
+  <script src="pro.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

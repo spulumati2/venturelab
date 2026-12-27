@@ -44,6 +44,23 @@
     s.history.IDX = [...s.history.IDX, s.history.IDX.at(-1) * (1 + total / stocks.length)].slice(-1040);
   }
 
+  // One contract: what you would make or lose at each share price on the last day.
+  function payoff(type, spot, strike, cost) {
+    const W = 340, H = 170, L = 8, R = 8, T = 14, B = 34;
+    const lo = spot * .7, hi = spot * 1.3, even = type === "call" ? strike + cost / SIZE : strike - cost / SIZE;
+    const gain = x => Math.max(0, type === "call" ? x - strike : strike - x) * SIZE - cost;
+    const xs = [lo, strike, even, hi].filter(v => v >= lo && v <= hi).sort((a, b) => a - b);
+    const top = Math.max(gain(lo), gain(hi), cost * .5), bottom = -cost;
+    const x = v => L + (v - lo) / (hi - lo) * (W - L - R), y = v => T + (top - v) / (top - bottom) * (H - T - B);
+    return `<svg class="chart payoff" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gain or loss at expiry">
+      <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>
+      <polyline points="${xs.map(v => `${x(v).toFixed(1)},${y(gain(v)).toFixed(1)}`).join(" ")}"/>
+      <circle cx="${x(spot)}" cy="${y(gain(spot))}" r="4"/>
+      <text x="${L}" y="${H - 18}">${money(lo)}</text><text x="${W - R}" y="${H - 18}" text-anchor="end">${money(hi)}</text>
+      <text x="${W / 2}" y="${H - 4}" text-anchor="middle">Share price on the last day</text></svg>
+      <p class="soft">The dot is today's share price. Break even at ${money(even)}. Most you can lose on one contract: ${money(cost)}.</p>`;
+  }
+
   let pick = { weeks: 8, type: "call", off: 0 };
 
   MODES.derivatives = {
@@ -163,6 +180,7 @@
           ${chips("off", [[-.1, `Strike ${money(strikeAt(p * .9))}`], [0, `Strike ${money(strikeAt(p))}`], [.1, `Strike ${money(strikeAt(p * 1.1))}`]])}
           ${chips("weeks", [[4, "4 weeks"], [8, "8 weeks"], [13, "13 weeks"]])}
           ${facts([["Price to buy one contract", money(each)], ["You could sell it back now for", money(bid(mid))], ["Most you can lose", "What you pay"], ["Breaks even at expiry", money(pick.type === "call" ? strike + each / SIZE : strike - each / SIZE)], ["Expires in", `Week ${s.week + pick.weeks}`]])}
+          <section class="adv-only report"><h3>Gain or loss if held to the end</h3>${payoff(pick.type, p, strike, each)}</section>
           <p class="note">Cash available: ${money(s.cash)}.</p>
           ${orderForm({ label: "Number of contracts", sell: "" })}
           ${mine.length ? `<h4>Your ${t} options</h4><ul class="history">${mine.map(o => `<li class="row"><span>${o.n} x ${money(o.strike)} ${o.type}, ${o.expiry - s.week} week(s) left, worth ${money(bid(worthOf(s, o)) * o.n)}</span><button type="button" class="secondary" data-sell="${s.options.indexOf(o)}">Sell</button></li>`).join("")}</ul>` : ""}`,

@@ -401,8 +401,9 @@ $("importFile").addEventListener("change", async e => {
   e.target.value = "";
 });
 $("resetBtn").addEventListener("click", () => {
-  if (!confirm("Reset all game progress saved in this browser?")) return;
-  state = fresh(); state.seenTour = true; earned = null; save(); Mentor.clear(); render(); toast("Game reset.");
+  if (!confirm("Start your fund over? Missions and quizzes you finished are kept.")) return;
+  // Starting over keeps what you have learned.
+  state = { ...fresh(), done: state.done || [], completed: state.completed, xp: state.xp }; state.seenTour = true; earned = null; save(); Mentor.clear(); render(); toast("Game reset.");
 });
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));

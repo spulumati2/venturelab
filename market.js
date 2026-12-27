@@ -149,10 +149,10 @@ function startMarket() {
   const icon = n => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const id = new URLSearchParams(location.search).get("m");
   const mode = MODES[id] || MODES.stocks;
-  const KEY = `venturelab-${mode.id}`, period = mode.period || "week", Period = period[0].toUpperCase() + period.slice(1);
+  const KEY = Challenge.code ? `venturelab-class-${Challenge.code}-${mode.id}` : `venturelab-${mode.id}`, period = mode.period || "week", Period = period[0].toUpperCase() + period.slice(1);
 
   function fresh() {
-    const m = mode.fresh();
+    const m = Challenge.run(`${mode.id}:start`, () => mode.fresh());
     return { week: 1, cash: mode.start, worth: [mode.start], news: [], trades: [], passed: [], ...m };
   }
   function load() {
@@ -166,7 +166,7 @@ function startMarket() {
         passed: (Array.isArray(d.passed) ? d.passed : []).filter(i => mode.lessons[i]),
         weekly: String(d.weekly || ""),
         done: Array.isArray(d.done) ? d.done.map(String).slice(0, 20) : [], since: d.since && typeof d.since === "object" ? d.since : {}, turns: d.turns && typeof d.turns === "object" ? d.turns : {},
-        dip: Array.isArray(d.dip) ? d.dip.map(String) : [], stayed: !!d.stayed, fees: num(d.fees), moves: num(d.moves), fresh: Array.isArray(d.fresh) ? d.fresh.map(String).slice(0, 4) : [], ...mode.restore(d) };
+        dip: Array.isArray(d.dip) ? d.dip.map(String) : [], stayed: !!d.stayed, fees: num(d.fees), moves: num(d.moves), score: num(d.score), fresh: Array.isArray(d.fresh) ? d.fresh.map(String).slice(0, 4) : [], ...mode.restore(d) };
     } catch { return fresh(); }
   }
 
@@ -215,6 +215,11 @@ function startMarket() {
   let view = "market";
   function render() {
     $("dateLabel").textContent = `${Period} ${state.week}`;
+    if (Challenge.code && $("challengeResult")) {
+      // The score is fixed the first time the finishing line is reached.
+      if (state.week >= Challenge.END && !state.score) { state.score = state.worth[Challenge.END - 1] || worth(); save(); }
+      $("challengeResult").textContent = state.score ? `Your challenge score is ${money(state.score)}.` : "";
+    }
     if (view === "market") { drawMarket(); drawCoach(); }
     if (view === "portfolio") drawPortfolio();
     if (view === "lessons") drawLessons();
@@ -268,7 +273,7 @@ function startMarket() {
   function advance(n) {
     const headlines = [], was = Coach.before(mode, state);
     for (let i = 0; i < n; i++) {
-      const news = mode.advance(state);
+      const news = Challenge.run(`${mode.id}:${state.week}`, () => mode.advance(state));
       state.week++;
       news.forEach(text => { const hit = moved(text); if (hit) state.log = [{ w: state.week, text, ...hit }, ...(state.log || [])].slice(0, 80); });
       state.worth = [...state.worth, worth()].slice(-1040);
@@ -284,7 +289,8 @@ function startMarket() {
 
   // Once a week, new headlines (and real interest rates) reach the market.
   function applyWeekly(data) {
-    if (!data || data.week === state.weekly) return;
+    // A class challenge must be the same for everyone, so this week's extra news stays out.
+    if (Challenge.code || !data || data.week === state.weekly) return;
     const events = data.markets[mode.id] || [], told = [];
     events.forEach(event => {
       let hit = false;
@@ -352,7 +358,8 @@ function startMarket() {
   $("monthBtn").textContent = `Skip ${mode.skip || 4} ${period}s`;
   $("weekBtn").addEventListener("click", () => advance(1));
   $("monthBtn").addEventListener("click", () => advance(mode.skip || 4));
-  $("resetBtn").addEventListener("click", () => { if (!confirm(`Start ${mode.title.toLowerCase()} over? Your other modes are not affected.`)) return; state = fresh(); report = null; save(); Mentor.clear(); render(); toast("Started over."); });
+  $("resetBtn").addEventListener("click", () => { if (!confirm(`Start ${mode.title.toLowerCase()} over? Your other modes are not affected.`)) return; // Starting over keeps what you have learned.
+    state = { ...fresh(), done: state.done || [], passed: state.passed }; report = null; save(); Mentor.clear(); render(); Weekly.get().then(applyWeekly); toast("Started over."); });
   $("closeDialog").addEventListener("click", () => $("modal").close());
   $("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").close(); });
 
@@ -397,8 +404,12 @@ function startMarket() {
   $("market").querySelector(".how").insertAdjacentHTML("afterend", '<section class="panel fresh" id="freshNews" hidden><h2>New this week</h2><ul id="freshList"></ul></section>');
   const rules = mode.id !== "stocks" ? "" : `<details class="how panel rules"><summary>Buffett's rules for investing</summary><p>Warren Buffett was one of the most successful investors ever. These are his ideas in our words.</p><ol>${Coach.RULES.map(([rule, means, from, url]) => `<li><b>${rule}</b><span>${means}</span><small>${url ? `<a href="${url}" target="_blank" rel="noopener">${from}</a>` : from}</small></li>`).join("")}</ol><p class="soft">VentureLab is not connected to Warren Buffett or Berkshire Hathaway. This is for learning, not real investing advice.</p></details>`;
   $("freshNews").insertAdjacentHTML("afterend", `<section class="panel why" id="why" aria-live="polite" hidden></section><details class="how panel missions"><summary>Missions <span id="missionCount"></span></summary><ul id="missionList"></ul><p><a href="progress.html">See all your progress</a></p></details>${rules}`);
+  if (Challenge.code) {
+    $("market").insertAdjacentHTML("afterbegin", `<section class="panel challenge"><h2>Class challenge</h2><p>Code: <b class="noT">${Challenge.code}</b></p><p>Everyone with this code gets the same prices and news. Play to ${period} ${Challenge.END}, then compare account values.</p><p id="challengeResult" aria-live="polite"></p><p><a href="market.html?m=${mode.id}">Leave the challenge</a></p></section>`);
+    $("resetBtn").hidden = true;
+  }
   missions();
   save(); render();
-  Tour.first(mode.id, tourSteps);
+  if (!Challenge.code) Tour.first(mode.id, tourSteps);
   Weekly.get().then(applyWeekly);
 }

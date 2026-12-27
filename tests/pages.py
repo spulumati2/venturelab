@@ -1,0 +1,85 @@
+# Opens every page in a real browser. Run with: python tests/pages.py (needs Playwright).
+import functools, threading, http.server, pathlib, sys
+from playwright.sync_api import sync_playwright
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+root = pathlib.Path(__file__).resolve().parent.parent
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+base = f"http://127.0.0.1:{server.server_port}/"
+MARKETS = ["stocks", "bonds", "crypto", "fx", "property", "derivatives"]
+PAGES = ["", "vc.html", "progress.html", "tools.html", "teach.html", "glossary.html", "privacy.html", "real.html"] + [f"market.html?m={m}" for m in MARKETS]
+NO_TOURS = "['home','vc',...%s].forEach(k=>localStorage.setItem('venturelab-tour-'+k,'1'))" % MARKETS
+problems = []
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    def context(lang="en", width=390):
+        c = browser.new_context(viewport={"width": width, "height": 844}, service_workers="block")
+        c.add_init_script(NO_TOURS + f";localStorage.setItem('venturelab-lang','{lang}')")
+        c.route("**/*workers.dev/**", lambda r: r.abort())
+        c.route("**/api.frankfurter.dev/**", lambda r: r.abort())
+        return c
+    for lang, width in [("en", 390), ("es", 320), ("en", 1280)]:
+        c = context(lang, width)
+        for url in PAGES:
+            page = c.new_page()
+            page.on("pageerror", lambda e, u=url: problems.append(f"{lang} {width} {u}: {e}"))
+            page.goto(base + url)
+            page.wait_for_timeout(400)
+            if url.startswith("market"):
+                page.click("#weekBtn")
+            wide = page.evaluate("document.documentElement.scrollWidth")
+            if wide > width:
+                problems.append(f"{lang} {width} {url}: scrolls sideways ({wide}px)")
+            page.close()
+        c.close()
+
+    # Two students with the same class code must see the same prices.
+    def play(code, market):
+        c = context()
+        page = c.new_page()
+        page.goto(f"{base}market.html?m={market}&class={code}")
+        page.wait_for_timeout(300)
+        for _ in range(12):
+            page.click("#weekBtn")
+        history = page.evaluate(f"JSON.stringify(JSON.parse(localStorage.getItem('venturelab-class-{code}-{market}')).history)")
+        score = page.inner_text("#challengeResult")
+        c.close()
+        return history, score
+    for market in MARKETS:
+        first, again, other = play("ABC123", market), play("ABC123", market), play("XYZ789", market)
+        if first != again: problems.append(f"class {market}: same code gave different prices")
+        if first[0] == other[0]: problems.append(f"class {market}: different codes gave the same prices")
+        if "$" not in first[1]: problems.append(f"class {market}: no score at week 13")
+
+    # Starting over keeps missions, and lesson words can be tapped.
+    c = context()
+    page = c.new_page()
+    page.on("dialog", lambda d: d.accept())
+    page.goto(base + "market.html?m=stocks")
+    page.evaluate("const s=JSON.parse(localStorage.getItem('venturelab-stocks'));s.done=['fund'];s.passed=[0];localStorage.setItem('venturelab-stocks',JSON.stringify(s))")
+    page.reload()
+    page.click("#resetBtn")
+    kept = page.evaluate("JSON.parse(localStorage.getItem('venturelab-stocks'))")
+    if "fund" not in kept["done"] or kept["passed"] != [0]: problems.append("start over lost missions or quizzes")
+    for lang in ["en", "es"]:
+        c = context(lang)
+        page = c.new_page()
+        page.goto(base + "market.html?m=stocks")
+        page.click("[data-view=lessons]:visible")
+        page.wait_for_timeout(300)
+        page.evaluate("document.querySelectorAll('.lesson details').forEach(d=>d.open=true)")
+        page.wait_for_timeout(600)
+        words = page.locator(".word:visible")
+        if not words.count(): problems.append(f"{lang}: no tappable words in lessons")
+        else:
+            words.first.click()
+            if not page.locator(".meaning").first.inner_text().strip(): problems.append(f"{lang}: empty meaning")
+        c.close()
+    browser.close()
+
+print("\n".join(problems) or "pass pages")
+sys.exit(1 if problems else 0)

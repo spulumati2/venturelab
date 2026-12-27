@@ -1,5 +1,6 @@
 // Spanish text. Keys are the English strings, with {} where numbers and names go.
-window.ES = {"{} billion":"{} mil millones",
+window.ES = {"See why":"Ver por qué",
+"{} billion":"{} mil millones",
 "{} a share":"{} por acción",
 ", a Simple Agreement for Future Equity. You pay now and get your shares later, when the company raises a round with a set price. With a post-money SAFE, your share is the amount you put in divided by the valuation cap. Later rounds then shrink that share. This is dilution.":", un acuerdo simple para recibir acciones en el futuro. Pagas ahora y recibes las acciones después, cuando la empresa levanta una ronda con precio fijado. Con un SAFE post-money, tu parte es lo que pusiste dividido entre el tope de valoración. Las rondas siguientes reducen esa parte. Eso es la dilución.",
 ". In Advanced, you can buy into a new round to keep your share.":". En Avanzado puedes invertir en una nueva ronda para conservar tu parte.",

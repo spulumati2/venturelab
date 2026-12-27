@@ -340,6 +340,10 @@ function startMarket() {
   function drawCoach() {
     const tips = Coach.tips(mode, state);
     $("why").hidden = !report && !tips.length;
+    if ($("recap")) {
+      $("recap").hidden = !report;
+      if (report) $("recap").innerHTML = `<span class="${tone(report.total)}">${report.total > .005 ? `Your account went up ${money(report.total)}.` : report.total < -.005 ? `Your account went down ${money(-report.total)}.` : "Your account did not change."}</span><u>See why</u>`;
+    }
     $("why").innerHTML = (report ? `<h2>Why your money changed</h2><p>${report.total > .005 ? `Your account went up ${money(report.total)}.` : report.total < -.005 ? `Your account went down ${money(-report.total)}.` : "Your account did not change."}</p>
       <ul class="changes">${report.rows.map(r => line(esc(r.name), r.delta)).join("")}${report.other ? line("Interest, dividends, rent, bills and closed positions", report.other) : ""}${report.fees ? line("Trading costs from your earlier trades", -report.fees) : ""}</ul>
       ${report.news.length ? `<p class="soft">News that touched what you own:</p><ul>${report.news.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
@@ -508,6 +512,7 @@ function startMarket() {
   $("weekBtn").insertAdjacentHTML("beforebegin", `<button class="primary" id="dayBtn">${icon("next")}Next day</button>`);
   $("weekBtn").className = "secondary";
   $("weekBtn").textContent = `Next ${period}`;
+  $("resetBtn").setAttribute("aria-label", "Start over");
   $("dayBtn").addEventListener("click", () => advance(0));
   if (Challenge.code) { $("dayBtn").hidden = true; $("weekBtn").className = "primary"; }
   $("monthBtn").textContent = `Skip ${mode.skip || 4} ${period}s`;
@@ -563,10 +568,19 @@ function startMarket() {
     $("market").insertAdjacentHTML("afterbegin", `<section class="panel challenge"><h2>Class challenge</h2><p>Code: <b class="noT">${Challenge.code}</b></p><p>Everyone with this code gets the same prices and news. Play to ${period} ${Challenge.END}, then compare account values.</p><p id="challengeResult" aria-live="polite"></p><p><a href="market.html?m=${mode.id}">Leave the challenge</a></p></section>`);
     $("resetBtn").hidden = true;
   }
-  $("listHint").insertAdjacentHTML("beforebegin", `<p class="index-help"><b>${mode.fund[1]}</b><span>${mode.fund[2]}</span></p>`);
+  $("listHint").insertAdjacentHTML("beforebegin", `<details class="index-help"${state.week === 1 && !state.partial && matchMedia("(min-width:761px)").matches ? " open" : ""}><summary>${mode.fund[1]}</summary><p>${mode.fund[2]}</p></details>`);
   $("market").insertAdjacentHTML("afterbegin", '<div id="tzAsk"></div>');
   $("portfolio").insertAdjacentHTML("beforeend", '<div id="tzLine"></div>');
   // The question sits at the top of the market until answered; after that the setting lives in Portfolio.
+  // Prices come first. News and the money report sit beside them, help and missions underneath.
+  const cols = $("market").querySelector(".market-cols"), side = document.createElement("div"), headlines = $("news").closest(".panel");
+  side.className = "side";
+  side.append($("why"), $("freshNews"), headlines);
+  cols.append(side);
+  cols.after(...["how:not(.missions):not(.rules)", "missions", "rules"].map(c => $("market").querySelector(`.${c}`)).filter(Boolean));
+  // On a narrow screen the report is below the prices, so a short line points to it.
+  cols.insertAdjacentHTML("beforebegin", '<button type="button" class="recap" id="recap" hidden></button>');
+  $("recap").addEventListener("click", () => $("why").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
   const zones = () => {
     const asked = !!localStorage.getItem("venturelab-tz");
     $("tzAsk").innerHTML = "";

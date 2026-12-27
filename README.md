@@ -29,7 +29,7 @@ Educational simulation, not investment advice. Progress is saved in your browser
 
 `.github/workflows/weekly.yml` runs every weekday. It runs `scripts/weekly.mjs`, which writes `weekly.json`: made-up headlines from `scripts/headlines.mjs`, one new startup, and the latest 2-year and 10-year rates from the US Treasury. To run it now, open the Actions tab, pick "Daily market update" and press Run workflow. If a run fails, the site keeps the last file.
 
-Prices also move in the browser: one step for each day since the last visit (weekdays only, except crypto). Stocks, bonds, currencies and options take no orders on Saturday or Sunday in the player's time zone.
+Prices also move in the browser: one step for each day since the last visit (weekdays only, except crypto). Every market takes orders any day.
 
 ## Tests
 

@@ -174,10 +174,6 @@ function startMarket() {
 
   // Trading days in one turn. Crypto never closes, so its week has seven.
   const DAYS = mode.id === "crypto" ? 7 : mode.per || 5;
-  // Stocks, bonds, currencies and contracts take no orders at the weekend. A class challenge is always open.
-  const closes = !["crypto", "property"].includes(mode.id) && !Challenge.code;
-  const closed = () => closes && Clock.weekend();
-  const CLOSED = "This market is closed for the weekend. You can look around now and order again on Monday.";
   let state = load(), current = null, toastTimer;
   const toast = text => { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); };
   const worth = () => state.cash + mode.value(state);
@@ -228,7 +224,6 @@ function startMarket() {
   const record = text => { state.trades = [{ at: Date.now(), text, when: when() }, ...state.trades].slice(0, 40); };
   function render() {
     $("dateLabel").textContent = when();
-    $("closedNote").hidden = !closed();
     if (Challenge.code && $("challengeResult")) {
       // The score is fixed the first time the finishing line is reached.
       if (state.week >= Challenge.END && !state.score) { state.score = state.worth[Challenge.END - 1] || worth(); save(); }
@@ -245,11 +240,6 @@ function startMarket() {
     current = { asset, d };
     open(`<div class="card-top"><span class="ticker ${d.index ? "index" : ""}">${d.tag}</span><div><h2 id="modalTitle">${esc(d.title)}</h2><span>${esc(d.sub)}</span></div></div>${d.body}`);
     if (asset === mode.fund[0]) $("modalTitle").closest(".card-top").insertAdjacentHTML("afterend", `<p class="note">${mode.fund[2]}</p>`);
-    if (closed()) {
-      // Adding money to meet a margin call is still allowed.
-      $("dialogContent").querySelectorAll('#tradeForm button:not([value="add"]), [data-sell]').forEach(b => b.disabled = true);
-      $("modalTitle").closest(".card-top").insertAdjacentHTML("afterend", `<p class="note closed">${CLOSED}</p>`);
-    }
     const input = $("qty");
     if (!input) return;
     const preview = () => $("tradePreview").textContent = d.preview(Math.max(0, +input.value || 0));
@@ -258,7 +248,6 @@ function startMarket() {
     $("tradeForm").addEventListener("submit", e => {
       e.preventDefault();
       const side = e.submitter ? e.submitter.value : "buy";
-      if (closed() && side !== "add") return toast(CLOSED);
       const out = d.trade(side, Number(input.value));
       if (out.error) return toast(out.error);
       record(out.done);
@@ -437,7 +426,6 @@ function startMarket() {
     else if ((el = hit("[data-quiz]"))) showQuiz(Number(el.dataset.quiz));
     else if ((el = hit("[data-opt]"))) current.d.choose(el.dataset.opt, el.dataset.v);
     else if ((el = hit("[data-sell]"))) {
-      if (closed()) return toast(CLOSED);
       const done = current.d.sell(Number(el.dataset.sell));
       if (done) { record(done); state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(done); missions(); drawCoach(); }
     }
@@ -500,8 +488,6 @@ function startMarket() {
     $("market").insertAdjacentHTML("afterbegin", `<section class="panel challenge"><h2>Class challenge</h2><p>Code: <b class="noT">${Challenge.code}</b></p><p>Everyone with this code gets the same prices and news. Play to ${period} ${Challenge.END}, then compare account values.</p><p id="challengeResult" aria-live="polite"></p><p><a href="market.html?m=${mode.id}">Leave the challenge</a></p></section>`);
     $("resetBtn").hidden = true;
   }
-  $("market").insertAdjacentHTML("afterbegin", '<p class="note closed" id="closedNote" hidden></p>');
-  $("closedNote").textContent = CLOSED;
   $("listHint").insertAdjacentHTML("beforebegin", `<p class="index-help"><b>${mode.fund[1]}</b><span>${mode.fund[2]}</span></p>`);
   $("market").insertAdjacentHTML("afterbegin", '<div id="tzAsk"></div>');
   $("portfolio").insertAdjacentHTML("beforeend", '<div id="tzLine"></div>');

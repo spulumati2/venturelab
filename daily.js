@@ -1,4 +1,4 @@
-// The player's own clock: their time zone, order dates, and which markets are shut today.
+// The player's own clock: their time zone, order dates, and counting the days since a visit.
 const Clock = (() => {
   const KEY = "venturelab-tz";
   const ZONES = [["America/New_York", "US Eastern"], ["America/Chicago", "US Central"], ["America/Denver", "US Mountain"], ["America/Phoenix", "Arizona"],
@@ -14,7 +14,6 @@ const Clock = (() => {
   // 2026-12-26, for counting days.
   const today = (ms = Date.now()) => new Intl.DateTimeFormat("en-CA", { timeZone: zone(), year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
   const isWeekend = key => [0, 6].includes(new Date(key + "T12:00:00Z").getUTCDay());
-  const weekend = () => isWeekend(today());
   // The days after `from`, up to today.
   function since(from) {
     const out = [], end = today(), d = new Date(from + "T12:00:00Z");
@@ -43,5 +42,5 @@ const Clock = (() => {
     el.querySelector("button")?.addEventListener("click", save);
     if (picked) el.querySelector("select").addEventListener("change", save);
   }
-  return { zone, stamp, today, isWeekend, weekend, since, panel };
+  return { zone, stamp, today, isWeekend, since, panel };
 })();

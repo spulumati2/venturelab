@@ -79,7 +79,7 @@ with sync_playwright() as p:
             words.first.click()
             if not page.locator(".meaning").first.inner_text().strip(): problems.append(f"{lang}: empty meaning")
         c.close()
-    # Orders are dated, a week can be played a day at a time, and weekends close most markets.
+    # Orders are dated, a week can be played a day at a time, and every market takes orders on a Saturday.
     def at(day, market):
         c = browser.new_context(viewport={"width": 1280, "height": 844}, service_workers="block", timezone_id="America/New_York")
         c.add_init_script(NO_TOURS)
@@ -102,11 +102,11 @@ with sync_playwright() as p:
     state = page.evaluate(saved)
     if state["week"] != 2 or state["partial"]: problems.append("the fifth day should finish the week")
     c.close()
-    for market, shut in [("stocks", True), ("crypto", False), ("property", False)]:
+    for market in MARKETS:
         c, page = at(19, market)  # a Saturday
         page.click("#quotes [data-asset] >> nth=1")
-        if page.locator("#tradeForm button >> nth=1").is_disabled() != shut and page.locator("#tradeForm button >> nth=0").is_disabled() != shut:
-            problems.append(f"{market}: wrong weekend rule")
+        if page.locator("#tradeForm button >> nth=0").is_disabled():
+            problems.append(f"{market}: cannot order on a Saturday")
         c.close()
     browser.close()
 

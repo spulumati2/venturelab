@@ -1,5 +1,5 @@
 {
- "week": "2026-12-21",
+ "week": "2026-12-25",
  "rates": {
   "date": "2026-12-24",
   "y2": 4.85,
@@ -8,73 +8,60 @@
  "markets": {
   "stocks": [
    {
-    "text": "A new rival takes customers from Harbor Trust",
+    "text": "Aerolane has an outage and customers complain",
     "moves": {
-     "HRBR": -0.05
-    }
-   },
-   {
-    "text": "Calder Chips pays off a large part of its debt",
-    "moves": {
-     "CLDR": 0.03
+     "AERO": -0.02
     }
    }
   ],
   "bonds": [
    {
-    "text": "Petrel Oil posts a better than expected quarter",
+    "text": "Petrel Oil asks lenders for more time on a payment",
     "moves": {
-     "PETR": -0.003
+     "PETR": 0.005
     }
    }
   ],
   "crypto": [
    {
-    "text": "A major app adds Solstice payments",
+    "text": "Online chatter about Solstice goes quiet",
     "moves": {
-     "SOLI": 0.1
+     "SOLI": -0.025
     }
    }
   ],
   "fx": [
    {
-    "text": "Zeffra's bank moves to hold the franc down",
+    "text": "A new gold mine starts digging",
     "moves": {
-     "ZEF": -0.02
+     "GOLD": -0.015
     }
    }
   ],
   "property": [
    {
-    "text": "Several similar places near Maple Court condo sit unsold",
+    "text": "The flood map is redrawn to include Maple Court condo",
     "moves": {
-     "CON": -0.02
+     "CON": -0.015
     }
    }
   ],
   "derivatives": [
    {
-    "text": "Clearwater Utility wins a long court case",
+    "text": "Pixelworks pays off a large part of its debt",
     "moves": {
-     "WATR": 0.06
+     "PXL": 0.015
     }
    }
   ]
  },
  "startups": [
   {
-   "name": "Atlas Systems",
-   "sector": "Climate",
-   "ask": 650000,
-   "valuation": 5850000,
-   "pick": 100
-  },
-  {
-   "name": "Bright Works",
-   "sector": "Climate",
-   "ask": 825000,
-   "valuation": 8250000,
-   "pick": 101
+   "name": "Atlas Studio",
+   "sector": "Consumer",
+   "ask": 400000,
+   "valuation": 2800000,
+   "pick": 254
   }
  ]
 }

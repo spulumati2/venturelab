@@ -4,7 +4,7 @@ const MODES = {};
 const Kit = (() => {
   const money = n => (n < 0 && Math.abs(n) >= .005 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const signed = n => (n >= .005 ? "+" : "") + money(n);
-  const pct = n => (n > 0 ? "+" : "") + (n * 100).toFixed(1) + "%";
+  const pct = n => { const v = Math.round(n * 1000) / 10 || 0; return (v > 0 ? "+" : "") + v.toFixed(1) + "%"; };
   const tone = n => n > .00001 ? "up" : n < -.00001 ? "down" : "";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const rand = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -548,7 +548,7 @@ function startMarket() {
   $("market").insertAdjacentHTML("afterbegin", `<details class="how panel"><summary>How to play</summary><button type="button" class="secondary" id="tourBtn">Show me around</button><ol>${[mode.listHint, `Press Next day or Next ${period} to move time forward and read the headlines.`, `Open Portfolio to compare your account with the ${mode.benchName.toLowerCase()}.`, "Read the lessons and take the quizzes. All money here is pretend."].map(t => `<li>${t}</li>`).join("")}</ol></details>`);
   // First visit to this market: what it is, then where everything lives.
   const tourSteps = [
-    [null, `Welcome to ${mode.title.toLowerCase()}`, mode.intro],
+    [null, `Welcome to ${mode.title === "Stock market" ? "the " : ""}${mode.title.toLowerCase()}`, mode.intro],
     ["#worth", "Your pretend money", `You start with ${money(mode.start).replace(".00", "")}. Nothing here is real, so mistakes cost nothing.`],
     ["#quotes li:not(.group)", mode.tourPick[0], mode.tourPick[1]],
     [Challenge.code ? "#weekBtn" : "#dayBtn", "Move time forward", `Move time on by a day or a ${period} and watch prices change. They also move on their own each real day.`],

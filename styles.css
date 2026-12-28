@@ -377,3 +377,16 @@ body.print-report .no-print{display:none}body.print-report .print-only{display:b
 /* Link to the feedback form, at the foot of each page. */
 .feedback{text-align:center;margin:24px 0 8px;font-size:.9rem}.feedback a{display:inline-block;padding:10px 14px}
 @media print{.feedback{display:none}}
+
+/* switch mode */
+.topbar{flex-wrap:wrap}.topbar>div:first-child{flex:1 1 9rem}.top-actions{margin-left:auto;align-items:center}
+.top-actions .mode-switch{border-color:var(--amber);padding-inline:12px}.mode-switch b{font-weight:650}.mode-switch i{font-style:normal}
+.mode-menu{width:min(360px,calc(100vw - 32px));max-height:85vh;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.mode-menu::backdrop{background:#0a122499}
+.mode-menu ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.mode-menu li a{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:620}
+.mode-menu li a:hover{background:var(--tint)}
+.mode-menu a[aria-current]{border:2px solid var(--amber);background:var(--tint)}.mode-menu a[aria-current]::after{content:"✓";float:right}
+.top-actions{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+@media(max-width:480px){.tz-ask .invest-row{flex-wrap:wrap}.tz-ask select{flex:1 1 100%}}
+#game dl .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}#game dd{margin:0}#game .button-row{display:flex;flex-wrap:wrap;gap:8px}

@@ -1,67 +1,67 @@
 {
- "week": "2026-12-25",
+ "week": "2026-12-28",
  "rates": {
-  "date": "2026-12-24",
+  "date": "2026-12-28",
   "y2": 4.85,
   "y10": 5.04
  },
  "markets": {
   "stocks": [
    {
-    "text": "Aerolane has an outage and customers complain",
+    "text": "Workers at Carewell vote to strike",
     "moves": {
-     "AERO": -0.02
+     "CARE": -0.03
     }
    }
   ],
   "bonds": [
    {
-    "text": "Petrel Oil asks lenders for more time on a payment",
+    "text": "Carewell cuts spending to protect its cash",
     "moves": {
-     "PETR": 0.005
+     "CARE": -0.001
     }
    }
   ],
   "crypto": [
    {
-    "text": "Online chatter about Solstice goes quiet",
+    "text": "Developers flock to build on PupCoin",
     "moves": {
-     "SOLI": -0.025
+     "PUP": 0.035
     }
    }
   ],
   "fx": [
    {
-    "text": "A new gold mine starts digging",
+    "text": "Norvia finds it sold more fish and timber abroad",
     "moves": {
-     "GOLD": -0.015
+     "NOK": 0.01
     }
    }
   ],
   "property": [
    {
-    "text": "The flood map is redrawn to include Maple Court condo",
+    "text": "A new bus route now stops by Birch Lane house",
     "moves": {
-     "CON": -0.015
+     "HOU": 0.008
     }
    }
   ],
   "derivatives": [
    {
-    "text": "Pixelworks pays off a large part of its debt",
+    "text": "Dry soil threatens the wheat crop",
     "moves": {
-     "PXL": 0.015
+     "WHT": 0.04
     }
    }
   ]
  },
  "startups": [
   {
-   "name": "Atlas Studio",
-   "sector": "Consumer",
-   "ask": 400000,
-   "valuation": 2800000,
-   "pick": 254
+   "name": "Bright Network",
+   "sector": "Fintech",
+   "ask": 575000,
+   "valuation": 4600000,
+   "pick": 255
   }
  ]
 }

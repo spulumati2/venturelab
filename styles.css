@@ -323,9 +323,7 @@ main.page .panel>h2{margin-top:0}@media print{body:has(#certificate) .page{max-w
 .account-actions+.primary{margin-top:14px}
 
 /* Time zone question, index fund note and dated orders */
-.tz-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px}.tz-ask .invest-row{flex:1;min-width:250px;max-width:420px;margin:0;flex-wrap:nowrap}
-.tz-ask select,.tz-line select{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
-.tz-ask select{flex:1;min-width:0}
+.tz-line select{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
 .tz-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--soft);font-size:.9rem;margin:0 0 16px}
 .index-help{background:var(--tint);border-radius:8px;padding:10px 14px;margin:0 0 10px}.index-help summary{cursor:pointer;font-weight:650}.index-help p{margin:6px 0 2px}
 .history li.order{display:grid;grid-template-columns:11.5em 1fr auto;gap:4px 14px;align-items:baseline}
@@ -353,7 +351,7 @@ main.page .panel>h2{margin-top:0}@media print{body:has(#certificate) .page{max-w
 @media(max-width:1050px){.recap:not([hidden]){display:flex}.side{margin-top:16px}}
 @media(max-width:760px){
   .topbar{margin-bottom:10px}
-  #levelBar .level{margin-bottom:8px}#levelBar .level small{display:none}
+  #levelBar .level{margin:18px 0 8px}
   #timeBar{flex-wrap:nowrap;gap:6px;margin-bottom:12px}
   #timeBar>div{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   #timeBar>div button{width:auto;padding:8px 4px;font-size:.84rem;line-height:1.2;min-height:44px}
@@ -377,6 +375,10 @@ body.print-report .no-print{display:none}body.print-report .print-only{display:b
 /* Link to the feedback form, at the foot of each page. */
 .feedback{text-align:center;margin:24px 0 8px;font-size:.9rem}.feedback a{display:inline-block;padding:10px 14px}
 @media print{.feedback{display:none}}
+/* The one next thing to do, and the shortcut to buying. */
+.next-step{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:11px 14px;margin:0 0 12px;font-weight:600}
+.jump{width:100%;margin:0 0 12px}
+.changes li>span{display:block}
 
 /* switch mode */
 .topbar{flex-wrap:wrap}.topbar>div:first-child{flex:1 1 9rem}.top-actions{margin-left:auto;align-items:center}
@@ -388,5 +390,43 @@ body.print-report .no-print{display:none}body.print-report .print-only{display:b
 .mode-menu li a:hover{background:var(--tint)}
 .mode-menu a[aria-current]{border:2px solid var(--amber);background:var(--tint)}.mode-menu a[aria-current]::after{content:"✓";float:right}
 .top-actions{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
-@media(max-width:480px){.tz-ask .invest-row{flex-wrap:wrap}.tz-ask select{flex:1 1 100%}}
 #game dl .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}#game dd{margin:0}#game .button-row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Buying: amount on one row, cost, then the buttons. */
+#dialogContent .invest-row.qty-row{flex-wrap:nowrap}#dialogContent .qty-row input{flex:1 1 auto;min-width:0}#dialogContent .qty-row button{flex:0 0 auto;min-width:76px}
+#tradePreview{margin:6px 0 10px;font-weight:600;color:var(--ink)}
+/* The company name and close button stay in view while you scroll. */
+#dialogContent .card-top{position:sticky;top:0;z-index:2;background:var(--card);padding:10px 48px 10px 0}
+.modal-close{position:sticky;top:8px;float:right;margin:10px 10px -48px 0;z-index:3;background:var(--card);border-radius:8px}
+.toast button{display:block;margin-top:8px;background:var(--amber);color:var(--amber-ink);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:650;cursor:pointer}
+.toast.show{pointer-events:auto}
+/* Header: one row on phones. */
+.mode-switch .short{display:none}
+@media(max-width:480px){.mode-switch .long{display:none}.mode-switch .short{display:inline}.top-actions{flex-wrap:nowrap}.topbar>div:first-child{flex:1 1 7rem}.top-actions .mode-switch{padding-inline:8px}}
+/* Home page. */
+.go-first{display:inline-block;text-decoration:none;border-radius:8px;padding:14px 22px;font-size:1.05rem}
+.start summary{cursor:pointer}.start summary h2{display:inline;font-size:1.15rem}.start details[open] summary{margin-bottom:12px}
+@media(max-width:600px){
+  .go-first{display:block;text-align:center}
+  .picker h1{font-size:1.7rem}.picker-top{margin-bottom:20px}.modes{gap:10px;margin:18px 0 24px}
+  .picker .mode{display:grid;grid-template-columns:auto 1fr;column-gap:12px;padding:14px 16px;border-radius:12px}
+  .picker .mode .icon{width:24px;height:24px;margin:2px 0 0;grid-row:span 3}.picker .mode h2{font-size:1.1rem;margin:0 0 2px}.picker .mode p{font-size:.88rem;margin:0 0 4px}.picker .mode small{margin:0;font-size:.82rem}.picker .mode b{display:none}
+  .picker .real-link{padding:12px 16px;font-size:.88rem}.picker .real-link b{font-size:1rem}
+}
+/* Other pages: language and account buttons sit level with the logo. */
+main.page{position:relative}
+.page>.lang-btn{position:absolute;top:0;right:12px}.page>.account-btn{position:absolute;top:0;right:76px;float:none}
+.back-link{display:inline-block;margin:-10px 0 14px;font-weight:620}
+@media print{.back-link{display:none}}
+/* Small phones and longer Spanish words. */
+.go-first{white-space:normal}
+#dialogContent #tradeForm,#dialogContent #tradeForm~*,#dialogContent .note{scroll-margin-top:130px}
+#dialogContent .card-top span:not(.ticker){line-height:1.35}
+@media(max-width:480px){
+  .go-first{padding-inline:12px}
+  .topbar h1{font-size:1.15rem}.topbar>div:first-child{flex-basis:5rem}
+  #timeBar>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+  #timeBar>div button{width:auto;min-width:0;padding-inline:4px;white-space:normal;line-height:1.2;font-size:.85rem}
+}
+/* Wider screens show the language name in full, so the account button needs more room. */
+@media(min-width:481px){.page>.account-btn{right:128px}}

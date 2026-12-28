@@ -17,7 +17,7 @@
   function start() {
     s = { m: 0, card: 1500, save: 0, inv: 0, ret: 0, interest: 0 };
     show("You got the job", "<p>It pays $3,000 a month. About $600 goes to taxes and $700 to food, phone and transport. You also owe $1,500 on a credit card that charges 24% a year.</p><p><b>Where will you live?</b></p>",
-      [["With roommates, $800", () => match(800)], ["On your own, $1,200", () => match(1200)]]);
+      [["With roommates, $800", () => match(800)], ["On your own, $1,100", () => match(1100)]]);
   }
   function match(rent) {
     s.rent = rent;

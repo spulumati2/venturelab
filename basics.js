@@ -15,7 +15,7 @@
   ];
   const count = () => $("basicsCount").textContent = `${passed.length} of ${LESSONS.length} quizzes passed`;
   $("basics").innerHTML = LESSONS.map((l, i) => `<section class="panel"><h2>${l.title}</h2><p>${l.body}</p>
-    <p class="soft">Source: <a href="${l.source[1]}"${l.source[1].startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${l.source[0]}</a></p>
+    <p class="soft">${l.source[1].startsWith("http") ? "Source: " : ""}<a href="${l.source[1]}"${l.source[1].startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${l.source[0]}</a></p>
     <details><summary>Take the quiz</summary><form data-quiz="${i}">${l.quiz.map(([q, choices], n) => `<fieldset><legend>${q}</legend>${choices.map((c, k) => `<label class="choice"><input type="radio" name="b${i}q${n}" value="${k}" required><span>${c}</span></label>`).join("")}</fieldset>`).join("")}<button class="primary" type="submit">Check answers</button><p class="note" role="status" hidden></p></form></details></section>`).join("");
   $("basics").addEventListener("submit", e => {
     e.preventDefault();

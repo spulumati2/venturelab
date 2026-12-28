@@ -15,11 +15,12 @@
   <meta property="og:image" content="https://venturelab.pages.dev/assets/share.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="icon" href="assets/icon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png?v=2">
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script>try{const t=localStorage.getItem("venturelab-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="switch.js" defer></script>
   <script src="lang.js"></script>
 </head>
 <body>
@@ -47,7 +48,7 @@
     <section id="overview" class="view active">
       <div class="hero">
         <div class="hero-copy"><h2>You have $10 million and a lot of pitches.</h2><p>Research founders, decide who gets your money, then move time forward and see how you did.</p>
-          <div class="button-row"><button class="primary" data-go="marketplace">Meet the startups</button><button class="secondary" id="tourBtn">How it works</button></div></div>
+          <div class="button-row"><button class="primary" data-go="portfolio" id="nextStep" hidden>Move time forward</button><button class="primary" data-go="marketplace" id="meetBtn">Meet the startups</button><button class="secondary" id="tourBtn">How it works</button></div></div>
         <dl class="ledger">
           <div><dt>Cash to invest</dt><dd id="cashMetric">$10.00M</dd></div>
           <div><dt>Portfolio value</dt><dd id="portfolioMetric">$0</dd></div>

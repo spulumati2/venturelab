@@ -323,9 +323,7 @@ main.page .panel>h2{margin-top:0}@media print{body:has(#certificate) .page{max-w
 .account-actions+.primary{margin-top:14px}
 
 /* Time zone question, index fund note and dated orders */
-.tz-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px}.tz-ask .invest-row{flex:1;min-width:250px;max-width:420px;margin:0;flex-wrap:nowrap}
-.tz-ask select,.tz-line select{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
-.tz-ask select{flex:1;min-width:0}
+.tz-line select{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
 .tz-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--soft);font-size:.9rem;margin:0 0 16px}
 .index-help{background:var(--tint);border-radius:8px;padding:10px 14px;margin:0 0 10px}.index-help summary{cursor:pointer;font-weight:650}.index-help p{margin:6px 0 2px}
 .history li.order{display:grid;grid-template-columns:11.5em 1fr auto;gap:4px 14px;align-items:baseline}
@@ -381,3 +379,15 @@ body.print-report .no-print{display:none}body.print-report .print-only{display:b
 .next-step{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:11px 14px;margin:0 0 12px;font-weight:600}
 .jump{width:100%;margin:0 0 12px}
 .changes li>span{display:block}
+
+/* switch mode */
+.topbar{flex-wrap:wrap}.topbar>div:first-child{flex:1 1 9rem}.top-actions{margin-left:auto;align-items:center}
+.top-actions .mode-switch{border-color:var(--amber);padding-inline:12px}.mode-switch b{font-weight:650}.mode-switch i{font-style:normal}
+.mode-menu{width:min(360px,calc(100vw - 32px));max-height:85vh;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.mode-menu::backdrop{background:#0a122499}
+.mode-menu ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.mode-menu li a{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:620}
+.mode-menu li a:hover{background:var(--tint)}
+.mode-menu a[aria-current]{border:2px solid var(--amber);background:var(--tint)}.mode-menu a[aria-current]::after{content:"✓";float:right}
+.top-actions{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+#game dl .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}#game dd{margin:0}#game .button-row{display:flex;flex-wrap:wrap;gap:8px}

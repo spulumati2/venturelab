@@ -197,7 +197,7 @@ function drawMissions() {
   if (live().some(x => !x.researched)) tips.push("You backed a company without checking anything. Research can reveal warning signs.");
   $("vcTips").innerHTML = tips.map(t => `<p class="tip">${t}</p>`).join("");
 }
-function render() { drawStartups(); drawPortfolio(); drawLessons(); drawProgress(); drawMissions(); }
+function render() { const started = state.investments.length > 0; $("nextStep").hidden = !started; $("meetBtn").className = started ? "secondary" : "primary"; drawStartups(); drawPortfolio(); drawLessons(); drawProgress(); drawMissions(); }
 
 /* ---------- pitch and research ---------- */
 const SIGNAL = { "1": ["good", "Good sign"], "0": ["mixed", "Mixed"], "-1": ["bad", "Warning"] };

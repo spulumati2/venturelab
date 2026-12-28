@@ -20,7 +20,7 @@ The tables are created on first use. The account button only appears once this i
 Stay on the free plan: if a daily limit is reached, saving pauses and guest play carries on.
 
 ## Publish
-GitHub → Settings → Pages → Deploy from a branch → `main`, `/(root)`.
+The live site is https://venturelab.pages.dev/ on Cloudflare Pages. Merging into `main` publishes it, with no build step.
 
 ## Good to know
 Educational simulation, not investment advice. Progress is saved in your browser, and also to your account if you make one. Fonts are Fraunces and Inter (licenses in `assets/fonts`); icons are from Lucide (ISC license).
@@ -31,10 +31,14 @@ A switch on each game screen. Advanced adds company report cards, limit and stop
 
 ## Daily update
 
-`.github/workflows/weekly.yml` runs every weekday. It runs `scripts/weekly.mjs`, which writes `weekly.json`: made-up headlines from `scripts/headlines.mjs`, one new startup, and the latest 2-year and 10-year rates from the US Treasury. To run it now, open the Actions tab, pick "Daily market update" and press Run workflow. If a run fails, the site keeps the last file.
+`.github/workflows/weekly.yml` runs every day. It runs `scripts/weekly.mjs`, which writes `weekly.json`: made-up headlines from `scripts/headlines.mjs`, one new startup, and the latest 2-year and 10-year rates from the US Treasury. To run it now, open the Actions tab, pick "Daily market update" and press Run workflow. If the file is older than today (the timer was late or failed), the game works out the same day's headlines itself from `scripts/build.mjs`. Treasury rates are published on business days only, so weekends keep Friday's.
 
-Prices also move in the browser: one step for each day since the last visit (weekdays only, except crypto). Every market takes orders any day.
+Prices also move in the browser: one step for each day since the last visit, weekends included. Real markets close on weekends; the game keeps going so there is always something new. Every market takes orders any day.
 
 ## Tests
 
-They run on GitHub after every push (Actions tab). To run them yourself: `node tests/money.js`, `node --experimental-sqlite tests/worker.mjs` and `python tests/pages.py` (needs Playwright).
+They run on GitHub after every push (Actions tab). To run them yourself: `node tests/money.js`, `node --experimental-sqlite tests/worker.mjs`, `python tests/pages.py` and `python tests/use.py` (the last two need Playwright).
+
+## Licence
+
+See `LICENSE`. Free to play and to use in class; copying or republishing the code needs permission.

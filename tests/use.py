@@ -1,0 +1,105 @@
+# Uses the site the way a student would. Run with: python tests/use.py (needs Playwright).
+import functools, http.server, os, threading, time
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+DELAY = [0]
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        time.sleep(DELAY[0])
+        super().do_GET()
+
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=ROOT))
+server.daemon_threads = True
+threading.Thread(target=server.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{server.server_port}/"
+failed = []
+
+
+def check(ok, what):
+    print(("pass " if ok else "FAIL ") + what)
+    if not ok:
+        failed.append(what)
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+
+    def open_page(worker="block"):
+        context = browser.new_context(service_workers=worker, viewport={"width": 320, "height": 700})
+        context.route("**/*workers.dev/**", lambda route: route.abort())
+        context.add_init_script("['stocks','vc','home'].forEach(k => localStorage.setItem('venturelab-tour-' + k, '1'))")
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        return page, errors
+
+    # Buying and selling.
+    page, errors = open_page()
+    page.goto(BASE + "market.html?m=stocks&lang=es")
+    page.wait_for_selector("#quotes li button")
+    tops = page.eval_on_selector_all(".topbar > *", "els => els.map(e => e.getBoundingClientRect().top)")
+    bottom = page.eval_on_selector(".topbar > div:first-child", "e => e.getBoundingClientRect().bottom")
+    check(tops[1] < bottom, "the header is one row on a small phone in Spanish")
+    page.locator("#quotes li button").first.click()
+    check(page.locator("#tradeForm [value=sell]").count() == 0, "no Sell button before you own any")
+    page.click("#tradeForm [value=buy]")
+    check(page.evaluate("document.activeElement.dataset.asset") == "VLX", "focus returns to what you bought")
+    page.locator("#quotes li button").first.click()
+    page.click("#tradeForm [value=sell]")
+    check(page.evaluate("Object.keys(JSON.parse(localStorage.getItem('venturelab-stocks')).holdings).length") == 0, "selling empties the holding")
+    check(not errors, f"no errors while trading {errors}")
+
+    # The paycheck game, start to finish.
+    page, errors = open_page()
+    page.goto(BASE + "paycheck.html?lang=en")
+    for _ in range(8):
+        page.locator("#game button:not(.word)").first.click()
+    check("no card debt" in page.inner_text("#game h2"), "paying the card first clears it")
+    check("Best so far" in page.inner_text("#game"), "the best result is kept")
+    check(not errors, f"no errors in the paycheck game {errors}")
+
+    # News every day, even when the timer has not run.
+    page, errors = open_page()
+    page.route("**/weekly.json", lambda route: route.fulfill(json={"week": "2020-01-01", "markets": {}}))
+    page.goto(BASE + "market.html?m=stocks")
+    page.wait_for_selector("#quotes li button")
+    today = page.evaluate("Clock.today()")
+    check(page.evaluate("Weekly.get().then(d => d.week)") == today, "an old file is replaced with today's news")
+    check(page.evaluate("Weekly.get().then(d => ['stocks','bonds','crypto','fx','property','derivatives'].every(m => d.markets[m].length) && d.startups.length === 1)"), "every market gets news")
+
+    # Weekends move prices too.
+    page.evaluate("const s = JSON.parse(localStorage.getItem('venturelab-stocks')); s.lastDay = new Date(Date.now() - 8 * 864e5).toISOString().slice(0, 10); localStorage.setItem('venturelab-stocks', JSON.stringify(s))")
+    days = "(() => { const s = JSON.parse(localStorage.getItem('venturelab-stocks')); return (s.week - 1) * 5 + (s.partial?.d || 0) })()"
+    before = page.evaluate(days)
+    page.reload()
+    page.wait_for_selector("#quotes li button")
+    after = page.evaluate(days)
+    check(after - before == 8, f"eight days away, weekends included, moves eight days ({after - before})")
+
+    # Very slow Wi-Fi falls back to the saved copy.
+    page, errors = open_page("allow")
+    page.goto(BASE + "market.html?m=stocks")
+    page.evaluate("navigator.serviceWorker.ready.then(() => 1)")
+    page.reload()
+    page.wait_for_selector("#quotes li button")
+    DELAY[0] = 8
+    start = time.time()
+    page.reload(wait_until="commit")
+    page.wait_for_selector("#quotes li button", timeout=60000)
+    took = time.time() - start
+    DELAY[0] = 0
+    check(took < 15, f"slow Wi-Fi uses the saved copy ({took:.0f}s)")
+
+    browser.close()
+
+server.shutdown()
+if failed:
+    raise SystemExit(f"{len(failed)} failed")
+print("pass use")

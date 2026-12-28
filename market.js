@@ -471,7 +471,7 @@ function startMarket() {
     if (Challenge.code) return;
     const today = Clock.today();
     if (!state.lastDay || state.lastDay >= today) { state.lastDay ||= today; return save(); }
-    const days = Clock.since(state.lastDay).filter(day => mode.id === "crypto" || !Clock.isWeekend(day)).slice(-30);
+    const days = Clock.since(state.lastDay).slice(-30);
     state.lastDay = today;
     if (days.length) {
       const was = Coach.before(mode, state);

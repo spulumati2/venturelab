@@ -293,7 +293,7 @@ function generate() {
   save(); drawStartups(); toast(name + " is now pitching.");
 }
 
-// A new company pitches every weekday.
+// A new company pitches every day.
 function applyWeekly(data) {
   if (!data || data.week === state.weekly) return;
   const used = new Set([...startups().map(s => s.name), ...state.investments.map(x => x.name)]);

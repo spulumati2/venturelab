@@ -31,8 +31,9 @@ const Kit = (() => {
 
   // Buy and sell box used in every pop-up.
   const orderForm = ({ label, step = 1, value = 1, buy = "Buy", sell = "Sell", canSell, max = true }) => `<form id="tradeForm" novalidate><label for="qty">${label}</label>
-    <div class="invest-row"><input id="qty" type="number" inputmode="decimal" min="${step}" step="${step}" value="${value}">${max ? '<button class="ghost" type="button" id="maxBtn">Max</button>' : ""}<button class="primary" type="submit" value="buy">${buy}</button>${sell ? `<button class="secondary" type="submit" value="sell" ${canSell ? "" : "disabled"}>${sell}</button>` : ""}</div>
-    <p class="soft" id="tradePreview"></p></form>`;
+    <div class="invest-row qty-row"><input id="qty" type="number" inputmode="decimal" min="${step}" step="${step}" value="${value}">${max ? '<button class="secondary" type="button" id="maxBtn">Max</button>' : ""}</div>
+    <p class="soft" id="tradePreview"></p>
+    <div class="invest-row"><button class="primary" type="submit" value="buy">${buy}</button>${sell && canSell ? `<button class="secondary" type="submit" value="sell">${sell}</button>` : ""}</div></form>`;
 
   return { money, signed, pct, tone, esc, rand, num, pick, series, back, facts, chart, orderForm };
 })();
@@ -194,7 +195,12 @@ function startMarket() {
   // Trading days in one turn. Crypto never closes, so its week has seven.
   const DAYS = mode.per || 5;
   let state = load(), current = null, toastTimer;
-  const toast = text => { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); };
+  const hideToast = () => { const t = $("toast"); t.classList.remove("show"); t.querySelector("button")?.remove(); };
+  const toast = (text, seePortfolio) => {
+    const t = $("toast"); t.textContent = text;
+    if (seePortfolio) t.insertAdjacentHTML("beforeend", '<button type="button" data-view="portfolio">See portfolio</button>');
+    t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, seePortfolio ? 4000 : 2400);
+  };
   const worth = () => state.cash + mode.value(state);
   const save = () => { try { state.total = worth(); localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast("This browser is blocking saves."); } };
 
@@ -338,7 +344,7 @@ function startMarket() {
       const out = d.trade(side, Number(input.value));
       if (out.error) return toast(out.error);
       record(out.done, { why: $("whyNote")?.value.trim() || "", t: out.price ? asset : "", price: out.price || 0 });
-      state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(out.done); missions(); drawCoach();
+      state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(out.done, true); missions(); drawCoach();
     });
   }
 
@@ -526,6 +532,7 @@ function startMarket() {
   }
 
   function go(next) {
+    hideToast();
     view = next;
     if (view === "portfolio" && state.trades.length && !state.sawPortfolio) { state.sawPortfolio = true; save(); }
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === view));
@@ -622,7 +629,7 @@ function startMarket() {
   $("trades").insertAdjacentHTML("afterend", '<p><button type="button" class="secondary" id="csvBtn">Download my orders (spreadsheet)</button></p>');
   $("csvBtn").addEventListener("click", download);
   $("benchTitle").closest(".panel").insertAdjacentHTML("afterend", '<div class="panel adv-only"><h2>Your scorecard</h2><div id="score"></div></div>');
-  $("timeBar").insertAdjacentHTML("beforebegin", '<div id="levelBar"></div>');
+  $("main").querySelector("footer").insertAdjacentHTML("beforebegin", '<div id="levelBar"></div>');
   Pro.toggle($("levelBar"), render);
   missions();
   save(); render();

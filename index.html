@@ -34,8 +34,9 @@
       <h2 id="accountsTitle">Pick up where you left off</h2>
       <table class="table"><thead><tr><th>Mode</th><th>Money</th><th>Quizzes passed</th></tr></thead><tbody></tbody></table>
     </section>
+    <p><a class="primary go-first" href="market.html?m=stocks">Start here: try stocks</a></p>
     <section class="start panel" aria-labelledby="startTitle">
-      <h2 id="startTitle">New to investing? Start here</h2>
+      <details><summary><h2 id="startTitle">New to investing? Three steps</h2></summary>
       <p>Investing means putting money into something you hope will grow. Sometimes it grows, sometimes it shrinks. Here all the money is pretend, so you can try it safely.</p>
       <ol>
         <li><a href="market.html?m=stocks">Try stocks first</a><span>A stock, or share, is a small piece of a company. Buy one and see what happens to its price.</span></li>
@@ -44,6 +45,7 @@
       </ol>
       <p><button type="button" class="secondary" id="tourBtn">Show me around</button></p>
       <p><a href="glossary.html">Look up a word</a> or read the <a href="teach.html">guide for teachers</a>.</p>
+      </details>
     </section>
     <div class="modes" id="modes">
       <a class="mode feature" href="vc.html"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><h2>Venture capital</h2><p>Run a fund. Research young companies and back the ones you believe in.</p><small data-save="save">Start with $10 million</small><b>Play venture capital</b></a>
@@ -69,11 +71,10 @@
   <script>(() => {
     const steps = [
       [null, "Welcome to VentureLab", "A place to practice investing with pretend money. Nothing to pay and nothing to lose."],
-      [".start", "New to this?", "These three steps explain the basic ideas, one at a time."],
+      [".start", "New to this?", "Open this for three steps that explain the basic ideas."],
       [".modes", "Pick a market", "Each card is a different way to invest, with its own pretend money. Start wherever you like."]
     ];
     document.getElementById("tourBtn").addEventListener("click", () => Tour.start("home", steps));
-    Tour.first("home", steps);
   })();</script>
   <script>(() => {
     const rows = [];

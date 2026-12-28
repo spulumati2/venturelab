@@ -12,7 +12,9 @@
   button.type = 'button';
   button.className = 'secondary mode-switch';
   button.setAttribute('aria-haspopup', 'dialog');
-  button.innerHTML = link.querySelector('svg').outerHTML + '<b>Switch mode</b><i aria-hidden="true">▾</i>';
+  button.innerHTML = link.querySelector('svg').outerHTML + '<b class="long">Switch mode</b><b class="short">Modes</b><i aria-hidden="true">▾</i>';
+  // Other pages use this to offer a way back.
+  try { localStorage.setItem('venturelab-last', here === 'vc' ? 'vc.html' : 'market.html?m=' + here); } catch {}
 
   const menu = document.createElement('dialog');
   menu.className = 'mode-menu';

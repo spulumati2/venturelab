@@ -2358,4 +2358,12 @@ window.ES = {"See why":"Ver por qué",
 "All day, every day":"A toda hora, todos los días",
 "Government insurance":"Seguro del gobierno",
 "None":"Ninguno",
-"Show me around":"Muéstrame cómo funciona"};
+"Show me around":"Muéstrame cómo funciona",
+"See portfolio":"Ver cartera",
+"Back to my market":"Volver a mi mercado",
+"Start here: try stocks":"Empieza aquí: prueba las acciones",
+"New to investing? Three steps":"¿Nuevo en esto? Tres pasos",
+"Open this for three steps that explain the basic ideas.":"Ábrelo para ver tres pasos que explican las ideas básicas.",
+"Move forward at least {} weeks to get your scorecard.":"Avanza al menos {} semanas para ver tu boletín de notas.",
+"Move forward at least {} months to get your scorecard.":"Avanza al menos {} meses para ver tu boletín de notas."
+};

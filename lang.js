@@ -67,7 +67,7 @@
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "ghost lang-btn";
     btn.innerHTML = es ? "<b>English</b><i>EN</i>" : "<b>Español</b><i>ES</i>";
-    btn.setAttribute("aria-label", es ? "Switch to English" : "Cambiar a español");
+    btn.setAttribute("aria-label", es ? "EN English" : "ES Español");
     btn.lang = es ? "en" : "es";
     btn.addEventListener("click", () => {
       try { localStorage.setItem("venturelab-lang", es ? "en" : "es"); } catch {}

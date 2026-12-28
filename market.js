@@ -345,6 +345,7 @@ function startMarket() {
       if (out.error) return toast(out.error);
       record(out.done, { why: $("whyNote")?.value.trim() || "", t: out.price ? asset : "", price: out.price || 0 });
       state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(out.done, true); missions(); drawCoach();
+      document.querySelector(`#quotes [data-asset="${asset}"]`)?.focus({ preventScroll: true });
     });
   }
 
@@ -390,6 +391,7 @@ function startMarket() {
     $("why").innerHTML = (report ? `<h2>Why your money changed</h2><p>${report.total > .005 ? `Your account went up ${money(report.total)}.` : report.total < -.005 ? `Your account went down ${money(-report.total)}.` : "Your account did not change."}</p>
       <ul class="changes">${report.rows.map(r => `<li><span>${sentence(r)}</span></li>`).join("")}${report.other ? line("Interest, dividends, rent, bills and closed positions", report.other) : ""}</ul>${report.fees ? `<p class="soft">Already counted when you traded, so not part of this change: ${money(report.fees)} in trading costs.</p>` : ""}
       ${report.news.length ? `<p class="soft">News that touched what you own:</p><ul>${report.news.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : report.rows.length ? `<p class="soft">No headline about what you own. Prices also move a little on their own.</p>` : ""}
+      ${(([good, next]) => `${good ? `<p><b>What went well:</b> ${good}</p>` : ""}<p><b>One thing to try:</b> ${next}</p>`)(Coach.recap(mode, state))}
       ${!report.rows.length && !report.other ? `<p class="soft">You did not own anything that moved, so there is nothing to explain yet.</p>` : ""}` : "<h2>A tip for you</h2>")
       + tips.map(t => `<p class="tip">${esc(t)}</p>`).join("");
     const list = Coach.MISSIONS[mode.id], done = state.done || [];

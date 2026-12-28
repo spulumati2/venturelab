@@ -179,6 +179,7 @@ function startMarket() {
       return { week: Math.max(1, Math.floor(num(d.week, 1))), cash: Number.isFinite(d.cash) ? d.cash : mode.start,
         worth: Array.isArray(d.worth) && d.worth.length ? d.worth.filter(Number.isFinite).slice(-1040) : [mode.start],
         news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).filter(t => typeof t === "string" || t?.text).map(t => typeof t === "string" ? t : { at: num(t.at), text: String(t.text), when: String(t.when || ""), why: String(t.why || "").slice(0, 140), t: String(t.t || ""), price: num(t.price) }).slice(0, 200),
+        sawPortfolio: !!d.sawPortfolio,
         pending: (Array.isArray(d.pending) ? d.pending : []).filter(o => o && mode.ids?.includes(o.t) && ["buy", "sell", "stop"].includes(o.kind) && o.price > 0 && o.n > 0).map(o => ({ t: o.t, kind: o.kind, price: +o.price, n: +o.n, at: num(o.at) })).slice(0, 20),
         partial: d.partial && d.partial.d >= 1 && typeof d.partial.seed === "string" ? { d: Math.floor(d.partial.d), seed: d.partial.seed, bump: d.partial.bump || {} } : null,
         lastDay: /^\d{4}-\d{2}-\d{2}$/.test(d.lastDay) ? d.lastDay : "",
@@ -317,6 +318,15 @@ function startMarket() {
     // The company's numbers belong above the news.
     const report = $("dialogContent").querySelector(".report"), newsHead = $("dialogContent").querySelector(".news-head");
     if (report && newsHead && asset in (mode.spot ? state.history : {})) newsHead.before(report);
+    // Buying and selling sit right under the chart, and the old news goes to the end.
+    const content = $("dialogContent"), form = content.querySelector("#tradeForm"), chart = content.querySelector("#stockChart");
+    if (form && chart) {
+      content.querySelectorAll(":scope > .news-head, :scope > .chart-news").forEach(n => content.append(n));
+      // Options keep their choices above the button.
+      if (!content.querySelector("[data-opt]")) chart.after(...[form.previousElementSibling?.matches(".note") ? form.previousElementSibling : null, form, content.querySelector(".later")].filter(Boolean));
+      chart.insertAdjacentHTML("beforebegin", '<button type="button" class="secondary jump">Buy or sell</button>');
+      content.querySelector(".jump").addEventListener("click", () => form.scrollIntoView({ block: "center" }));
+    }
     const input = $("qty");
     if (!input) return;
     const preview = () => $("tradePreview").textContent = d.preview(Math.max(0, +input.value || 0));
@@ -345,7 +355,26 @@ function startMarket() {
     return won;
   }
   const line = (label, v) => `<li><span>${label}</span><b class="${tone(v)}">${signed(v)}</b></li>`;
+  // One thing to do next, until a new player has been round the whole loop once.
+  function drawNext() {
+    const step = !state.trades.length ? "Next step: buy something. Tap one in the list below."
+      : state.week === 1 && !state.partial ? "Next step: move time on with the buttons above and watch what happens."
+      : !state.sawPortfolio ? "Next step: open Portfolio to see how you are doing."
+      : !(state.passed || []).length ? "Next step: take a short quiz in Lessons." : "";
+    $("nextStep").hidden = !step;
+    $("nextStep").textContent = step;
+  }
+  // What happened to one thing you own, in plain words. The name stays apart so it can be translated alone.
+  function sentence(r) {
+    const amount = money(Math.abs(r.delta)), won = r.delta > 0, say = text => `<b>${esc(r.name)}</b><br><span>${text}</span>`;
+    // A price that moved one way while the value moved the other (bond interest) gets the plain version.
+    if (r.pct === undefined || !r.n || (Math.abs(r.pct) >= .0005 && r.pct > 0 !== won)) return say(won ? `What you own gained ${amount}.` : `What you own lost ${amount}.`);
+    const own = Number(r.n.toFixed(4)).toLocaleString("en-US", { maximumFractionDigits: 4 });
+    const price = Math.abs(r.pct) < .0005 ? "The price barely moved." : `The price ${r.pct > 0 ? "rose" : "fell"} ${Math.abs(r.pct * 100).toFixed(1)}%.`;
+    return say(`${price} ${won ? `You own ${own}, so you gained ${amount}.` : `You own ${own}, so you lost ${amount}.`}`);
+  }
   function drawCoach() {
+    drawNext();
     const tips = Coach.tips(mode, state);
     $("why").hidden = !report && !tips.length;
     if ($("recap")) {
@@ -353,8 +382,8 @@ function startMarket() {
       if (report) $("recap").innerHTML = `<span class="${tone(report.total)}">${report.total > .005 ? `Your account went up ${money(report.total)}.` : report.total < -.005 ? `Your account went down ${money(-report.total)}.` : "Your account did not change."}</span><u>See why</u>`;
     }
     $("why").innerHTML = (report ? `<h2>Why your money changed</h2><p>${report.total > .005 ? `Your account went up ${money(report.total)}.` : report.total < -.005 ? `Your account went down ${money(-report.total)}.` : "Your account did not change."}</p>
-      <ul class="changes">${report.rows.map(r => line(esc(r.name), r.delta)).join("")}${report.other ? line("Interest, dividends, rent, bills and closed positions", report.other) : ""}${report.fees ? line("Trading costs from your earlier trades", -report.fees) : ""}</ul>
-      ${report.news.length ? `<p class="soft">News that touched what you own:</p><ul>${report.news.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+      <ul class="changes">${report.rows.map(r => `<li><span>${sentence(r)}</span></li>`).join("")}${report.other ? line("Interest, dividends, rent, bills and closed positions", report.other) : ""}</ul>${report.fees ? `<p class="soft">Already counted when you traded, so not part of this change: ${money(report.fees)} in trading costs.</p>` : ""}
+      ${report.news.length ? `<p class="soft">News that touched what you own:</p><ul>${report.news.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : report.rows.length ? `<p class="soft">No headline about what you own. Prices also move a little on their own.</p>` : ""}
       ${!report.rows.length && !report.other ? `<p class="soft">You did not own anything that moved, so there is nothing to explain yet.</p>` : ""}` : "<h2>A tip for you</h2>")
       + tips.map(t => `<p class="tip">${esc(t)}</p>`).join("");
     const list = Coach.MISSIONS[mode.id], done = state.done || [];
@@ -498,6 +527,7 @@ function startMarket() {
 
   function go(next) {
     view = next;
+    if (view === "portfolio" && state.trades.length && !state.sawPortfolio) { state.sawPortfolio = true; save(); }
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === view));
     document.querySelectorAll(".nav[data-view]").forEach(b => { const on = b.dataset.view === view; b.classList.toggle("active", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
     $("timeBar").hidden = view === "lessons" || view === "mentor";
@@ -549,12 +579,8 @@ function startMarket() {
   // First visit to this market: what it is, then where everything lives.
   const tourSteps = [
     [null, `Welcome to ${mode.title.toLowerCase()}`, mode.intro],
-    ["#worth", "Your pretend money", `You start with ${money(mode.start).replace(".00", "")}. Nothing here is real, so mistakes cost nothing.`],
     ["#quotes li:not(.group)", mode.tourPick[0], mode.tourPick[1]],
     [Challenge.code ? "#weekBtn" : "#dayBtn", "Move time forward", `Move time on by a day or a ${period} and watch prices change. They also move on their own each real day.`],
-    [".nav[data-view=portfolio]", "Check how you are doing", "See what you own, and whether you gained or lost money."],
-    [".nav[data-view=lessons]", "Learn as you go", "Short lessons explain this market. Each one has a two-question quiz."],
-    [".nav[data-view=mentor]", "Stuck? Ask", "Ask a question in your own words and get a plain answer."]
   ];
   $("tourBtn").addEventListener("click", () => { go("market"); Tour.start(mode.id, tourSteps); });
   document.querySelector('link[rel="canonical"]').href = `https://venturelab.pages.dev/market?m=${mode.id}`;
@@ -579,7 +605,6 @@ function startMarket() {
     $("resetBtn").hidden = true;
   }
   $("listHint").insertAdjacentHTML("beforebegin", `<details class="index-help"${state.week === 1 && !state.partial && matchMedia("(min-width:761px)").matches ? " open" : ""}><summary>${mode.fund[1]}</summary><p>${mode.fund[2]}</p></details>`);
-  $("market").insertAdjacentHTML("afterbegin", '<div id="tzAsk"></div>');
   $("portfolio").insertAdjacentHTML("beforeend", '<div id="tzLine"></div>');
   // The question sits at the top of the market until answered; after that the setting lives in Portfolio.
   // Prices come first. News and the money report sit beside them, help and missions underneath.
@@ -590,13 +615,9 @@ function startMarket() {
   cols.after(...["how:not(.missions):not(.rules)", "missions", "rules"].map(c => $("market").querySelector(`.${c}`)).filter(Boolean));
   // On a narrow screen the report is below the prices, so a short line points to it.
   cols.insertAdjacentHTML("beforebegin", '<button type="button" class="recap" id="recap" hidden></button>');
+  cols.insertAdjacentHTML("beforebegin", '<p class="next-step" id="nextStep" role="status" hidden></p>');
   $("recap").addEventListener("click", () => $("why").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
-  const zones = () => {
-    const asked = !!localStorage.getItem("venturelab-tz");
-    $("tzAsk").innerHTML = "";
-    Clock.panel($(asked ? "tzLine" : "tzAsk"), () => { zones(); render(); });
-  };
-  try { zones(); } catch {}
+  Clock.panel($("tzLine"), render);
   $("holdings").closest(".panel").insertAdjacentHTML("afterend", '<div class="panel adv-only" id="pendingPanel" hidden><h2>Waiting orders</h2><ul id="pendingList" class="history"></ul></div>');
   $("trades").insertAdjacentHTML("afterend", '<p><button type="button" class="secondary" id="csvBtn">Download my orders (spreadsheet)</button></p>');
   $("csvBtn").addEventListener("click", download);

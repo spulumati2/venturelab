@@ -377,3 +377,7 @@ body.print-report .no-print{display:none}body.print-report .print-only{display:b
 /* Link to the feedback form, at the foot of each page. */
 .feedback{text-align:center;margin:24px 0 8px;font-size:.9rem}.feedback a{display:inline-block;padding:10px 14px}
 @media print{.feedback{display:none}}
+/* The one next thing to do, and the shortcut to buying. */
+.next-step{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:11px 14px;margin:0 0 12px;font-weight:600}
+.jump{width:100%;margin:0 0 12px}
+.changes li>span{display:block}

@@ -26,21 +26,18 @@ const Clock = (() => {
     return out;
   }
 
-  // Asks once, then stays as a small line where it can be changed.
+  // A small line showing the zone, worked out from the device, that the player can change.
   function panel(el, changed) {
     if (!el) return;
     const list = ZONES.some(z => z[0] === zone()) ? ZONES : [[zone(), zone().replace(/_/g, " ")], ...ZONES];
     const select = `<select aria-label="Your time zone">${list.map(([v, name]) => `<option value="${v}" ${v === zone() ? "selected" : ""}>${name}</option>`).join("")}</select>`;
-    el.innerHTML = picked
-      ? `<label class="tz-line"><span>Order times use this time zone:</span> ${select}</label>`
-      : `<div class="tz-ask"><b>What time zone are you in?</b><div class="invest-row">${select}<button type="button" class="secondary">Save time zone</button></div></div>`;
+    el.innerHTML = `<label class="tz-line"><span>Order times use this time zone:</span> ${select}</label>`;
     const save = () => {
       picked = el.querySelector("select").value;
       try { localStorage.setItem(KEY, picked); } catch {}
       panel(el, changed); changed?.();
     };
-    el.querySelector("button")?.addEventListener("click", save);
-    if (picked) el.querySelector("select").addEventListener("change", save);
+    el.querySelector("select").addEventListener("change", save);
   }
   return { zone, stamp, today, isWeekend, since, panel };
 })();

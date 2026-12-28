@@ -33,7 +33,7 @@ const Clock = (() => {
     const select = `<select aria-label="Your time zone">${list.map(([v, name]) => `<option value="${v}" ${v === zone() ? "selected" : ""}>${name}</option>`).join("")}</select>`;
     el.innerHTML = picked
       ? `<label class="tz-line"><span>Order times use this time zone:</span> ${select}</label>`
-      : `<div class="panel tz-ask"><h2>What time zone are you in?</h2><p class="soft">Your orders will show the date and time where you are.</p><div class="invest-row">${select}<button type="button" class="primary">Save time zone</button></div></div>`;
+      : `<div class="tz-ask"><b>What time zone are you in?</b><div class="invest-row">${select}<button type="button" class="secondary">Save time zone</button></div></div>`;
     const save = () => {
       picked = el.querySelector("select").value;
       try { localStorage.setItem(KEY, picked); } catch {}

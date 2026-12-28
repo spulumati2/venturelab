@@ -4,8 +4,19 @@
 const StockChart = (() => {
   const { money, tone, esc } = Kit;
   const YEAR = 260, PAST = YEAR * 30, START = YEAR * 3 / 4; // trading days. The game begins in October, so YTD differs from 6M and 1Y.
-  const RANGES = [["1M", 22], ["3M", 65], ["6M", 130], ["YTD", 0], ["1Y", YEAR], ["2Y", YEAR * 2], ["5Y", YEAR * 5], ["20Y", YEAR * 20], ["All", Infinity]];
   let range = "1Y", cur = null;
+  // Each kind of market has its own calendar. A mode can give `chart(id, state)` to say which:
+  // year (260 trading days, or 365 if it never closes), monthly, life (years it has existed),
+  // grows (its history gets longer as the game goes on), no52, digits and a line `under` the price.
+  const options = (mode, id, state) => mode.chart?.(id, state) || {};
+  function ranges(o, elapsed) {
+    const year = o.monthly ? 12 : o.year || YEAR;
+    const list = o.monthly ? [["1Y", 12], ["5Y", 60], ["10Y", 120], ["20Y", 240]]
+      : year === 365 ? [["1M", 30], ["3M", 91], ["6M", 182], ["YTD", 0], ["1Y", 365], ["2Y", 730], ["5Y", 1825]]
+      : [["1M", 22], ["3M", 65], ["6M", 130], ["YTD", 0], ["1Y", year], ["2Y", year * 2], ["5Y", year * 5], ["20Y", year * 20]];
+    const life = o.life ? o.life * year + (o.grows ? elapsed : 0) : Infinity;
+    return { life, list: [...list.filter(([, n]) => n < life), ["All", Infinity]] };
+  }
 
   function seeded(key) {
     let h = 1779033703;
@@ -71,23 +82,30 @@ const StockChart = (() => {
     return out;
   };
 
-  const ago = d => {
+  const ago = (d, year = YEAR) => {
     const say = (n, unit) => `${n} ${unit}${n === 1 ? "" : "s"} ago`;
+    const week = year === 365 ? 7 : 5;
     if (d <= 0) return "Today";
-    if (d < 5) return say(d, "day");
-    if (d < 44) return say(Math.round(d / 5), "week");
-    if (d < YEAR) return say(Math.round(d / 21.7), "month");
-    const y = Math.round(d / YEAR * 10) / 10;
+    if (d < week) return say(d, "day");
+    if (d < week * 9 - 1) return say(Math.round(d / week), "week");
+    if (d < year) return say(Math.round(d / (year / 12)), "month");
+    const y = Math.round(d / year * 10) / 10;
     return say(y, "year");
   };
-  const short = v => v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : v >= 10000 ? "$" + (v / 1000).toFixed(1) + "K" : "$" + v.toFixed(v < 10 ? 3 : v < 100 ? 2 : 0);
-  const moved = (from, to) => { const d = to - from, p = d / from * 100; return `${d >= .005 ? "+" : ""}${money(d)} (${p > 0 ? "+" : ""}${p.toFixed(Math.abs(p) >= 1000 ? 0 : 2)}%)`; };
+  // How long ago a point is, counted in this chart's own steps (days, or months for property).
+  const since = n => cur.monthly ? (n <= 0 ? "Today" : n < 12 ? `${n} month${n === 1 ? "" : "s"} ago` : `${Math.round(n / 12 * 10) / 10} year${n === 12 ? "" : "s"} ago`) : ago(n, cur.year);
+  const back = e => cur.monthly ? Math.round(e.ago / cur.per) : e.ago;
+  const exact = v => cur?.digits ? (v < 0 ? "-$" : "$") + Math.abs(v).toFixed(cur.digits) : money(v);
+  const short = v => cur.digits ? "$" + v.toFixed(cur.digits) : v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : v >= 10000 ? "$" + (v / 1000).toFixed(1) + "K" : "$" + v.toFixed(v < 10 ? 3 : v < 100 ? 2 : 0);
+  const moved = (from, to) => { const d = to - from, p = d / from * 100; return `${d >= (cur.digits ? .00005 : .005) ? "+" : ""}${exact(d)} (${p > 0 ? "+" : ""}${p.toFixed(Math.abs(p) >= 1000 ? 0 : 2)}%)`; };
 
   function plot() {
-    const { all, events, per, week } = cur;
-    const elapsed = START + (week - 1) * per + cur.part;
-    const want = range === "YTD" ? Math.max(5, elapsed % YEAR) : RANGES.find(r => r[0] === range)[1];
-    const data = all.slice(-(Math.min(want, all.length - 1) + 1)), n = data.length;
+    const { all, events, year, list, life } = cur;
+    // Keep the range the player chose, unless this chart does not have it.
+    const shownRange = list.some(r => r[0] === range) ? range : list.some(r => r[0] === "1Y") ? "1Y" : "All";
+    const elapsed = year * 3 / 4 + cur.played;
+    const want = shownRange === "YTD" ? Math.max(5, elapsed % year) : list.find(r => r[0] === shownRange)[1];
+    const data = all.slice(-(Math.min(want, life, all.length - 1) + 1)), n = data.length;
     const small = matchMedia("(max-width:760px)").matches;
     const W = small ? 340 : 640, H = 220, L = 6, R = 52, T = 10, B = 24;
     let lo = Infinity, hi = -Infinity;
@@ -99,13 +117,14 @@ const StockChart = (() => {
     at.push(n - 1);
     const line = at.map(i => `${x(i).toFixed(1)},${y(data[i]).toFixed(1)}`).join(" ");
     const way = tone(data[n - 1] - data[0]) || "up";
-    const shown = events.filter(e => e.ago < n - 1).sort((a, b) => a.ago - b.ago);
+    const shown = events.filter(e => back(e) < n - 1).sort((a, b) => a.ago - b.ago);
     // Too many dots would hide the line on long ranges.
-    const dots = want <= YEAR * 2 ? shown.slice(0, 14).map(e => { const i = n - 1 - e.ago; return `<circle class="dot ${e.up ? "up" : "down"}" cx="${x(i).toFixed(1)}" cy="${y(data[i]).toFixed(1)}" r="4"/>`; }).join("") : "";
+    const dots = want <= (cur.monthly ? 24 : year * 2) ? shown.slice(0, 14).map(e => { const i = n - 1 - back(e); return `<circle class="dot ${e.up ? "up" : "down"}" cx="${x(i).toFixed(1)}" cy="${y(data[i]).toFixed(1)}" r="4"/>`; }).join("") : "";
     cur.view = { data, x, y, W, L, R, n };
     const label = `${cur.name} price history`;
-    return `<p class="big-price" id="chartPrice">${money(data[n - 1])}</p>
-      <p class="chart-change ${way}"><b id="chartChange">${moved(data[0], data[n - 1])}</b> <span id="chartWhen">${range === "All" ? "all time" : range === "YTD" ? "this year so far" : "past " + ({ "1M": "month", "3M": "3 months", "6M": "6 months", "1Y": "year", "2Y": "2 years", "5Y": "5 years", "20Y": "20 years" })[range]}</span></p>
+    return `<p class="big-price" id="chartPrice">${exact(data[n - 1])}</p>
+      <p class="chart-change ${way}"><b id="chartChange">${moved(data[0], data[n - 1])}</b> <span id="chartWhen">${shownRange === "All" ? "all time" : shownRange === "YTD" ? "this year so far" : "past " + ({ "1M": "month", "3M": "3 months", "6M": "6 months", "1Y": "year", "2Y": "2 years", "5Y": "5 years", "10Y": "10 years", "20Y": "20 years" })[shownRange]}</span></p>
+      ${cur.under ? `<p class="soft chart-under">${cur.under}</p>` : ""}
       <svg class="chart stock ${way}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" tabindex="0">
         <defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
         ${[hi, (hi + lo) / 2, lo].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${W - R + 6}" y="${y(v) + 4}">${short(v)}</text>`).join("")}
@@ -113,36 +132,40 @@ const StockChart = (() => {
         <line class="base" x1="${L}" x2="${W - R}" y1="${y(data[0])}" y2="${y(data[0])}"/>
         <polyline points="${line}"/>${dots}
         <g id="scrub" hidden><line class="cross" y1="${T}" y2="${H - B}"/><circle r="5"/></g>
-        <text x="${L}" y="${H - 6}">${ago(n - 1)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">Today</text></svg>
-      <div class="ranges stock-ranges" role="group" aria-label="Time range">${RANGES.map(([k]) => `<button type="button" data-span="${k}" class="${range === k ? "on" : ""}" aria-pressed="${range === k}">${k}</button>`).join("")}</div>
-      <dl class="terms"><div><dt>High in this range</dt><dd>${money(hi)}</dd></div><div><dt>Low in this range</dt><dd>${money(lo)}</dd></div>
-        <div><dt>52-week high</dt><dd>${money(Math.max(...all.slice(-YEAR - 1)))}</dd></div><div><dt>52-week low</dt><dd>${money(Math.min(...all.slice(-YEAR - 1)))}</dd></div></dl>`;
+        <text x="${L}" y="${H - 6}">${since(n - 1)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">Today</text></svg>
+      <div class="ranges stock-ranges" role="group" aria-label="Time range">${list.map(([k]) => `<button type="button" data-span="${k}" class="${shownRange === k ? "on" : ""}" aria-pressed="${shownRange === k}">${k}</button>`).join("")}</div>
+      <dl class="terms"><div><dt>High in this range</dt><dd>${exact(hi)}</dd></div><div><dt>Low in this range</dt><dd>${exact(lo)}</dd></div>
+        ${cur.no52 ? "" : `<div><dt>52-week high</dt><dd>${exact(Math.max(...all.slice(-year - 1)))}</dd></div><div><dt>52-week low</dt><dd>${exact(Math.min(...all.slice(-year - 1)))}</dd></div>`}</dl>`;
   }
 
   function headlines() {
-    const list = cur.events.slice().sort((a, b) => a.ago - b.ago).slice(0, 6);
-    return list.length ? `<h3 class="news-head">News</h3><ul class="chart-news">${list.map(e => `<li class="${e.up ? "up" : "down"}"><span><b>${esc(e.text)}</b><small>${ago(e.ago)}</small></span></li>`).join("")}</ul>` : "";
+    const list = cur.events.filter(e => back(e) <= Math.min(cur.life, cur.all.length - 1)).sort((a, b) => a.ago - b.ago).slice(0, 6);
+    return list.length ? `<h3 class="news-head">News</h3><ul class="chart-news">${list.map(e => `<li class="${e.up ? "up" : "down"}"><span><b>${esc(e.text)}</b><small>${since(back(e))}</small></span></li>`).join("")}</ul>` : "";
   }
 
   // The chart, numbers and news for one thing you can trade.
   function block(mode, state, id, name, per) {
     mode.state = state;
+    const o = options(mode, id, state);
     const part = state.partial?.d || 0;
     const hist = state.history[id], done = part ? hist.slice(0, -1) : hist, past = before(mode, id, done, per);
-    const all = daily(mode, id, [...past.prices, ...hist], per, part);
+    // Property has one price a month. The last point of an unfinished month is today's estimate.
+    const all = o.monthly ? [...past.prices, ...hist] : daily(mode, id, [...past.prices, ...hist], per, part);
     const live = (state.log || []).filter(e => !e.ids || e.ids.includes(id)).map(e => ({ ago: (state.week - e.w) * per + part, text: e.text, up: e.up }));
     // The newest headlines from before the game began sit just behind the saved history.
-    cur = { all, events: [...live, ...past.events.map(e => ({ ...e, ago: e.ago + part }))], per, part, week: state.week, name };
+    const played = (state.week - 1) * per + part, { life, list } = ranges(o, played);
+    cur = { ...o, year: o.monthly ? 12 : o.year || YEAR, life, list, played: o.monthly ? 0 : played, all, events: [...live, ...past.events.map(e => ({ ...e, ago: e.ago + part }))], per, name };
     return `<div id="stockChart">${plot()}</div>${headlines()}`;
   }
 
   // Tiny line beside each name in the list: the past month.
   function spark(mode, state, id, per) {
     mode.state = state;
+    const o = options(mode, id, state), month = o.year === 365 ? 30 : 22;
     let hist = state.history[id];
-    const turns = Math.max(1, Math.round(22 / per));
-    hist = hist.slice(-(turns + 1));
-    const data = daily(mode, id, hist, per, state.partial?.d).slice(-23), lo = Math.min(...data), hi = Math.max(...data);
+    // Property: the past year, one point a month.
+    hist = hist.slice(-(o.monthly ? 13 : Math.max(1, Math.round(month / per)) + 1));
+    const data = o.monthly ? hist : daily(mode, id, hist, per, state.partial?.d).slice(-(month + 1)), lo = Math.min(...data), hi = Math.max(...data);
     const points = data.map((v, i) => `${(i * 56 / (data.length - 1)).toFixed(1)},${(22 - (v - lo) / (hi - lo || 1) * 20).toFixed(1)}`).join(" ");
     return `<svg class="spark ${tone(data.at(-1) - data[0]) || "up"}" viewBox="0 0 56 24" aria-hidden="true"><polyline points="${points}"/></svg>`;
   }
@@ -154,9 +177,9 @@ const StockChart = (() => {
     const g = svg.querySelector("#scrub"); g.removeAttribute("hidden");
     g.querySelector("line").setAttribute("x1", x(i)); g.querySelector("line").setAttribute("x2", x(i));
     g.querySelector("circle").setAttribute("cx", x(i)); g.querySelector("circle").setAttribute("cy", y(data[i]));
-    document.getElementById("chartPrice").textContent = money(data[i]);
+    document.getElementById("chartPrice").textContent = exact(data[i]);
     document.getElementById("chartChange").textContent = moved(data[0], data[i]);
-    document.getElementById("chartWhen").textContent = ago(n - 1 - i);
+    document.getElementById("chartWhen").textContent = since(n - 1 - i);
   }
   const fromPointer = e => {
     const svg = e.target.closest?.("svg.stock"); if (!svg || !cur?.view) return;

@@ -50,6 +50,11 @@ function spotMode(cfg) {
   const owed = (s, t) => t !== IDX && cfg.accrued ? cfg.accrued(info[t], s) : 0;
   const percent = f => `${+(f * 100).toFixed(2)}%`;
   const price = (s, t) => s.history[t].at(-1);
+  // Some prices, such as exchange rates, are quoted with more decimals.
+  const digits = t => cfg.digits?.(info[t]);
+  const fmt = (t, v) => digits(t) ? "$" + v.toFixed(digits(t)) : money(v);
+  // Trading days in a turn: a week is 7 for a market that never closes.
+  const PER = cfg.per || 5;
   const units = n => Number(n.toFixed(4)).toLocaleString("en-US", { maximumFractionDigits: 4 });
   const clean = n => Math.floor(n / step + 1e-7) * step;
   const round = n => Number(n.toFixed(4));
@@ -73,17 +78,18 @@ function spotMode(cfg) {
       const left = round(own - n);
       if (left < step) delete s.holdings[t]; else s.holdings[t] = { shares: left, cost: h.cost, at: h.at };
     }
-    return { done: `${side === "buy" ? "Bought" : "Sold"} ${units(n)} ${t} at ${money(p)}`, price: p };
+    return { done: `${side === "buy" ? "Bought" : "Sold"} ${units(n)} ${t} at ${fmt(t, p)}`, price: p };
   }
 
   return {
     ...cfg,
-    spot: true, order, price, ids, names: t => info[t]?.name,
+    spot: true, order, price, fmt, ids, names: t => info[t]?.name,
+    chart: (t, s) => ({ ...cfg.chart?.(info[t], s), digits: digits(t) }),
     headlines: {
       market: cfg.market || [],
       named: cfg.assets.flatMap(a => (cfg.own?.(a) || []).map(([line, move]) => [line, move, a.t, a.name]))
     },
-    per: 5,
+    per: PER,
     parts: { [IDX]: cfg.assets.filter(a => a.t !== "USDX").map(a => a.t) },
     // How each price behaves, used to draw the years before the game began.
     shape: t => ({ name: info[t]?.name, ...cfg.shape(info[t]) }),
@@ -118,12 +124,12 @@ function spotMode(cfg) {
     count: s => Object.keys(s.holdings).length,
     list(s) { return [{ rows: ids.map(t => {
       const h = s.holdings[t];
-      return { id: t, tag: t, index: t === IDX, name: info[t].name, sub: (cfg.sub ? cfg.sub(info[t], s) : info[t].sector) + (h ? `. You own ${units(h.shares)}` : ""), price: money(price(s, t)), change: back(s.history[t]), spark: StockChart.spark(this, s, t, 5) };
+      return { id: t, tag: t, index: t === IDX, name: info[t].name, sub: (cfg.sub ? cfg.sub(info[t], s) : info[t].sector) + (h ? `. You own ${units(h.shares)}` : ""), price: fmt(t, price(s, t)), change: back(s.history[t]), spark: StockChart.spark(this, s, t, PER) };
     }) }]; },
     holdings(s) {
       return { head: ["Name", cfg.unitsName, "Average cost", "Price", "Value", "Gain or loss"], rows: Object.entries(s.holdings).map(([t, h]) => {
         const value = h.shares * (price(s, t) + owed(s, t)), diff = value - h.shares * h.cost;
-        return { id: t, at: h.at, name: info[t].name, cells: [units(h.shares), money(h.cost), money(price(s, t)), money(value), signed(diff)], diff };
+        return { id: t, at: h.at, name: info[t].name, cells: [units(h.shares), fmt(t, h.cost), fmt(t, price(s, t)), money(value), signed(diff)], diff };
       }) };
     },
     detail(s, t) {
@@ -132,16 +138,16 @@ function spotMode(cfg) {
       const note = (fee ? `, including ${percent(fee)} ${cfg.feeName || "fee"}` : "") + (extra ? ` and ${money(extra)} of interest each owed to the seller` : "");
       return {
         tag: t, index: t === IDX, title: a.name, sub: a.desc,
-        body: `${StockChart.block(this, s, t, a.name, 5)}
+        body: `${StockChart.block(this, s, t, a.name, PER)}
           ${cfg.facts && t !== IDX ? facts(cfg.facts(a, s, p)) : ""}
-          ${fee ? facts([["You can buy at", money(p * (1 + fee))], ["You can sell at", money(p * (1 - fee))]]) : ""}
+          ${fee ? facts([["You can buy at", fmt(t, p * (1 + fee))], ["You can sell at", fmt(t, p * (1 - fee))]]) : ""}
           ${cfg.report && t !== IDX ? cfg.report(t, s, p) : ""}
-          <p class="note">${h ? `You own ${units(h.shares)}, bought at ${money(h.cost)} each on average.` : "You do not own any yet."} Cash available: ${money(s.cash)}.</p>
+          <p class="note">${h ? `You own ${units(h.shares)}, bought at ${fmt(t, h.cost)} each on average.` : "You do not own any yet."} Cash available: ${money(s.cash)}.</p>
           ${orderForm({ label: `Number of ${cfg.unitsName.toLowerCase()}`, step, value: cfg.startQty || 1, canSell: !!h })}
           <details class="adv-only later"><summary>Set a price to trade at later</summary>
             <form id="laterForm" novalidate><label for="laterKind">What should happen?</label>
               <select id="laterKind"><option value="buy">Limit buy: buy if the price falls to my price or lower</option><option value="sell">Limit sell: sell if the price rises to my price or higher</option><option value="stop">Stop loss: sell if the price falls to my price or lower</option></select>
-              <div class="later-row"><label>Price ($)<input id="laterPrice" type="number" inputmode="decimal" min="0" step="any" value="${(p * .95).toFixed(p < 10 ? 3 : 2)}"></label><label>How many<input id="laterQty" type="number" inputmode="decimal" min="${step}" step="${step}" value="${cfg.startQty || 1}"></label></div>
+              <div class="later-row"><label>Price ($)<input id="laterPrice" type="number" inputmode="decimal" min="0" step="any" value="${(p * .95).toFixed(digits(t) || (p < 10 ? 3 : 2))}"></label><label>How many<input id="laterQty" type="number" inputmode="decimal" min="${step}" step="${step}" value="${cfg.startQty || 1}"></label></div>
               <button class="secondary" type="submit">Place waiting order</button></form>
             <p class="soft">The game checks your price each time a day passes. A stop loss sells at whatever the price is then, which can be lower than your price. <a href="https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders" target="_blank" rel="noopener">How real order types work</a></p></details>`,
         max: () => round(clean(s.cash / unit)),
@@ -172,7 +178,7 @@ function startMarket() {
       if (!d || !mode.valid(d)) return fresh();
       return { week: Math.max(1, Math.floor(num(d.week, 1))), cash: Number.isFinite(d.cash) ? d.cash : mode.start,
         worth: Array.isArray(d.worth) && d.worth.length ? d.worth.filter(Number.isFinite).slice(-1040) : [mode.start],
-        news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).map(t => t && typeof t === "object" ? { at: num(t.at), text: String(t.text), when: String(t.when), why: String(t.why || "").slice(0, 140), t: String(t.t || ""), price: num(t.price) } : String(t)).slice(0, 200),
+        news: (Array.isArray(d.news) ? d.news : []).map(String).slice(0, 30), trades: (Array.isArray(d.trades) ? d.trades : []).filter(t => typeof t === "string" || t?.text).map(t => typeof t === "string" ? t : { at: num(t.at), text: String(t.text), when: String(t.when || ""), why: String(t.why || "").slice(0, 140), t: String(t.t || ""), price: num(t.price) }).slice(0, 200),
         pending: (Array.isArray(d.pending) ? d.pending : []).filter(o => o && mode.ids?.includes(o.t) && ["buy", "sell", "stop"].includes(o.kind) && o.price > 0 && o.n > 0).map(o => ({ t: o.t, kind: o.kind, price: +o.price, n: +o.n, at: num(o.at) })).slice(0, 20),
         partial: d.partial && d.partial.d >= 1 && typeof d.partial.seed === "string" ? { d: Math.floor(d.partial.d), seed: d.partial.seed, bump: d.partial.bump || {} } : null,
         lastDay: /^\d{4}-\d{2}-\d{2}$/.test(d.lastDay) ? d.lastDay : "",
@@ -185,7 +191,7 @@ function startMarket() {
   }
 
   // Trading days in one turn. Crypto never closes, so its week has seven.
-  const DAYS = mode.id === "crypto" ? 7 : mode.per || 5;
+  const DAYS = mode.per || 5;
   let state = load(), current = null, toastTimer;
   const toast = text => { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); };
   const worth = () => state.cash + mode.value(state);
@@ -222,7 +228,7 @@ function startMarket() {
     }).join("") || '<li class="soft">Your orders will show up here, with the date and time.</li>';
     const waiting = state.pending || [];
     $("pendingPanel").hidden = !waiting.length;
-    $("pendingList").innerHTML = waiting.map((o, i) => `<li class="row"><span>${KINDS[o.kind]}: ${o.n} ${o.t} at ${money(o.price)}. Price now ${money(mode.price(state, o.t))}</span><button type="button" class="secondary" data-cancel="${i}">Cancel</button></li>`).join("");
+    $("pendingList").innerHTML = waiting.map((o, i) => `<li class="row"><span>${KINDS[o.kind]}: ${o.n} ${o.t} at ${mode.fmt(o.t, o.price)}. Price now ${mode.fmt(o.t, mode.price(state, o.t))}</span><button type="button" class="secondary" data-cancel="${i}">Cancel</button></li>`).join("");
     drawScore();
   }
 
@@ -300,7 +306,9 @@ function startMarket() {
       if (!(price > 0) || !(n > 0) || Math.abs(Math.round(n / step) * step - n) > 1e-7) return toast("Enter a price and a number.");
       if (kind !== "sell" && price >= now) return toast("Your price must be below the price now.");
       if (kind === "sell" && price <= now) return toast("Your price must be above the price now.");
-      if (kind !== "buy" && !state.holdings[asset]) return toast("You do not own any yet.");
+      const own = state.holdings[asset]?.shares || 0;
+      if (kind !== "buy" && !own) return toast("You do not own any yet.");
+      if (kind !== "buy" && n > own + 1e-9) return toast("You cannot sell more than you own.");
       if ((state.pending || []).length >= 20) return toast("You already have 20 waiting orders.");
       state.pending = [...(state.pending || []), { t: asset, kind, price, n, at: Date.now() }];
       save(); $("modal").close(); render(); toast("Waiting order placed. See it in Portfolio.");
@@ -340,6 +348,10 @@ function startMarket() {
   function drawCoach() {
     const tips = Coach.tips(mode, state);
     $("why").hidden = !report && !tips.length;
+    if ($("recap")) {
+      $("recap").hidden = !report;
+      if (report) $("recap").innerHTML = `<span class="${tone(report.total)}">${report.total > .005 ? `Your account went up ${money(report.total)}.` : report.total < -.005 ? `Your account went down ${money(-report.total)}.` : "Your account did not change."}</span><u>See why</u>`;
+    }
     $("why").innerHTML = (report ? `<h2>Why your money changed</h2><p>${report.total > .005 ? `Your account went up ${money(report.total)}.` : report.total < -.005 ? `Your account went down ${money(-report.total)}.` : "Your account did not change."}</p>
       <ul class="changes">${report.rows.map(r => line(esc(r.name), r.delta)).join("")}${report.other ? line("Interest, dividends, rent, bills and closed positions", report.other) : ""}${report.fees ? line("Trading costs from your earlier trades", -report.fees) : ""}</ul>
       ${report.news.length ? `<p class="soft">News that touched what you own:</p><ul>${report.news.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
@@ -432,6 +444,8 @@ function startMarket() {
       else report = Coach.change(mode, state, was);
     }
     save(); render();
+    if (fills.length) toast(fills[0]);
+    fills = [];
     if (days.length) missions();
   }
 
@@ -508,6 +522,7 @@ function startMarket() {
   $("weekBtn").insertAdjacentHTML("beforebegin", `<button class="primary" id="dayBtn">${icon("next")}Next day</button>`);
   $("weekBtn").className = "secondary";
   $("weekBtn").textContent = `Next ${period}`;
+  $("resetBtn").setAttribute("aria-label", "Start over");
   $("dayBtn").addEventListener("click", () => advance(0));
   if (Challenge.code) { $("dayBtn").hidden = true; $("weekBtn").className = "primary"; }
   $("monthBtn").textContent = `Skip ${mode.skip || 4} ${period}s`;
@@ -563,10 +578,19 @@ function startMarket() {
     $("market").insertAdjacentHTML("afterbegin", `<section class="panel challenge"><h2>Class challenge</h2><p>Code: <b class="noT">${Challenge.code}</b></p><p>Everyone with this code gets the same prices and news. Play to ${period} ${Challenge.END}, then compare account values.</p><p id="challengeResult" aria-live="polite"></p><p><a href="market.html?m=${mode.id}">Leave the challenge</a></p></section>`);
     $("resetBtn").hidden = true;
   }
-  $("listHint").insertAdjacentHTML("beforebegin", `<p class="index-help"><b>${mode.fund[1]}</b><span>${mode.fund[2]}</span></p>`);
+  $("listHint").insertAdjacentHTML("beforebegin", `<details class="index-help"${state.week === 1 && !state.partial && matchMedia("(min-width:761px)").matches ? " open" : ""}><summary>${mode.fund[1]}</summary><p>${mode.fund[2]}</p></details>`);
   $("market").insertAdjacentHTML("afterbegin", '<div id="tzAsk"></div>');
   $("portfolio").insertAdjacentHTML("beforeend", '<div id="tzLine"></div>');
   // The question sits at the top of the market until answered; after that the setting lives in Portfolio.
+  // Prices come first. News and the money report sit beside them, help and missions underneath.
+  const cols = $("market").querySelector(".market-cols"), side = document.createElement("div"), headlines = $("news").closest(".panel");
+  side.className = "side";
+  side.append($("why"), $("freshNews"), headlines);
+  cols.append(side);
+  cols.after(...["how:not(.missions):not(.rules)", "missions", "rules"].map(c => $("market").querySelector(`.${c}`)).filter(Boolean));
+  // On a narrow screen the report is below the prices, so a short line points to it.
+  cols.insertAdjacentHTML("beforebegin", '<button type="button" class="recap" id="recap" hidden></button>');
+  $("recap").addEventListener("click", () => $("why").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
   const zones = () => {
     const asked = !!localStorage.getItem("venturelab-tz");
     $("tzAsk").innerHTML = "";

@@ -62,5 +62,11 @@
     $("reportWho").textContent = $("certName").value.trim();
     document.body.classList.add("print-report"); print();
   });
+  // The two answers are kept, so they are still there next time and on other devices.
+  const answers = read("report") || {}, boxes = { wentWell: $("wentWell"), changeNext: $("changeNext") };
+  Object.entries(boxes).forEach(([key, box]) => {
+    box.value = String(answers[key] || "").slice(0, 600);
+    box.addEventListener("input", () => { try { localStorage.setItem("venturelab-report", JSON.stringify({ wentWell: boxes.wentWell.value, changeNext: boxes.changeNext.value })); } catch {} });
+  });
   addEventListener("afterprint", () => document.body.classList.remove("print-report"));
 })();

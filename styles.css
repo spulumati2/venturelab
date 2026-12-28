@@ -370,3 +370,5 @@ summary{min-height:44px;line-height:24px;padding-block:10px}.how.panel{padding-b
 .reflect label{display:block;margin:12px 0 4px}.print-only{display:none}
 @media print{body.print-report .page>*{display:none!important}body.print-report .page>#report{display:block!important;border:0;box-shadow:none;background:#fff;color:#000;padding:0}body.print-report,body.print-report .page{background:#fff;color:#000;max-width:none;margin:0;padding:0}
 body.print-report .no-print{display:none}body.print-report .print-only{display:block}body.print-report .reflect textarea{border-color:#999;background:#fff;color:#000}}
+/* Pages without a top bar show the account button in the corner. */
+.page>.account-btn{float:right}

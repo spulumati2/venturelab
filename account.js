@@ -4,18 +4,25 @@
   const URL_ = window.VENTURELAB_AI_URL;
   if (!URL_ || !window.crypto?.subtle) return;
   const api = new URL("account", URL_).href;
-  const GAMES = ["venturelab-save", "venturelab-basics", ..."stocks bonds crypto fx property derivatives".split(" ").map(m => "venturelab-" + m)];
+  const GAMES = ["venturelab-save", "venturelab-basics", ..."stocks bonds crypto fx property derivatives".split(" ").map(m => "venturelab-" + m), "venturelab-report"];
+  const SETTINGS = ["venturelab-level", "venturelab-tz", "venturelab-lang", "venturelab-theme"];
   const SESSION = "venturelab-account";
   const store = {
     get: k => { try { return localStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }
   };
-  const snapshot = () => { const out = {}; GAMES.forEach(k => { const v = store.get(k); if (v !== null) out[k] = v; }); return JSON.stringify(out); };
+  // Class challenge games and finished tutorials have their own names, so they are found by their start.
+  const isClass = k => /^venturelab-class-[\w-]+$/.test(k), isTour = k => /^venturelab-tour-[\w-]+$/.test(k);
+  const stored = () => { try { return Object.keys(localStorage).sort(); } catch { return []; } };
+  // `play` is what someone did in the game. Settings are saved too, but never cause a question.
+  const playKeys = () => [...GAMES, ...stored().filter(isClass)];
+  const pack = keys => { const out = {}; keys.forEach(k => { const v = store.get(k); if (v !== null) out[k] = v; }); return JSON.stringify(out); };
+  const snapshot = () => pack([...playKeys(), ...SETTINGS, ...stored().filter(isTour)]);
   const mark = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return `${text.length}:${h >>> 0}`; };
   const session = () => { try { const s = JSON.parse(store.get(SESSION)); return s?.token ? s : null; } catch { return null; } };
   const keep = s => store.set(SESSION, s && JSON.stringify(s));
   // Taken before the page's own scripts run, so opening a page does not look like playing.
-  const atLoad = snapshot();
+  const atLoad = pack(playKeys());
   const say = s => (window.T ? window.T(s) : s);
   const hidden = location.protocol === "file:";
 
@@ -36,28 +43,34 @@
   function apply(data, version) {
     let saved; try { saved = JSON.parse(data); } catch { return; }
     stopped = true;
-    GAMES.forEach(k => store.set(k, typeof saved[k] === "string" ? saved[k] : null));
-    keep({ ...session(), version, mark: mark(snapshot()) });
+    new Set([...playKeys(), ...Object.keys(saved).filter(isClass)]).forEach(k => store.set(k, typeof saved[k] === "string" ? saved[k] : null));
+    // A setting the account has never saved stays as it is on this device.
+    Object.keys(saved).filter(k => SETTINGS.includes(k) || isTour(k)).forEach(k => { if (typeof saved[k] === "string") store.set(k, saved[k]); });
+    keep({ ...session(), version, ...marks() });
     location.reload();
   }
+  const marks = () => ({ mark: mark(snapshot()), play: mark(pack(playKeys())) });
+  // Sessions from before this change only have `mark`, which covered the games alone.
+  const played = (s, now) => mark(now) !== (s.play ?? s.mark);
   function expired() { keep(null); draw(); note("Please log in again."); }
   function otherDevice(data, version) {
     if (confirm(say("You played on another device. Use that progress? Choose Cancel to keep the progress on this device."))) return apply(data, version);
-    keep({ ...session(), version, mark: "" });
+    keep({ ...session(), version, mark: "", play: "" });
   }
 
   async function push() {
     const s = session();
     if (!s || stopped) return true;
     if (busy) return busy;
-    const data = snapshot(), now = mark(data);
+    const data = snapshot(), now = mark(data), play = mark(pack(playKeys()));
     if (now === s.mark) return true;
     busy = (async () => {
       try {
         const out = await call({ action: "save", token: s.token, version: s.version, data });
-        if (out.status === 200) { keep({ ...session(), version: out.version, mark: now, at: Date.now() }); return true; }
+        if (out.status === 200) { keep({ ...session(), version: out.version, mark: now, play, at: Date.now() }); return true; }
         if (out.status === 401) expired();
-        if (out.status === 409) otherDevice(out.data, out.version);
+        // Only a setting changed here, so there is nothing to lose by taking the newer progress.
+        if (out.status === 409) played(session(), pack(playKeys())) ? otherDevice(out.data, out.version) : apply(out.data, out.version);
         return false;
       } catch { return false; }
     })().finally(() => busy = null);
@@ -72,7 +85,7 @@
       if (out.status === 401) return expired();
       if (out.status !== 200) return;
       if (out.version === s.version) return void push();
-      const unsaved = mark(first ? atLoad : snapshot()) !== s.mark;
+      const unsaved = played(s, first ? atLoad : pack(playKeys()));
       unsaved ? otherDevice(out.data, out.version) : apply(out.data, out.version);
     } catch {}
   }
@@ -109,7 +122,7 @@
   const tabs = on => `<div class="ranges account-tabs" role="group">${[["login", "Log in"], ["signup", "Create account"], ["reset", "Forgot password"]].map(([v, t]) => `<button type="button" data-acc="${v}" class="${on === v ? "on" : ""}" aria-pressed="${on === v}">${t}</button>`).join("")}</div>`;
   const screens = {
     login: () => `${tabs("login")}<form>${nameField}${passField("Password", "current-password")}<p class="note">Logging in replaces the progress on this device with your account's progress.</p><p class="account-error" role="alert"></p><button class="primary" type="submit">Log in</button></form>`,
-    signup: () => `${tabs("signup")}<form>${nameField}<p class="soft account-hint">Letters, numbers and _ only. Do not use your real name.</p>${passField("Password (8 or more characters)", "new-password")}<p class="note">Your progress on this device is saved to the new account. We keep only your username, a scrambled password and your game progress. <a href="privacy.html">Privacy</a></p><p class="account-error" role="alert"></p><button class="primary" type="submit">Create account</button></form>`,
+    signup: () => `${tabs("signup")}<form>${nameField}<p class="soft account-hint">Letters, numbers and _ only. Do not use your real name.</p>${passField("Password (8 or more characters)", "new-password")}<p class="note">Your progress on this device is saved to the new account. We keep only your username, a scrambled password, your game progress and your settings. <a href="privacy.html">Privacy</a></p><p class="account-error" role="alert"></p><button class="primary" type="submit">Create account</button></form>`,
     reset: () => `${tabs("reset")}<form>${nameField}${field("accCode", "Recovery code", "text", 'autocomplete="off" autocapitalize="none" spellcheck="false"')}${passField("New password", "new-password")}<p class="account-error" role="alert"></p><button class="primary" type="submit">Set new password</button></form>`,
     code: code => `<p>Write this recovery code down and keep it somewhere safe. It is the only way back in if you forget your password, and it is shown once.</p><p class="recovery noT">${code}</p><div class="account-actions"><button class="secondary" type="button" data-acc="copy">Copy code</button><button class="secondary" type="button" data-acc="download">Download as a file</button></div><button class="primary" type="button" data-acc="done">I saved it</button>`,
     me: () => `<p class="soft">Your progress saves to this account while you play.</p><p class="account-error" role="alert"></p><div class="account-actions"><button class="primary" type="button" data-acc="save">Save now</button><button class="secondary" type="button" data-acc="logout">Log out</button></div><details class="account-delete"><summary>Get a new recovery code</summary><p>Use this if you lost your code. The old one stops working.</p><form data-form="code">${passField("Password", "current-password")}<button class="secondary" type="submit">Make a new code</button></form></details><details class="account-delete"><summary>Delete account</summary><p>This removes your username and saved progress from the server. Progress on this device stays.</p><form>${passField("Password", "current-password")}<button class="ghost danger" type="submit">Delete my account</button></form></details>`
@@ -149,11 +162,11 @@
       }
       const name = value("accName").trim();
       if (!/^[A-Za-z0-9_]{3,20}$/.test(name) || (name.match(/\d/g) || []).length >= 7) return fail({ error: "name" });
-      const data = snapshot();
+      const data = snapshot(), sent = mark(data), sentPlay = mark(pack(playKeys()));
       const out = await call({ action: view, name, key: await scramble(name, password), code: value("accCode"), data: view === "signup" ? data : undefined });
       if (out.status !== 200) return fail(out);
       const empty = view !== "signup" && out.data === "{}";
-      keep({ name: out.name, token: out.token, version: out.version, mark: view === "signup" ? mark(data) : empty ? "" : mark(snapshot()), at: Date.now() });
+      keep({ name: out.name, token: out.token, version: out.version, ...(view === "signup" ? { mark: sent, play: sentPlay } : empty ? { mark: "", play: "" } : marks()), at: Date.now() });
       draw();
       const finish = () => view === "signup" || empty ? (box.close(), note("Saved."), push()) : apply(out.data, out.version);
       if (out.code) { const after = view === "signup" || empty; show("code", out.code); box.dataset.after = after ? "stay" : "load"; box.load = () => after ? (box.close(), note("Account created."), push()) : apply(out.data, out.version); }
@@ -182,7 +195,7 @@
       const s = session(); stopped = true;
       if (s) await call({ action: "logout", token: s.token }).catch(() => {});
       // Clear this device so the next person on a shared computer starts fresh.
-      keep(null); GAMES.forEach(k => store.set(k, null)); location.reload();
+      keep(null); playKeys().forEach(k => store.set(k, null)); location.reload();
     }
   }
 

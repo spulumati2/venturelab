@@ -97,6 +97,20 @@ const Coach = (() => {
     return out.slice(0, 2);
   }
 
+  // One thing that went well and one thing to try next. Judges habits, not luck.
+  function recap(mode, s) {
+    const p = held(mode, s), own = p.filter(x => !x.index), risky = mode.id === "crypto" || mode.id === "derivatives";
+    const good = own.length >= 3 ? `You own ${own.length} different things, so one bad headline hurts less.`
+      : p.some(x => x.index) ? "You own the index fund, so one company cannot sink you."
+      : s.stayed ? "You kept what you owned after a drop."
+      : s.passed?.length ? "You have been passing quizzes." : "";
+    const next = !p.length ? (risky ? "Read a lesson first, then try a very small amount." : "Buy something small and watch it for a few turns.")
+      : own.length === 1 && p.length === 1 && !risky ? "Add a second thing that is different from the first."
+      : (s.passed?.length || 0) < mode.lessons.length ? "Pass the next quiz in Lessons."
+      : "Write down why before your next order, then check back later.";
+    return [good, next];
+  }
+
   // Warren Buffett's ideas in our own words. [rule, what it means, where it comes from, link]
   const LETTERS = "https://www.berkshirehathaway.com/letters/";
   const RULES = [
@@ -108,5 +122,5 @@ const Coach = (() => {
     ["Index funds work for most people", "He said most people do well owning a low-cost fund that holds many companies.", "2013 letter", LETTERS + "2013ltr.pdf"]
   ];
 
-  return { MISSIONS, RULES, award, check, before, change, after, tips };
+  return { MISSIONS, RULES, award, check, before, change, after, tips, recap };
 })();

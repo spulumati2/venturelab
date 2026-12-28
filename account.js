@@ -4,7 +4,7 @@
   const URL_ = window.VENTURELAB_AI_URL;
   if (!URL_ || !window.crypto?.subtle) return;
   const api = new URL("account", URL_).href;
-  const GAMES = ["venturelab-save", "venturelab-basics", ..."stocks bonds crypto fx property derivatives".split(" ").map(m => "venturelab-" + m), "venturelab-report"];
+  const GAMES = ["venturelab-save", "venturelab-basics", "venturelab-paycheck", ..."stocks bonds crypto fx property derivatives".split(" ").map(m => "venturelab-" + m), "venturelab-report"];
   const SETTINGS = ["venturelab-level", "venturelab-tz", "venturelab-lang", "venturelab-theme"];
   const SESSION = "venturelab-account";
   const store = {

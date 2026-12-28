@@ -13,7 +13,7 @@
     if (box.dataset.words) return;
     box.dataset.words = "1";
     const list = await load(), used = new Set();
-    box.querySelectorAll("p").forEach(p => list.forEach(term => {
+    box.querySelectorAll("p:not(#tradePreview)").forEach(p => list.forEach(term => {
       if (used.has(term.word)) return;
       for (const node of [...p.childNodes]) {
         if (node.nodeType !== 3) continue;
@@ -29,6 +29,16 @@
       }
     }));
   }
+
+  window.Words = { mark };
+  // Explanations outside the lessons. They are redrawn often, so look again when the page changes.
+  const PLACES = "#why, #dialogContent, #score, #game .panel";
+  let wait;
+  new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(() => document.querySelectorAll(PLACES).forEach(box => {
+    if (box.querySelector(".word")) return;
+    delete box.dataset.words;
+    if (box.querySelector("p")) mark(box);
+  }), 150); }).observe(document.documentElement, { childList: true, subtree: true });
 
   document.addEventListener("toggle", e => { if (e.target.open && e.target.matches(".lesson details, .rules")) mark(e.target); }, true);
   document.addEventListener("click", e => {

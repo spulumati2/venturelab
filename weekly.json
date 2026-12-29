@@ -1,5 +1,5 @@
 {
- "week": "2026-12-28",
+ "week": "2026-12-29",
  "rates": {
   "date": "2026-12-28",
   "y2": 4.85,
@@ -8,60 +8,60 @@
  "markets": {
   "stocks": [
    {
-    "text": "Workers at Carewell vote to strike",
+    "text": "Harbor Trust wins a long court case",
     "moves": {
-     "CARE": -0.03
+     "HRBR": 0.03
     }
    }
   ],
   "bonds": [
    {
-    "text": "Carewell cuts spending to protect its cash",
+    "text": "Trendline skips its yearly forecast",
     "moves": {
-     "CARE": -0.001
+     "TRND": 0.002
     }
    }
   ],
   "crypto": [
    {
-    "text": "Developers flock to build on PupCoin",
+    "text": "More people open wallets to hold Blokcoin",
     "moves": {
-     "PUP": 0.035
+     "BLOK": 0.03
     }
    }
   ],
   "fx": [
    {
-    "text": "Norvia finds it sold more fish and timber abroad",
+    "text": "Spring rain helps wheat fields",
     "moves": {
-     "NOK": 0.01
+     "WHT": -0.025
     }
    }
   ],
   "property": [
    {
-    "text": "A new bus route now stops by Birch Lane house",
+    "text": "Several similar places near Canal Road duplex sit unsold",
     "moves": {
-     "HOU": 0.008
+     "DUP": -0.01
     }
    }
   ],
   "derivatives": [
    {
-    "text": "Dry soil threatens the wheat crop",
+    "text": "A new rival takes customers from Calder Chips",
     "moves": {
-     "WHT": 0.04
+     "CLDR": -0.025
     }
    }
   ]
  },
  "startups": [
   {
-   "name": "Bright Network",
-   "sector": "Fintech",
-   "ask": 575000,
-   "valuation": 4600000,
-   "pick": 255
+   "name": "Summit Systems",
+   "sector": "Climate",
+   "ask": 750000,
+   "valuation": 6750000,
+   "pick": 256
   }
  ]
 }

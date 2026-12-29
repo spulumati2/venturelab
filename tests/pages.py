@@ -60,6 +60,8 @@ with sync_playwright() as p:
     page = c.new_page()
     page.on("dialog", lambda d: d.accept())
     page.goto(base + "market.html?m=stocks")
+    # Today's news saves the game when it arrives, so let that happen before editing the save.
+    page.wait_for_function("JSON.parse(localStorage.getItem('venturelab-stocks'))?.weekly === Clock.today()")
     page.evaluate("const s=JSON.parse(localStorage.getItem('venturelab-stocks'));s.done=['fund'];s.passed=[0];localStorage.setItem('venturelab-stocks',JSON.stringify(s))")
     page.reload()
     page.click("#resetBtn")

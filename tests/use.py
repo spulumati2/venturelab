@@ -75,7 +75,7 @@ with sync_playwright() as p:
     check(page.evaluate("Weekly.get().then(d => ['stocks','bonds','crypto','fx','property','derivatives'].every(m => d.markets[m].length) && d.startups.length === 1)"), "every market gets news")
 
     # Weekends move prices too.
-    page.evaluate("const s = JSON.parse(localStorage.getItem('venturelab-stocks')); s.lastDay = new Date(Date.now() - 8 * 864e5).toISOString().slice(0, 10); localStorage.setItem('venturelab-stocks', JSON.stringify(s))")
+    page.evaluate("const s = JSON.parse(localStorage.getItem('venturelab-stocks')); s.lastDay = new Date(Date.parse(Clock.today() + 'T12:00:00Z') - 8 * 864e5).toISOString().slice(0, 10); localStorage.setItem('venturelab-stocks', JSON.stringify(s))")
     days = "(() => { const s = JSON.parse(localStorage.getItem('venturelab-stocks')); return (s.week - 1) * 5 + (s.partial?.d || 0) })()"
     before = page.evaluate(days)
     page.reload()

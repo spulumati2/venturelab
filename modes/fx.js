@@ -31,6 +31,14 @@
     market: MOVES,
     fee: a => INTEREST[a.t] ? .001 : .003, feeName: "trading spread",
     facts: a => [INTEREST[a.t] ? ["Interest it earns each year", +(INTEREST[a.t] * 100).toFixed(1) + "%"] : ["Storage cost each year", +(STORAGE[a.t] * 100).toFixed(1) + "%"]],
+    stats(a, s, t) {
+      const d = Extras.day(this, s, t, 5), currency = a.sector === "Currency", price = v => currency ? "$" + v.toFixed(4) : Kit.money(v);
+      const rows = [["Previous close", price(d.prev)], ["Open", price(d.open)], ["Day range", `${price(d.low)} to ${price(d.high)}`]];
+      if (currency) rows.unshift(["Pair", `${t}/USD`]);
+      if (currency) rows.push(["Spread in pips", Extras.count(d.last * .002 / .0001)]);
+      else if (a.sector === "Commodity") rows.push(["Usually traded as", "Futures contracts"]);
+      return Extras.box("Key numbers", rows, currency ? "In forex, a limit sell above your price is often called take profit. A stop loss sells if the price falls to your level. Both are under Advanced." : a.sector === "Commodity" ? "Here you buy the goods themselves to keep it simple. Real traders mostly use futures, which have an end date. Try them in Options and futures." : "");
+    },
     after(s, now, next) {
       let net = 0;
       Object.entries(s.holdings).forEach(([t, h]) => { if (t !== "FXC") net += h.shares * next[t] * (INTEREST[t] || -STORAGE[t]) / 52; });

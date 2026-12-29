@@ -71,6 +71,16 @@ MODES.stocks = spotMode({
   market: MARKET_NEWS, own: () => NEWS,
   shape: a => ({ vol: (a?.vol || .02) * .7, drift: .0009, market: MARKET_NEWS, own: NEWS }),
   report: companyCard,
+  stats(a, s, t) {
+    const d = Extras.day(this, s, t, 5), rows = [["Previous close", Kit.money(d.prev)], ["Open", Kit.money(d.open)], ["Day range", `${Kit.money(d.low)} to ${Kit.money(d.high)}`]];
+    const shares = typeof Report !== "undefined" && Report.shares(t);
+    if (shares) {
+      const normal = shares * .006, b = Extras.beta(s.history[t], s.history.VLX);
+      rows.push(["Volume today", Extras.count(normal * d.busy)], ["Market cap", "$" + Extras.count(shares * d.last)], ["Average volume", Extras.count(normal * 1.3), true]);
+      if (b !== null) rows.push(["Beta", b.toFixed(2), true]);
+    }
+    return Extras.box("Key numbers", rows);
+  },
   after(s) {
     if (s.week % 13) return [];
     let paid = 0;

@@ -70,6 +70,25 @@ with sync_playwright() as p:
         check(page.locator("#freshList .impact b").count() > 0, f"{market}: today's news shows the price change")
     check(not errors, f"no errors {errors}")
 
+    # The extra numbers real trading screens show.
+    page, errors = open_page()
+    for market, asset, word in [("stocks", "PXL", "Market cap"), ("crypto", "BLOK", "All-time high"), ("fx", "NOK", "Spread in pips"), ("property", "STU", "Value and rent over time"), ("derivatives", "OIL", "Open interest"), ("derivatives", "PXL", "Option chain")]:
+        page.goto(BASE + f"market.html?m={market}&lang=en")
+        page.click(f'#quotes [data-asset="{asset}"]')
+        check(word in page.inner_text("#dialogContent"), f"{market} {asset}: shows {word.lower()}")
+    page.locator('.chain [data-opt="cell"]').first.click()
+    check(page.locator(".chain button.on").count() == 1, "tapping the chain picks that contract")
+    page.goto(BASE + "market.html?m=stocks&lang=en")
+    page.click('#quotes [data-asset="PXL"]')
+    page.locator(".stats .word").first.click()
+    check(page.locator(".stats .meaning").count() == 1, "tapping a number's name explains it")
+    page.goto(BASE + "market.html?m=bonds&lang=en")
+    page.click(".compare-box summary")
+    page.click('[data-sort="yield"]')
+    yields = [float(x.strip("%")) for x in page.locator('.compare-box td[data-label="Yield"]').all_inner_texts()]
+    check(len(yields) == 6 and yields == sorted(yields, reverse=True), "bonds can be compared and sorted")
+    check(not errors, f"no errors in the extra numbers {errors}")
+
     # The paycheck game, start to finish.
     page, errors = open_page()
     page.goto(BASE + "paycheck.html?lang=en")

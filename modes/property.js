@@ -38,6 +38,16 @@
     return news;
   }
 
+  // What it was worth, and would have rented for, in past years.
+  function history(s, t) {
+    const h = s.history[t], a = info[t];
+    const rows = [5, 3, 1, 0].filter(y => h.length > y * 12).map(y => {
+      const value = h[h.length - 1 - y * 12];
+      return `<tr><td>${y ? `${y} year${y > 1 ? "s" : ""} ago` : "Today"}</td><td>${money(value)}</td><td>${money(a.rent * Math.pow(value / a.price, .6))}</td></tr>`;
+    });
+    return `<section class="report"><h3>Value and rent over time</h3><table class="ladder"><thead><tr><th scope="col">When</th><th scope="col">Value</th><th scope="col">Rent a month</th></tr></thead><tbody>${rows.join("")}</tbody></table></section>`;
+  }
+
   MODES.property = {
     fund: ["CITY", "What is the city price index?", "An index is an average. This one shows how home and shop prices across the made-up city are doing. You cannot buy it. It is there so you can compare your properties with the rest of the city."], id: "property", title: "Real estate", start: 300000, period: "month", skip: 6, benchName: "City price index", heldLabel: "Your equity",
     per: 21, parts: { CITY: list.map(a => a.t) },
@@ -113,7 +123,9 @@
         tag: t, title: a.name, sub: a.desc,
         body: `${StockChart.block(this, s, t, a.name, 21)}
           ${facts([["Rent each month", money(r)], ["Property tax, insurance and upkeep", money(r * UPKEEP)], ["Mortgage rate today", pctText(s.rate)], ["Loan payment each month", money(payment(p * (1 - DOWN), s.rate))], ["Rental yield after upkeep", (r * (1 - UPKEEP) * 1200 / p).toFixed(1) + "%"], ["Monthly cash flow with a loan", signed(loanFlow)]])}
-          ${buttons}`,
+          ${buttons}
+          ${history(s, t)}
+          ${Extras.box("Before you buy", [["Chance of losing the tenant", a.sector === "Retail" ? "5 in 100 months" : "3 in 100 months"], ["Chance it stays empty", "45 in 100"], ["Time to sell", "About 1 month"]], "")}`,
         preview: () => o ? "" : `Buying costs include a 3% fee. ${s.cash >= downNeed ? `With a loan you would have ${money(s.cash - downNeed)} left.` : "You do not have enough cash for a loan."} ${s.cash >= cashNeed ? `Paying in full would leave ${money(s.cash - cashNeed)}.` : "You do not have enough cash to pay in full."}`,
         trade(side) {
           if (side === "sell" || side === "cancel") {

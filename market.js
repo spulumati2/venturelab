@@ -141,6 +141,7 @@ function spotMode(cfg) {
         tag: t, index: t === IDX, title: a.name, sub: a.desc,
         body: `${StockChart.block(this, s, t, a.name, PER)}
           ${cfg.facts && t !== IDX ? facts(cfg.facts(a, s, p)) : ""}
+          ${cfg.stats ? cfg.stats.call(this, a || { t }, s, t) : ""}
           ${fee ? facts([["You can buy at", fmt(t, p * (1 + fee))], ["You can sell at", fmt(t, p * (1 - fee))]]) : ""}
           ${cfg.report && t !== IDX ? cfg.report(t, s, p) : ""}
           <p class="note">${h ? `You own ${units(h.shares)}, bought at ${fmt(t, h.cost)} each on average.` : "You do not own any yet."} Cash available: ${money(s.cash)}.</p>
@@ -205,6 +206,11 @@ function startMarket() {
   const worth = () => state.cash + mode.value(state);
   const save = () => { try { state.total = worth(); localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast("This browser is blocking saves."); } };
 
+  // Bonds also get a table to line them up side by side.
+  if (mode.compare) {
+    $("quotes").closest(".panel").insertAdjacentHTML("afterend", '<details class="panel compare-box"><summary>Compare all bonds</summary><div id="compare"></div></details>');
+    $("market").addEventListener("click", e => { const b = e.target.closest("[data-sort]"); if (!b) return; mode.sortBy(b.dataset.sort); $("compare").innerHTML = mode.compare(state); $("compare").querySelector(`[data-sort="${b.dataset.sort}"]`).focus({ preventScroll: true }); });
+  }
   function drawMarket() {
     $("quotes").innerHTML = mode.list(state).map(group => `${group.title ? `<li class="group">${group.title}</li>` : ""}${group.rows.map(r =>
       `<li><button data-asset="${r.id}"><span class="ticker ${r.index ? "index" : ""}">${r.tag}</span><span class="who"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span>${r.spark || ""}<span class="quote"><b>${r.price}</b><small class="${tone(r.change)}">${pct(r.change)}</small></span></button></li>`).join("")}`).join("");
@@ -212,6 +218,7 @@ function startMarket() {
     const latest = [...new Set([...(state.breaking || []), ...(state.fresh || [])])];
     $("freshNews").hidden = !latest.length;
     $("freshList").innerHTML = latest.map(item).join("");
+    $("compare") && ($("compare").innerHTML = mode.compare(state));
     $("news").innerHTML = state.news.map(item).join("") || `<li class="soft">Move forward a ${period} to get headlines.</li>`;
   }
 
@@ -308,6 +315,9 @@ function startMarket() {
     const d = mode.detail(state, asset);
     current = { asset, d };
     open(`<div class="card-top"><span class="ticker ${d.index ? "index" : ""}">${d.tag}</span><div><h2 id="modalTitle">${esc(d.title)}</h2><span>${esc(d.sub)}</span></div></div>${d.body}`);
+    // A wide option chain starts with the strike prices in the middle.
+    const wide = $("dialogContent").querySelector(".chain-wrap");
+    if (wide) wide.scrollLeft = (wide.scrollWidth - wide.clientWidth) / 2;
     if (asset === mode.fund[0]) $("modalTitle").closest(".card-top").insertAdjacentHTML("afterend", `<p class="note">${mode.fund[2]}</p>`);
     $("laterForm")?.addEventListener("submit", e => {
       e.preventDefault();

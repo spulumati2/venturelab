@@ -16,5 +16,5 @@ const Report = (() => {
     const eps = eps0 * size, profit = eps * shares, sales = Math.abs(eps0 * shares / margin) * size;
     return { sales, profit, eps, debt, cash, dividend, change: quarter ? size / last - 1 : null, next: 13 - (week - 1) % 13 };
   }
-  return { company };
+  return { company, shares: t => BASE[t]?.[0] * 1e6 };
 })();

@@ -3,7 +3,7 @@ const fs=require('fs'),vm=require('vm'),path=require('path');
 process.chdir(path.join(__dirname,'..'));
 let failed=0;
 const ctx={matchMedia:()=>({matches:false}),Math,console:{log:t=>{if(String(t).startsWith('FAIL'))failed++;console.log(t)}}}; vm.createContext(ctx);
-const src=['market.js','stockchart.js',...['stocks','bonds','crypto','fx','property','derivatives'].map(m=>`modes/${m}.js`)].map(f=>fs.readFileSync(f,'utf8')).join('\n');
+const src=['market.js','stockchart.js','extras.js',...['stocks','bonds','crypto','fx','property','derivatives'].map(m=>`modes/${m}.js`)].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 vm.runInContext(src+`
 
 const ok=(c,t)=>console.log((c?'pass ':'FAIL ')+t);

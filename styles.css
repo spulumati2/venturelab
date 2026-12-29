@@ -438,3 +438,18 @@ main.page{position:relative}
 @media(max-width:420px){.mode-switch .short{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.topbar{flex-wrap:nowrap}.topbar>div:first-child{flex:1 1 0;min-width:0}.top-actions{flex:none}.topbar h1{font-size:1.05rem;overflow-wrap:normal}}
 /* What each headline did to the price. */
 .impact{white-space:nowrap}.impact b{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);font-size:.85rem;font-variant-numeric:tabular-nums}
+/* Tables real trading screens use: option chain, order book, value history. */
+.stats dt .word{text-align:left}.stats .meaning{font:400 .9rem/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+.stats dd{font-size:1.05rem}
+.ladder,.chain{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}
+.ladder th,.chain th{font-weight:600;font-size:.78rem;color:var(--soft);padding:6px;border-bottom:1.5px solid var(--ink)}
+.ladder td,.ladder th{text-align:right;padding:7px 6px}.ladder td{border-bottom:1px solid var(--line)}.ladder td:first-child,.ladder th:first-child{text-align:left}
+.ladder tr.up td:last-child{color:var(--good)}.ladder tr.down td:last-child{color:var(--bad)}
+.chain-wrap{overflow-x:auto}
+.chain td{text-align:center;padding:4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.chain tbody th{font-size:.9rem;color:var(--ink);background:var(--tint);text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.chain button{width:100%;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 6px;font:inherit;cursor:pointer}
+.chain button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chain .adv-cell{display:none}html.adv .chain .adv-cell{display:table-cell}
+.compare-box summary{font-weight:650;cursor:pointer}.compare-box .table{margin-top:4px}
+.deal{margin:0 0 14px}.deal summary{font-weight:650;cursor:pointer}

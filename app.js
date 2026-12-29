@@ -214,7 +214,13 @@ function showPitch(id, amount) {
     : `<form id="investForm" novalidate><label for="investAmount">How much will you invest? $10,000 to ${money(max)}</label><div class="invest-row"><input id="investAmount" type="number" inputmode="numeric" min="10000" max="${max}" step="any" value="${clamp(amount || max, 10000, max)}"><button class="primary" type="submit">Invest</button></div><label class="why-note">Why this company? (optional, no personal details)<input id="whyNote" maxlength="140" autocomplete="off"></label><p class="soft" id="ownershipPreview"></p></form>`;
   openModal(`<div class="card-top">${monogram(s)}<div><h2 id="modalTitle">${esc(s.name)}</h2><span>${esc(s.sector)}, ${esc(s.stage.toLowerCase())}</span></div></div>
     <p>${esc(s.desc)} ${esc(s.traction)}. ${esc(s.team)}.</p>
-    <dl class="terms"><div><dt>Raising</dt><dd>${fmt(s.ask)}</dd></div><div><dt>Value before investment</dt><dd>${fmt(s.valuation)}</dd></div></dl>
+    <dl class="terms"><div><dt>Raising</dt><dd>${fmt(s.ask)}</dd></div><div><dt>Value before investment</dt><dd>${fmt(s.valuation)}</dd></div><div><dt>Smallest check</dt><dd>$10,000</dd></div><div><dt>Deal type</dt><dd>SAFE</dd></div><div><dt>Valuation cap</dt><dd>${fmt(s.valuation)}</dd></div><div><dt>Deadline</dt><dd>None here</dd></div></dl>
+    <details class="deal"><summary>What these terms mean, and the risks</summary>
+      <p><b>Raising</b> is the goal for this round. Real raises also set a lowest amount, and if they miss it, you get your money back.</p>
+      <p><b>SAFE</b> means you pay now and get shares later, when the company raises a bigger round.</p>
+      <p><b>Valuation cap</b> is the highest company value used to work out your share. A lower cap is better for you.</p>
+      <p><b>Deadline:</b> real campaigns close on a set date. This game lets you take your time.</p>
+      <ul><li>Most startups fail, and you can lose all of it.</li><li>You usually cannot sell for years.</li><li>Later rounds shrink your share.</li></ul></details>
     <h3>Research <span class="count">${mine ? "" : `${RESEARCH_LIMIT - seen.length} left`}</span></h3><ul class="research">${notes}</ul>${form}`);
   if (!$("investForm")) return;
   const own = a => 100 * a / (s.valuation + a), input = $("investAmount");

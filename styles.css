@@ -436,3 +436,5 @@ main.page{position:relative}
 @media print{body.print-sheet .page>*{display:none!important}body.print-sheet .page>#sheet{display:block!important;border:0;box-shadow:none;background:#fff;color:#000;padding:0;margin:0}body.print-sheet,body.print-sheet .page{background:#fff;color:#000;max-width:none;margin:0;padding:0}body.print-sheet #sheet .line{border-color:#555}body.print-sheet #printSheet{display:none}}
 /* Smallest phones: the mode button keeps its name for screen readers but shows only the icon, so the header fits one row. */
 @media(max-width:420px){.mode-switch .short{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.topbar{flex-wrap:nowrap}.topbar>div:first-child{flex:1 1 0;min-width:0}.top-actions{flex:none}.topbar h1{font-size:1.05rem;overflow-wrap:normal}}
+/* What each headline did to the price. */
+.impact{white-space:nowrap}.impact b{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);font-size:.85rem;font-variant-numeric:tabular-nums}

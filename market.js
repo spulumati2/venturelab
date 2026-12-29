@@ -152,7 +152,7 @@ function spotMode(cfg) {
               <button class="secondary" type="submit">Place waiting order</button></form>
             <p class="soft">The game checks your price each time a day passes. A stop loss sells at whatever the price is then, which can be lower than your price. <a href="https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders" target="_blank" rel="noopener">How real order types work</a></p></details>`,
         max: () => round(clean(s.cash / unit)),
-        preview: n => `Buying costs ${money(n * unit)}${note}. You can buy up to ${units(round(clean(s.cash / unit)))}.`,
+        preview: n => `Buying costs ${money(n * unit)}${note}. ${n * unit <= s.cash + 1e-6 ? `You will have ${money(Math.max(0, s.cash - n * unit))} left.` : "You do not have enough cash for that."} You can buy up to ${units(round(clean(s.cash / unit)))}.`,
         trade: (side, raw) => order(s, t, side, raw)
       };
     },
@@ -188,7 +188,8 @@ function startMarket() {
         passed: (Array.isArray(d.passed) ? d.passed : []).filter(i => mode.lessons[i]),
         weekly: String(d.weekly || ""),
         done: Array.isArray(d.done) ? d.done.map(String).slice(0, 20) : [], since: d.since && typeof d.since === "object" ? d.since : {}, turns: d.turns && typeof d.turns === "object" ? d.turns : {},
-        dip: Array.isArray(d.dip) ? d.dip.map(String) : [], stayed: !!d.stayed, fees: num(d.fees), moves: num(d.moves), score: num(d.score), fresh: Array.isArray(d.fresh) ? d.fresh.map(String).slice(0, 4) : [], ...mode.restore(d) };
+        dip: Array.isArray(d.dip) ? d.dip.map(String) : [], stayed: !!d.stayed, fees: num(d.fees), moves: num(d.moves), score: num(d.score), fresh: Array.isArray(d.fresh) ? d.fresh.map(String).slice(0, 4) : [], breaking: Array.isArray(d.breaking) ? d.breaking.map(String).slice(0, 6) : [],
+        impact: Object.fromEntries(Object.entries(d.impact && typeof d.impact === "object" ? d.impact : {}).filter(([, v]) => typeof v === "string" && v.length < 60).slice(0, 80)), ...mode.restore(d) };
     } catch { return fresh(); }
   }
 
@@ -207,9 +208,11 @@ function startMarket() {
   function drawMarket() {
     $("quotes").innerHTML = mode.list(state).map(group => `${group.title ? `<li class="group">${group.title}</li>` : ""}${group.rows.map(r =>
       `<li><button data-asset="${r.id}"><span class="ticker ${r.index ? "index" : ""}">${r.tag}</span><span class="who"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span>${r.spark || ""}<span class="quote"><b>${r.price}</b><small class="${tone(r.change)}">${pct(r.change)}</small></span></button></li>`).join("")}`).join("");
-    $("freshNews").hidden = !state.fresh?.length;
-    $("freshList").innerHTML = (state.fresh || []).map(t => `<li>${esc(t)}</li>`).join("");
-    $("news").innerHTML = state.news.map(n => `<li>${esc(n)}</li>`).join("") || `<li class="soft">Move forward a ${period} to get headlines.</li>`;
+    const item = n => `<li>${esc(n)}${state.impact?.[n] ? ` <span class="impact noT">${state.impact[n].split(", ").map(x => `<b class="${x.includes("-") ? "down" : x.includes("+") ? "up" : ""}">${esc(x)}</b>`).join(" ")}</span>` : ""}</li>`;
+    const latest = [...new Set([...(state.breaking || []), ...(state.fresh || [])])];
+    $("freshNews").hidden = !latest.length;
+    $("freshList").innerHTML = latest.map(item).join("");
+    $("news").innerHTML = state.news.map(item).join("") || `<li class="soft">Move forward a ${period} to get headlines.</li>`;
   }
 
   function drawPortfolio() {
@@ -341,21 +344,49 @@ function startMarket() {
     $("tradeForm").addEventListener("submit", e => {
       e.preventDefault();
       const side = e.submitter ? e.submitter.value : "buy";
-      const out = d.trade(side, Number(input.value));
+      const cash = state.cash, out = d.trade(side, Number(input.value));
       if (out.error) return toast(out.error);
+      const spent = cash - state.cash;
+      const money_ = spent > .005 ? ` It cost ${money(spent)}. You have ${money(state.cash)} left.` : spent < -.005 ? ` You got back ${money(-spent)}. You now have ${money(state.cash)}.` : "";
       record(out.done, { why: $("whyNote")?.value.trim() || "", t: out.price ? asset : "", price: out.price || 0 });
-      state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(out.done, true); missions(); drawCoach();
+      state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(out.done + (money_ && `.${money_}`), true); missions(); drawCoach();
       document.querySelector(`#quotes [data-asset="${asset}"]`)?.focus({ preventScroll: true });
     });
   }
 
   function moved(text) {
-    for (const [line, move, only] of mode.headlines?.market || []) if (line === text) return only ? { ids: Object.keys(only), up: move > 0 } : { up: move > 0 };
-    for (const [line, move, id, name] of mode.headlines?.named || []) if (line.replace("{name}", name) === text) return { ids: [id], up: move > 0 };
+    for (const [line, move, only] of mode.headlines?.market || []) if (line === text) return only ? { ids: Object.keys(only), up: move > 0, move } : { up: move > 0, move };
+    for (const [line, move, id, name] of mode.headlines?.named || []) if (line.replace("{name}", name) === text) return { ids: [id], up: move > 0, move };
     return null;
   }
 
   let report = null;
+  // The whole-market fund or index in this mode.
+  const whole = () => mode.fund?.[0] || Object.keys(mode.parts || {})[0];
+  // "AERO +9.2%": what a headline's price did, from the prices before the news to now.
+  function impact(ids, was, s) {
+    const list = (ids?.length ? ids : [whole()]).filter(t => was[t] && s.history[t]).slice(0, 2);
+    return list.map(t => `${t} ${pct(s.history[t].at(-1) / was[t] - 1)}`).join(", ");
+  }
+  const prices = s => Object.fromEntries(Object.entries(s.history).map(([t, h]) => [t, h.at(-1)]));
+  // Company news must push that price the way the headline says, even if other things pulled against it.
+  function settle(s, was, news) {
+    const set = (t, price) => { const h = s.history[t], old = h.at(-1); s.history[t] = [...h.slice(0, -1), price]; mode.shocked?.(s, t, old); };
+    // One headline about the whole market: the whole market goes that way.
+    const wide = news.map(moved).filter(h => h && !h.ids), idx = whole();
+    if (wide.length === 1 && was[idx] && s.history[idx] && (s.history[idx].at(-1) > was[idx]) !== wide[0].up) {
+      const by = was[idx] * (1 + wide[0].move * .6) / s.history[idx].at(-1);
+      [...new Set([idx, ...(mode.parts?.[idx] || [])])].forEach(t => { if (s.history[t]) set(t, s.history[t].at(-1) * by); });
+    }
+    news.forEach(text => (moved(text)?.ids || []).forEach(t => {
+      const hit = moved(text), h = s.history[t];
+      if (!h || !was[t] || (h.at(-1) > was[t]) === hit.up) return;
+      const old = h.at(-1);
+      s.history[t] = [...h.slice(0, -1), was[t] * (1 + hit.move * .6)];
+      mode.shocked?.(s, t, old);
+    }));
+  }
+  const remember = (key, value) => { if (value) state.impact = Object.fromEntries([[key, value], ...Object.entries(state.impact || {}).filter(([k]) => k !== key)].slice(0, 80)); };
   function missions() {
     const won = Coach.check(mode, state);
     if (won.length) { save(); setTimeout(() => toast(`Mission done: ${won[0]}`), 2700); }
@@ -420,11 +451,18 @@ function startMarket() {
   // Finishes the turn in progress and returns its headlines.
   function turn() {
     const part = state.partial;
-    unwind(); state.partial = null;
+    unwind(); state.partial = null; state.breaking = [];
+    const was = prices(state);
     const news = part ? Challenge.fixed(part.seed, () => mode.advance(state)) : Challenge.run(`${mode.id}:${state.week}`, () => mode.advance(state));
     state.week++;
     Object.entries(part?.bump || {}).forEach(([t, by]) => { if (state.history[t]) setLast(t, state.history[t].at(-1) * by); });
-    news.forEach(text => { const hit = moved(text); if (hit) state.log = [{ w: state.week, text, ...hit }, ...(state.log || [])].slice(0, 80); });
+    settle(state, was, news);
+    news.forEach(text => {
+      const hit = moved(text);
+      if (!hit) return;
+      state.log = [{ w: state.week, text, ids: hit.ids, up: hit.up }, ...(state.log || [])].slice(0, 80);
+      remember(`${Period} ${state.week}: ${text}`, impact(hit.ids, was, state));
+    });
     state.worth = [...state.worth, worth()].slice(-1040);
     state.news = [...news.map(t => `${Period} ${state.week}: ${t}`).reverse(), ...state.news].slice(0, 30);
     state.moves = 0;
@@ -438,15 +476,25 @@ function startMarket() {
     unwind();
     state.partial = { ...part, d: part.d + 1 };
     const later = JSON.parse(JSON.stringify(state));
-    Challenge.fixed(part.seed, () => mode.advance(later));
+    const was = prices(state);
+    const news = Challenge.fixed(part.seed, () => mode.advance(later));
+    settle(later, was, news);
+    const headlines = news.filter(moved), jump = {};
+    // How far each price jumps today because of the news. The rest of the turn's move arrives day by day.
+    tracked().forEach(t => {
+      const up = later.history[t].at(-1) > was[t];
+      const pushes = headlines.map(moved).filter(h => h.up === up && (!h.ids || h.ids.includes(t) || (mode.parts?.[t] || []).some(id => h.ids.includes(id))));
+      jump[t] = pushes.reduce((a, h) => a * (1 + h.move / (h.ids && mode.parts?.[t] ? mode.parts[t].length : 1)), 1);
+    });
     const d = state.partial.d, rnd = Challenge.seeded(`${part.seed}:${d}`);
     tracked().forEach(t => {
-      const from = state.history[t].at(-1), to = later.history[t].at(-1) * (part.bump[t] || 1);
+      const from = state.history[t].at(-1), shock = jump[t], to = later.history[t].at(-1) * (part.bump[t] || 1) / shock;
       // A little wobble, biggest mid-turn and gone by the end. Indexes stay smooth.
       const wobble = mode.parts?.[t] ? 0 : (rnd() - .5) * 2 * mode.shape(t).vol * Math.sqrt(d * (DAYS - d)) / DAYS;
-      state.history[t] = [...state.history[t], from * Math.exp(Math.log(to / from) * d / DAYS + wobble)];
+      state.history[t] = [...state.history[t], from * Math.exp(Math.log(to / from) * d / DAYS + wobble) * shock];
       mode.shocked?.(state, t, from);
     });
+    state.breaking = headlines.map(text => { remember(text, impact(moved(text).ids, was, state)); return text; });
     state.worth = [...state.worth, worth()];
     fills.push(...fill());
     return null;
@@ -490,7 +538,7 @@ function startMarket() {
   function applyWeekly(data) {
     // A class challenge must be the same for everyone, so this week's extra news stays out.
     if (Challenge.code || !data || data.week === state.weekly) return;
-    const events = data.markets[mode.id] || [], told = [];
+    const events = data.markets[mode.id] || [], told = [], was = prices(state);
     events.forEach(event => {
       let hit = false;
       Object.entries(event.moves).forEach(([t, move]) => {
@@ -515,6 +563,10 @@ function startMarket() {
     told.forEach(e => {
       const up = Object.values(e.moves)[0] * (mode.weeklyBonds ? -1 : 1) > 0;
       state.log = [{ w: state.week, text: e.text, ids: Object.keys(e.moves), up }, ...(state.log || [])].slice(0, 80);
+    });
+    told.forEach(e => {
+      const text = impact(Object.keys(e.moves).filter(t => state.history[t]), was, state);
+      remember(e.text, text); remember(`${Period} ${state.week}: ${e.text}`, text);
     });
     state.news = [...state.fresh.map(t => `${Period} ${state.week}: ${t}`), ...state.news].slice(0, 30);
     state.worth = [...state.worth.slice(0, -1), worth()];
@@ -606,7 +658,7 @@ function startMarket() {
   Mentor.init(() => ({ mode: mode.title.toLowerCase(), about: mode.about, time: `${period} ${state.week}`, startingCash: mode.start, cash: Math.round(state.cash), accountValue: Math.round(worth()), ...mode.snapshot(state) }),
     { builtIn: answers, start: mode.questions, subject: `About ${mode.title.toLowerCase()} and your game` });
 
-  $("market").querySelector(".how").insertAdjacentHTML("afterend", '<section class="panel fresh" id="freshNews" hidden><h2>New today</h2><ul id="freshList"></ul></section>');
+  $("market").querySelector(".how").insertAdjacentHTML("afterend", '<section class="panel fresh" id="freshNews" hidden><h2>Latest news</h2><ul id="freshList"></ul></section>');
   const rules = mode.id !== "stocks" ? "" : `<details class="how panel rules"><summary>Buffett's rules for investing</summary><p>Warren Buffett was one of the most successful investors ever. These are his ideas in our words.</p><ol>${Coach.RULES.map(([rule, means, from, url]) => `<li><b>${rule}</b><span>${means}</span><small>${url ? `<a href="${url}" target="_blank" rel="noopener">${from}</a>` : from}</small></li>`).join("")}</ol><p class="soft">VentureLab is not connected to Warren Buffett or Berkshire Hathaway. This is for learning, not real investing advice.</p></details>`;
   $("freshNews").insertAdjacentHTML("afterend", `<section class="panel why" id="why" aria-live="polite" hidden></section><details class="how panel missions"><summary>Missions <span id="missionCount"></span></summary><ul id="missionList"></ul><p><a href="progress.html">See all your progress</a></p></details>${rules}`);
   if (Challenge.code) {

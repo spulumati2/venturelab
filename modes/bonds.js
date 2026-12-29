@@ -96,7 +96,7 @@
     facts: (a, s, p) => {
       const b = s.extra.bonds[a.t];
       const yieldNow = s.extra.rate + a.spread + b.scare;
-      return [["Credit rating", RATING[a.t]], ["Price as a share of $1,000", (p / 10).toFixed(2) + "%"], ["Interest each year", money(1000 * b.coupon) + " a bond"], ["Next interest payment", `${Math.max(1, 26 - (b.since || 0))} weeks`], ["Yearly return if held to the end", (yieldNow * 100).toFixed(1) + "%"], ["Time left", b.years.toFixed(1) + " years"], ["Repaid at the end", "$1,000"]];
+      return [["Credit rating", RATING[a.t]], ["Price as a share of $1,000", (p / 10).toFixed(2) + "%"], ["Coupon rate", (b.coupon * 100).toFixed(1) + "%"], ["Interest each year", money(1000 * b.coupon) + " a bond"], ["Each payment, twice a year", money(500 * b.coupon) + " a bond"], ["Next interest payment", `${Math.max(1, 26 - (b.since || 0))} weeks`], ["Yearly return if held to the end", (yieldNow * 100).toFixed(1) + "%"], ["Time left", b.years.toFixed(1) + " years"], ["Repaid at the end", "$1,000"]];
     },
     lessons: [
       { title: "What a bond is", summary: "A loan you make and get paid for.", body: "When you buy a bond you lend money. The borrower pays you interest, called the coupon, usually twice a year, and repays the face value on a set date. You are a lender, not an owner, so you do not share in the company's growth.",

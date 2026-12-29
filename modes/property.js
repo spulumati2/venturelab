@@ -114,7 +114,7 @@
         body: `${StockChart.block(this, s, t, a.name, 21)}
           ${facts([["Rent each month", money(r)], ["Property tax, insurance and upkeep", money(r * UPKEEP)], ["Mortgage rate today", pctText(s.rate)], ["Loan payment each month", money(payment(p * (1 - DOWN), s.rate))], ["Rental yield after upkeep", (r * (1 - UPKEEP) * 1200 / p).toFixed(1) + "%"], ["Monthly cash flow with a loan", signed(loanFlow)]])}
           ${buttons}`,
-        preview: () => o ? "" : "Buying costs include a 3% fee.",
+        preview: () => o ? "" : `Buying costs include a 3% fee. ${s.cash >= downNeed ? `With a loan you would have ${money(s.cash - downNeed)} left.` : "You do not have enough cash for a loan."} ${s.cash >= cashNeed ? `Paying in full would leave ${money(s.cash - cashNeed)}.` : "You do not have enough cash to pay in full."}`,
         trade(side) {
           if (side === "sell" || side === "cancel") {
             if (!o) return { error: "You do not own it." };

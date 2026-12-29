@@ -34,7 +34,7 @@ with sync_playwright() as p:
     def open_page(worker="block"):
         context = browser.new_context(service_workers=worker, viewport={"width": 320, "height": 700})
         context.route("**/*workers.dev/**", lambda route: route.abort())
-        context.add_init_script("['stocks','vc','home'].forEach(k => localStorage.setItem('venturelab-tour-' + k, '1'))")
+        context.add_init_script("['stocks','vc','home','bonds','crypto','fx','property','derivatives'].forEach(k => localStorage.setItem('venturelab-tour-' + k, '1'))")
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -55,6 +55,20 @@ with sync_playwright() as p:
     page.click("#tradeForm [value=sell]")
     check(page.evaluate("Object.keys(JSON.parse(localStorage.getItem('venturelab-stocks')).holdings).length") == 0, "selling empties the holding")
     check(not errors, f"no errors while trading {errors}")
+
+    # Buying says what it costs and what is left, and news shows what it did.
+    page, errors = open_page()
+    page.goto(BASE + "market.html?m=bonds&lang=en")
+    page.locator("#quotes li button").nth(1).click()
+    check("You will have $" in page.inner_text("#tradePreview"), "the cost box says what you will have left")
+    check("Coupon rate" in page.inner_text("#dialogContent"), "bonds show the coupon rate")
+    page.click("#tradeForm [value=buy]")
+    check("left" in page.inner_text("#toast") and "It cost $" in page.inner_text("#toast"), "the popup says the cost and what is left")
+    for market in ["stocks", "bonds", "crypto", "fx", "property", "derivatives"]:
+        page.goto(BASE + f"market.html?m={market}&lang=en")
+        page.wait_for_selector("#freshList .impact b")
+        check(page.locator("#freshList .impact b").count() > 0, f"{market}: today's news shows the price change")
+    check(not errors, f"no errors {errors}")
 
     # The paycheck game, start to finish.
     page, errors = open_page()

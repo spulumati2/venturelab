@@ -167,7 +167,7 @@
             ${pos?.called ? `<p class="note"><b>Margin call.</b> Add ${money(short)} before next week or the position is closed.</p>` : ""}
             ${pos ? `<form id="tradeForm"><input type="hidden" id="qty" value="1"><div class="invest-row">${pos.called ? `<button class="primary" type="submit" value="add">Add ${money(short)}</button>` : ""}<button class="${pos.called ? "secondary" : "primary"}" type="submit" value="close">Close position</button></div><p class="soft" id="tradePreview"></p></form>` : orderForm({ label: "Number of contracts", buy: "Bet on a rise", sell: "Bet on a fall", canSell: true })}`,
           max: () => Math.floor(Math.max(0, s.cash) / need),
-          preview: n => pos ? "" : `Deposit needed: ${money(n * need)}. Each 1% move gains or loses ${money(n * each / 100)}. You can lose more than the deposit.`,
+          preview: n => pos ? "" : `Deposit needed: ${money(n * need)}. ${n * need <= s.cash ? `You will have ${money(s.cash - n * need)} left.` : "You do not have enough cash for that."} Each 1% move gains or loses ${money(n * each / 100)}. You can lose more than the deposit.`,
           trade(side, raw) {
             if (side === "add") {
               if (short > s.cash) return { error: "Not enough cash for that." };
@@ -200,7 +200,7 @@
           ${orderForm({ label: "Number of contracts", sell: "" })}
           ${mine.length ? `<h4>Your ${t} options</h4><ul class="history">${mine.map(o => `<li class="row"><span>${o.n} x ${money(o.strike)} ${o.type}, ${o.expiry - s.week} week(s) left, worth ${money(bid(worthOf(s, o)) * o.n)}</span><button type="button" class="secondary" data-sell="${s.options.indexOf(o)}">Sell</button></li>`).join("")}</ul>` : ""}`,
         max: () => Math.floor(Math.max(0, s.cash) / each),
-        preview: n => `Total cost: ${money(n * each)}. If the price does not move far enough, you can lose all of it.`,
+        preview: n => `Total cost: ${money(n * each)}. ${n * each <= s.cash ? `You will have ${money(s.cash - n * each)} left.` : "You do not have enough cash for that."} If the price does not move far enough, you can lose all of it.`,
         choose(name, v) { pick[name] = name === "type" ? v : Number(v); redraw(); },
         sell(i) { const o = s.options[i]; if (!o) return null; const value = bid(worthOf(s, o)) * o.n; s.cash += value; s.options.splice(i, 1); return `Sold ${o.n} x ${label(o)} for ${money(value)}`; },
         trade(side, raw) {

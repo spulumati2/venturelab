@@ -31,9 +31,7 @@ export function build(date, rates = null) {
   const day = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
   // Days since Monday 5 January 2026.
   const n = Math.round((day - Date.UTC(2026, 0, 5)) / 864e5);
-  // A day's news moves prices half as far as a week's would.
-  const half = e => ({ text: e.text, moves: Object.fromEntries(Object.entries(e.moves).map(([t, v]) => [t, Math.round(v * 500) / 1000])) });
-  const markets = Object.fromEntries(Object.entries(POOLS).map(([id, { list, per }]) => [id, Array.from({ length: per }, (_, k) => half(take(list, n * per + k)))]));
+  const markets = Object.fromEntries(Object.entries(POOLS).map(([id, { list, per }]) => [id, Array.from({ length: per }, (_, k) => take(list, n * per + k))]));
   const names = FIRST.flatMap(a => LAST.map(b => `${a} ${b}`));
   const ask = 25000 * (6 + (n * 7) % 34);
   const startups = [{ name: take(names, n), sector: SECTORS[(n * 5) % SECTORS.length], ask, valuation: ask * (5 + n % 6), pick: n }];

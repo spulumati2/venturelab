@@ -460,3 +460,8 @@ main.page{position:relative}
 .big-news{font-size:1.25rem;font-weight:650;border-left:4px solid var(--amber);padding:6px 0 6px 14px}
 .review h3{margin:14px 0 4px;font-size:1rem}.review p{margin:0 0 8px}
 #modal .buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.compare{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:10px 0;font-size:.9rem}.compare button{padding:6px 14px}.compare i{display:inline-block;width:18px;border-top:3px solid currentColor;margin-right:6px;vertical-align:middle}.compare i.second{border-top:2px dashed var(--soft)}
+.price-history .scroll{overflow-x:auto}.ladder.days td,.ladder.days th{padding:6px 4px;white-space:nowrap}
+@media (max-width:760px){.ladder.days{font-size:.78rem}}
+.price-history{margin-top:14px}.price-history summary{cursor:pointer;font-weight:620}
+@media (max-width:360px){.ladder.days{font-size:.7rem}.ladder.days td,.ladder.days th{padding:6px 2px}}

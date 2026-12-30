@@ -46,7 +46,8 @@ function spotMode(cfg) {
   const ids = [IDX, ...cfg.assets.map(a => a.t)];
   const step = cfg.step || 1;
   // Cost of each trade: a fee, or the gap between the buying and selling price. Funds have none.
-  const feeOf = t => t === IDX ? 0 : typeof cfg.fee === "function" ? cfg.fee(info[t]) : cfg.fee || 0;
+  // A gap is given in dollars a share and turned into the same fraction a fee uses.
+  const feeOf = (t, p) => t === IDX ? 0 : cfg.gap ? cfg.gap(info[t], p) / p : typeof cfg.fee === "function" ? cfg.fee(info[t]) : cfg.fee || 0;
   // Interest a bond has earned since its last payment. The buyer pays it to the seller.
   const owed = (s, t) => t !== IDX && cfg.accrued ? cfg.accrued(info[t], s) : 0;
   const percent = f => `${+(f * 100).toFixed(2)}%`;
@@ -61,7 +62,7 @@ function spotMode(cfg) {
   const round = n => Number(n.toFixed(4));
 
   function order(s, t, side, raw) {
-    const h = s.holdings[t], p = price(s, t), fee = feeOf(t), extra = owed(s, t), unit = p * (1 + fee) + extra;
+    const h = s.holdings[t], p = price(s, t), fee = feeOf(t, p), extra = owed(s, t), unit = p * (1 + fee) + extra;
     const n = round(clean(raw)), own = h ? h.shares : 0;
     if (!(raw > 0) || Math.abs(n - raw) > 1e-7) return { error: step === 1 ? "Enter a whole number." : `Use steps of ${step}.` };
     if (side === "buy") {
@@ -79,7 +80,7 @@ function spotMode(cfg) {
       const left = round(own - n);
       if (left < step) delete s.holdings[t]; else s.holdings[t] = { shares: left, cost: h.cost, at: h.at };
     }
-    return { done: `${side === "buy" ? "Bought" : "Sold"} ${units(n)} ${t} at ${fmt(t, p)}`, price: p };
+    return { done: `${side === "buy" ? "Bought" : "Sold"} ${units(n)} ${t} at ${fmt(t, cfg.gap ? p * (1 + (side === "buy" ? fee : -fee)) : p)}`, price: p };
   }
 
   return {
@@ -134,15 +135,15 @@ function spotMode(cfg) {
       }) };
     },
     detail(s, t) {
-      const a = info[t], h = s.holdings[t], p = price(s, t), fee = feeOf(t), extra = owed(s, t);
+      const a = info[t], h = s.holdings[t], p = price(s, t), fee = feeOf(t, p), extra = owed(s, t);
       const unit = p * (1 + fee) + extra;
-      const note = (fee ? `, including ${percent(fee)} ${cfg.feeName || "fee"}` : "") + (extra ? ` and ${money(extra)} of interest each owed to the seller` : "");
+      const note = (fee ? cfg.gap ? ` at the ask price of ${fmt(t, p * (1 + fee))} each` : `, including ${percent(fee)} ${cfg.feeName || "fee"}` : "") + (extra ? ` and ${money(extra)} of interest each owed to the seller` : "");
       return {
         tag: t, index: t === IDX, title: a.name, sub: a.desc,
         body: `${StockChart.block(this, s, t, a.name, PER)}
           ${cfg.facts && t !== IDX ? facts(cfg.facts(a, s, p)) : ""}
           ${cfg.stats ? cfg.stats.call(this, a || { t }, s, t) : ""}
-          ${fee ? facts([["You can buy at", fmt(t, p * (1 + fee))], ["You can sell at", fmt(t, p * (1 - fee))]]) : ""}
+          ${!fee ? "" : cfg.gap ? Extras.box("Buy and sell prices", [["Ask (you pay)", fmt(t, p * (1 + fee))], ["Bid (you get)", fmt(t, p * (1 - fee))]], "Sellers ask a little more than buyers bid. Buy and sell right away and you lose that gap.") : facts([["You can buy at", fmt(t, p * (1 + fee))], ["You can sell at", fmt(t, p * (1 - fee))]])}
           ${cfg.report && t !== IDX ? cfg.report(t, s, p) : ""}
           <p class="note">${h ? `You own ${units(h.shares)}, bought at ${fmt(t, h.cost)} each on average.` : "You do not own any yet."} Cash available: ${money(s.cash)}.</p>
           ${orderForm({ label: `Number of ${cfg.unitsName.toLowerCase()}`, step, value: cfg.startQty || 1, canSell: !!h })}

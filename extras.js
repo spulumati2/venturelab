@@ -4,6 +4,9 @@ const Extras = (() => {
   const { money, esc } = Kit;
   const say = text => typeof window !== "undefined" && window.T ? window.T(text) : text;
   const WHAT = {
+    "Ask (you pay)": "The lowest price a seller will take right now. Buying costs this.",
+    "Bid (you get)": "The highest price a buyer will pay right now. Selling gets you this.",
+    "Next earnings report": "Companies tell investors how much they made four times a year. The price often jumps or drops that day.",
     "Previous close": "The price at the end of the day before.",
     "Open": "The first price of the day.",
     "Day range": "The lowest and highest price so far today.",
@@ -38,17 +41,20 @@ const Extras = (() => {
     h ^= h >>> 15;
     return (Math.imul(h, 2246822519) >>> 0) / 4294967296;
   }
-  // Today's prices, matching the end of the chart.
-  function day(mode, s, t, per) {
+  // The last few days, oldest first. The newest one matches the end of the chart.
+  function days(mode, s, t, per, n) {
     mode.state = s;
-    const line = StockChart.daily(mode, t, s.history[t].slice(-12), per, s.partial?.d);
-    const last = line.at(-1), prev = line.at(-2), vol = mode.shape(t).vol, key = `${mode.id}:${t}:${last.toPrecision(9)}`;
-    const open = prev + (last - prev) * roll(key + "open") * .4;
-    const high = Math.max(open, last) * (1 + roll(key + "high") * vol * .3), low = Math.min(open, last) * (1 - roll(key + "low") * vol * .3);
-    // Busier on days with bigger moves.
-    const busy = (.7 + roll(key + "busy") * .6) * (1 + Math.abs(last / prev - 1) / (vol || .01));
-    return { last, prev, open, high, low, busy };
+    const line = StockChart.daily(mode, t, s.history[t].slice(-12), per, s.partial?.d), vol = mode.shape(t).vol;
+    return line.slice(-n).map((last, i, a) => {
+      const prev = line.at(i - a.length - 1), key = `${mode.id}:${t}:${last.toPrecision(9)}`;
+      const open = prev + (last - prev) * roll(key + "open") * .4;
+      const high = Math.max(open, last) * (1 + roll(key + "high") * vol * .3), low = Math.min(open, last) * (1 - roll(key + "low") * vol * .3);
+      // Busier on days with bigger moves.
+      const busy = (.7 + roll(key + "busy") * .6) * (1 + Math.abs(last / prev - 1) / (vol || .01));
+      return { last, prev, open, high, low, busy };
+    });
   }
+  const day = (mode, s, t, per) => days(mode, s, t, per, 1)[0];
   const count = n => n >= 1e12 ? (n / 1e12).toFixed(2) + " trillion" : n >= 1e9 ? (n / 1e9).toFixed(1) + " billion" : n >= 1e6 ? (n / 1e6).toFixed(1) + " million" : Math.round(n).toLocaleString("en-US");
 
   // How a share has moved compared with the market over the last year of weeks.
@@ -62,5 +68,5 @@ const Extras = (() => {
     return bottom ? top / bottom : null;
   }
 
-  return { box, tip, roll, day, count, beta };
+  return { box, tip, roll, day, days, count, beta };
 })();

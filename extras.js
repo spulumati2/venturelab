@@ -7,6 +7,7 @@ const Extras = (() => {
     "Ask (you pay)": "The lowest price a seller will take right now. Buying costs this.",
     "Bid (you get)": "The highest price a buyer will pay right now. Selling gets you this.",
     "Next earnings report": "Companies tell investors how much they made four times a year. The price often jumps or drops that day.",
+    "Next supply report": "A count of how much there is. Less than expected tends to push the price up.",
     "Previous close": "The price at the end of the day before.",
     "Open": "The first price of the day.",
     "Day range": "The lowest and highest price so far today.",
@@ -55,6 +56,14 @@ const Extras = (() => {
     });
   }
   const day = (mode, s, t, per) => days(mode, s, t, per, 1)[0];
+  // The last ten days as a table. `volume` gives how many changed hands, where that is known.
+  function history(mode, s, t, per, volume) {
+    const rows = days(mode, s, t, per, 10).reverse(), when = i => i ? `${i} day${i === 1 ? "" : "s"} ago` : "Today";
+    const places = mode.digits?.(t) || (rows[0].last < 2 ? 4 : 2), n = v => v.toFixed(places), traded = volume?.(t, rows[0]);
+    const head = ["Day", "Opening", "High", "Low", "Closing", ...(traded ? ["Volume"] : [])];
+    const body = rows.map((d, i) => `<tr class="${d.last >= d.prev ? "up" : "down"}"><td>${when(i)}</td><td>${n(d.open)}</td><td>${n(d.high)}</td><td>${n(d.low)}</td><td>${n(d.last)}</td>${traded ? `<td>${volume(t, d)}</td>` : ""}</tr>`).join("");
+    return `<details class="price-history"><summary>Price history, last 10 days</summary><div class="scroll"><table class="ladder days"><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div></details>`;
+  }
   const count = n => n >= 1e12 ? (n / 1e12).toFixed(2) + " trillion" : n >= 1e9 ? (n / 1e9).toFixed(1) + " billion" : n >= 1e6 ? (n / 1e6).toFixed(1) + " million" : Math.round(n).toLocaleString("en-US");
 
   // How a share has moved compared with the market over the last year of weeks.
@@ -68,5 +77,5 @@ const Extras = (() => {
     return bottom ? top / bottom : null;
   }
 
-  return { box, tip, roll, day, days, count, beta };
+  return { box, tip, roll, day, days, history, count, beta };
 })();

@@ -20,6 +20,10 @@
     ["Calm returns and investors sell gold", { GOLD: -.05 }], ["Talani's new budget wins trust", { TAL: .08 }]];
   const MOVES = NEWS.map(([text, moves]) => [text, Object.values(moves)[0], moves]);
 
+  // Oil and wheat get a supply report every 13 weeks.
+  const REPORTS = { OIL: ["Supply report: less oil in storage than expected", "Supply report: more oil in storage than expected"], WHT: ["Harvest report: less wheat than expected", "Harvest report: more wheat than expected"] };
+  Object.entries(REPORTS).forEach(([t, [short, spare]]) => MOVES.push([short, .05, { [t]: .05 }], [spare, -.05, { [t]: -.05 }]));
+
   MODES.fx = spotMode({
     fund: ["FXC", "What is the equal basket (FXC)?", "A basket is one thing you buy that holds several things. FXC holds every currency and raw good here in equal parts, so one bad price matters less."], id: "fx", title: "Currencies and commodities", start: 100000, unitsName: "Units", benchName: "Equal basket", step: 1, startQty: 100,
     digits: a => a?.sector === "Currency" ? 4 : 0,
@@ -37,6 +41,7 @@
       if (currency) rows.unshift(["Pair", `${t}/USD`]);
       if (currency) rows.push(["Spread in pips", Extras.count(d.last * .002 / .0001)]);
       else if (a.sector === "Commodity") rows.push(["Usually traded as", "Futures contracts"]);
+      if (REPORTS[t]) { const weeks = 13 - (s.week - 1) % 13; rows.push(["Next supply report", `In ${weeks} week${weeks === 1 ? "" : "s"}`]); }
       return Extras.box("Key numbers", rows, currency ? "In forex, a limit sell above your price is often called take profit. A stop loss sells if the price falls to your level. Both are under Advanced." : a.sector === "Commodity" ? "Here you buy the goods themselves to keep it simple. Real traders mostly use futures, which have an end date. Try them in Options and futures." : "");
     },
     after(s, now, next) {
@@ -44,9 +49,15 @@
       Object.entries(s.holdings).forEach(([t, h]) => { if (t !== "FXC") net += h.shares * next[t] * (INTEREST[t] || -STORAGE[t]) / 52; });
       s.cash = Math.max(0, s.cash + net);
       s.extra.carry = (s.extra.carry || 0) + net;
-      if (s.week % 4 || Math.abs(s.extra.carry) < .01) return [];
+      const told = [];
+      if (next && !(s.week % 13)) Object.entries(REPORTS).forEach(([t, lines]) => {
+        const short = Math.random() < .5;
+        next[t] *= short ? 1.05 : .95; next.FXC *= 1 + (short ? .05 : -.05) / list.length;
+        told.push(lines[short ? 0 : 1]);
+      });
+      if (s.week % 4 || Math.abs(s.extra.carry) < .01) return told;
       const total = s.extra.carry; s.extra.carry = 0;
-      return [total > 0 ? `Interest earned after storage costs: ${money(total)}` : `Storage costs after interest: ${money(-total)}`];
+      return [...told, total > 0 ? `Interest earned after storage costs: ${money(total)}` : `Storage costs after interest: ${money(-total)}`];
     },
     shape: a => ({ vol: a?.vol || .012, drift: (a?.drift || 0) * .35, pull: a?.drift ? 0 : .012, market: MOVES, gap: .09 }),
     assets: list, index: { t: "FXC", name: "Equal Basket", sector: "All eight in equal parts", desc: "Equal parts of every currency and commodity here.", price: 100 },

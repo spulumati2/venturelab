@@ -49,7 +49,7 @@
   }
 
   MODES.property = {
-    fund: ["CITY", "What is the city price index?", "An index is an average. This one shows how home and shop prices across the made-up city are doing. You cannot buy it. It is there so you can compare your properties with the rest of the city."], id: "property", title: "Real estate", start: 300000, period: "month", skip: 6, benchName: "City price index", heldLabel: "Your equity",
+    fund: ["CITY", "What is the city price index?", "An index is an average. This one shows how home and shop prices across the made-up city are doing. You cannot buy it. It is there so you can compare your properties with the rest of the city."], id: "property", title: "Real estate", start: 300000, period: "month", skip: 6, big: { all: .025, own: .03 }, benchName: "City price index", heldLabel: "Your equity",
     per: 21, parts: { CITY: list.map(a => a.t) },
     chart: () => ({ monthly: true, no52: true, under: "Home prices are tracked month by month. The last point is today's estimate." }),
     shape: t => ({ name: info[t]?.name, vol: info[t]?.vol || .007, drift: .0028, pull: .02, market: MARKET, own: OWN, gap: .035 }),

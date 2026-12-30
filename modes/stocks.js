@@ -77,7 +77,6 @@ MODES.stocks = spotMode({
   report: companyCard,
   // Big companies trade with a gap of a few cents between the two prices. Jumpier ones have a wider gap.
   gap: (a, p) => Math.max(.01, Math.round(p * a.vol * .6) / 100),
-  versus: "VLX",
   stats(a, s, t) {
     const d = Extras.day(this, s, t, 5), rows = [["Previous close", Kit.money(d.prev)], ["Open", Kit.money(d.open)], ["Day range", `${Kit.money(d.low)} to ${Kit.money(d.high)}`]];
     const shares = typeof Report !== "undefined" && Report.shares(t);
@@ -87,11 +86,9 @@ MODES.stocks = spotMode({
       if (b !== null) rows.push(["Beta", b.toFixed(2), true]);
     }
     if (shares) { const weeks = 13 - (s.week - 1) % 13; rows.push(["Next earnings report", `In ${weeks} week${weeks === 1 ? "" : "s"}`]); }
-    const past = Extras.days(this, s, t, 5, 10).reverse(), when = i => i ? `${i} day${i === 1 ? "" : "s"} ago` : "Today";
-    const head = ["Day", "Opening", "High", "Low", "Closing", ...(shares ? ["Volume"] : [])];
-    const table = past.map((d, i) => `<tr class="${d.last >= d.prev ? "up" : "down"}"><td>${when(i)}</td>${[d.open, d.high, d.low].map(v => `<td>${v.toFixed(2)}</td>`).join("")}<td>${d.last.toFixed(2)}</td>${shares ? `<td>${(shares * .006 * d.busy / 1e6).toFixed(2)}M</td>` : ""}</tr>`).join("");
-    return Extras.box("Key numbers", rows) + `<details class="price-history"><summary>Price history, last 10 days</summary><div class="scroll"><table class="ladder days"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${table}</tbody></table></div></details>`;
+    return Extras.box("Key numbers", rows);
   },
+  volume: (t, d) => typeof Report !== "undefined" && Report.shares(t) ? (Report.shares(t) * .006 * d.busy / 1e6).toFixed(2) + "M" : "",
   after(s, now, next) {
     if (s.week % 13) return [];
     const told = [];

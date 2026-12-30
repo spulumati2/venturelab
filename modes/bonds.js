@@ -24,7 +24,7 @@
     listHint: "Each bond repays $1,000 at the end and pays interest twice a year. Pick one to see it and trade.",
     about: "Bonds with $1,000 face value and interest paid twice a year. A buyer also pays the seller the interest built up since the last payment. Dealers charge a markup. Prices fall when interest rates rise. Risky borrowers can default and repay only 40%. BNDX is a fund of all six.",
     questions: ["Why do bond prices fall when rates rise?", "What is a junk bond?", "Review my portfolio"],
-    market: RATES,
+    market: RATES, big: { all: .01, own: .02 },
     own: a => a.risk > .004 ? [[`Lenders grow worried about ${a.name.replace(/ \d.*| city.*/, "")}`, -.02]] : [],
     shape: a => a?.years ? { vol: .0012 + a.years * .00045 + a.spread * .05, pull: .03, market: RATES } : { vol: .003, carry: .0008, market: RATES },
     assets: list, index: { t: "BNDX", name: "VentureLab Bond Fund", sector: "All six bonds", desc: "Equal parts of all six bonds. Interest is reinvested.", price: 100 },

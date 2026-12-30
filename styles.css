@@ -354,6 +354,7 @@ main.page .panel>h2{margin-top:0}@media print{body:has(#certificate) .page{max-w
   #timeBar>div button{width:auto;padding:8px 4px;font-size:.84rem;line-height:1.2;min-height:44px}
   #timeBar>div .icon{display:none}
   #timeBar #resetBtn{flex:none;width:44px;padding:0;font-size:0;justify-content:center}
+  #timeBar #resetBtn .icon{width:20px;height:20px}
 }
 
 /* Rows that open and close are tall enough for a thumb. */
@@ -473,3 +474,15 @@ main.page{position:relative}
 .next-step{max-width:none}
 #market:has(.next-step:not([hidden])) #listHint{display:none}
 @media(max-width:760px){.index-help summary{font-size:.9rem}.next-step{padding:8px 12px;font-size:.92rem}#sparkHint{display:none}}
+
+/* finishing touches */
+body{-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
+.table td[data-label]:first-child::before{content:attr(data-label) " "}
+.missions{margin-top:16px}
+#makeCode+#classBox+p,#classBox[hidden]+p{margin-top:12px}
+@media(prefers-reduced-motion:no-preference){button:not(:disabled):active{scale:.97}}
+@media(max-width:640px){
+  body[data-mode=property] .spark{display:none}
+  .home-top .go-first{display:block;margin:0 0 12px}
+}

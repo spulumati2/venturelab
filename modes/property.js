@@ -13,6 +13,8 @@
   const info = Object.fromEntries(list.map(a => [a.t, a]));
   const BUY = .03, SELL = .06, DOWN = .25, RATE = .0775, UPKEEP = .3, MONTHS = 360;
   const price = (s, t) => s.history[t].at(-1);
+  // Listings show whole dollars, which also keeps the rows readable on a phone.
+  const whole = n => "$" + Math.round(n).toLocaleString("en-US");
   const rent = (s, t) => info[t].rent * Math.pow(price(s, t) / info[t].price, .6);
   // A normal 30-year mortgage: the same payment each month, part interest and part paying the loan down.
   const payment = (loan, rate) => loan * (rate / 12) / (1 - Math.pow(1 + rate / 12, -MONTHS));
@@ -105,7 +107,7 @@
     value: s => Object.entries(s.owned).reduce((v, [t, o]) => v + price(s, t) - o.loan, 0),
     bench: (s, n) => s.history.CITY.slice(-n),
     count: s => Object.keys(s.owned).length,
-    list(s) { return [{ rows: list.map(a => ({ spark: StockChart.spark(this, s, a.t, 21), id: a.t, tag: a.t, name: a.name, sub: s.owned[a.t] ? `Yours. ${s.owned[a.t].selling ? "Up for sale" : s.owned[a.t].empty ? "Empty right now" : "Rented"}` : `${a.sector}. Rents for ${money(rent(s, a.t))} a month`, price: money(price(s, a.t)), change: back(s.history[a.t]) })) }]; },
+    list(s) { return [{ rows: list.map(a => ({ spark: StockChart.spark(this, s, a.t, 21), id: a.t, tag: a.t, name: a.name, sub: s.owned[a.t] ? `Yours. ${s.owned[a.t].selling ? "Up for sale" : s.owned[a.t].empty ? "Empty right now" : "Rented"}` : `${a.sector}. Rents for ${whole(rent(s, a.t))} a month`, price: whole(price(s, a.t)), change: back(s.history[a.t]) })) }]; },
     holdings: s => ({ head: ["Property", "Value", "Loan", "Monthly cash flow", "Gain or loss"], rows: Object.entries(s.owned).map(([t, o]) => {
       const flow = (o.empty ? (t === "DUP" ? rent(s, t) / 2 : 0) : rent(s, t)) - rent(s, t) * UPKEEP - due(o), diff = price(s, t) - o.paid;
       return { id: t, at: o.at, name: info[t].name, cells: [money(price(s, t)), money(o.loan), signed(flow), signed(diff)], diff };

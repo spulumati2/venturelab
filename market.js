@@ -209,8 +209,9 @@ function startMarket() {
   const save = () => { try { state.total = worth(); localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast("This browser is blocking saves."); } };
 
   // Bonds also get a table to line them up side by side.
+  document.body.dataset.mode = mode.id;
   if (mode.compare) {
-    $("quotes").closest(".panel").insertAdjacentHTML("afterend", '<details class="panel compare-box"><summary>Compare all bonds</summary><div id="compare"></div></details>');
+    $("quotes").closest(".market-cols").insertAdjacentHTML("afterend", '<details class="panel compare-box"><summary>Compare all bonds</summary><div id="compare"></div></details>');
     $("market").addEventListener("click", e => { const b = e.target.closest("[data-sort]"); if (!b) return; mode.sortBy(b.dataset.sort); $("compare").innerHTML = mode.compare(state); $("compare").querySelector(`[data-sort="${b.dataset.sort}"]`).focus({ preventScroll: true }); });
   }
   function drawMarket() {

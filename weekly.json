@@ -1,67 +1,67 @@
 {
- "week": "2026-12-29",
+ "week": "2026-12-30",
  "rates": {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "y2": 4.85,
-  "y10": 5.04
+  "y10": 5.07
  },
  "markets": {
   "stocks": [
    {
-    "text": "Harbor Trust wins a long court case",
+    "text": "Trendline lowers its forecast for the year",
     "moves": {
-     "HRBR": 0.03
+     "TRND": -0.08
     }
    }
   ],
   "bonds": [
    {
-    "text": "Trendline skips its yearly forecast",
+    "text": "Petrel Oil replaces its finance chief without warning",
     "moves": {
-     "TRND": 0.002
+     "PETR": 0.004
     }
    }
   ],
   "crypto": [
    {
-    "text": "More people open wallets to hold Blokcoin",
+    "text": "More people open wallets to hold PupCoin",
     "moves": {
-     "BLOK": 0.03
+     "PUP": 0.06
     }
    }
   ],
   "fx": [
    {
-    "text": "Spring rain helps wheat fields",
+    "text": "Zeffra reports a large trade surplus",
     "moves": {
-     "WHT": -0.025
+     "ZEF": 0.012
     }
    }
   ],
   "property": [
    {
-    "text": "Several similar places near Canal Road duplex sit unsold",
+    "text": "Shops and cafes open on the block around Market Square shop",
     "moves": {
-     "DUP": -0.01
+     "SHOP": 0.02
     }
    }
   ],
   "derivatives": [
    {
-    "text": "A new rival takes customers from Calder Chips",
+    "text": "Central banks add gold to their reserves",
     "moves": {
-     "CLDR": -0.025
+     "GOLD": 0.04
     }
    }
   ]
  },
  "startups": [
   {
-   "name": "Summit Systems",
-   "sector": "Climate",
-   "ask": 750000,
-   "valuation": 6750000,
-   "pick": 256
+   "name": "Juniper Works",
+   "sector": "Healthcare",
+   "ask": 925000,
+   "valuation": 9250000,
+   "pick": 359
   }
  ]
 }

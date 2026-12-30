@@ -1,3 +1,4 @@
+import json
 # Uses the site the way a student would. Run with: python tests/use.py (needs Playwright).
 import functools, http.server, os, threading, time
 from playwright.sync_api import sync_playwright
@@ -88,6 +89,21 @@ with sync_playwright() as p:
     yields = [float(x.strip("%")) for x in page.locator('.compare-box td[data-label="Yield"]').all_inner_texts()]
     check(len(yields) == 6 and yields == sorted(yields, reverse=True), "bonds can be compared and sorted")
     check(not errors, f"no errors in the extra numbers {errors}")
+
+    # A year in a few minutes, with stops on big news and a report at the end.
+    page, errors = open_page()
+    page.goto(BASE + "market.html?m=stocks&lang=en")
+    page.click('#quotes [data-asset="PXL"]'); page.click("#tradeForm [value=buy]")
+    page.click("#yearBtn")
+    stops = 0
+    while page.locator('[data-ff="go"]').count() and stops < 6:
+        stops += 1; page.click('[data-ff="go"]')
+    check(stops <= 4, f"a year pauses only a few times ({stops})")
+    check("Your year in review" in page.inner_text("#dialogContent") and "Habit to work on" in page.inner_text("#dialogContent"), "a year ends with a report")
+    check(json.loads(page.evaluate("localStorage.getItem('venturelab-stocks')"))["week"] == 53, "fast forward moves exactly one year")
+    page.goto(BASE + "index.html?lang=en")
+    check(page.locator(".go-first").is_visible() and not page.locator("#modes").is_visible(), "home leads with stocks and folds the other markets")
+    check(not errors, f"no errors in fast forward {errors}")
 
     # The paycheck game, start to finish.
     page, errors = open_page()

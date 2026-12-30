@@ -69,13 +69,13 @@ function spotMode(cfg) {
       if (cost > s.cash + 1e-6) return { error: "Not enough cash for that many." };
       s.cash -= cost;
       s.fees = (s.fees || 0) + n * p * fee;
-      if (t !== IDX) { s.since ||= {}; if (!h) s.since[t] = s.week; if (back(s.history[t]) > .08) s.chased = true; }
+      if (t !== IDX) { s.since ||= {}; if (!h) s.since[t] = s.week; if (back(s.history[t]) > .08) { s.chased = true; s.habits = { ...s.habits, chased: (s.habits?.chased || 0) + 1 }; } }
       s.holdings[t] = { shares: round(own + n), cost: (own * (h ? h.cost : 0) + n * p * (1 + fee)) / (own + n), at: h?.at || Date.now() };
     } else {
       if (n > own + 1e-9) return { error: `You only own ${units(own)}.` };
       s.cash += n * (p * (1 - fee) + extra);
       s.fees = (s.fees || 0) + n * p * fee;
-      if (t !== IDX && back(s.history[t]) < -.08 && h.cost > p) s.dumped = true;
+      if (t !== IDX && back(s.history[t]) < -.08 && h.cost > p) { s.dumped = true; s.habits = { ...s.habits, dumped: (s.habits?.dumped || 0) + 1 }; }
       const left = round(own - n);
       if (left < step) delete s.holdings[t]; else s.holdings[t] = { shares: left, cost: h.cost, at: h.at };
     }
@@ -189,7 +189,7 @@ function startMarket() {
         passed: (Array.isArray(d.passed) ? d.passed : []).filter(i => mode.lessons[i]),
         weekly: String(d.weekly || ""),
         done: Array.isArray(d.done) ? d.done.map(String).slice(0, 20) : [], since: d.since && typeof d.since === "object" ? d.since : {}, turns: d.turns && typeof d.turns === "object" ? d.turns : {},
-        dip: Array.isArray(d.dip) ? d.dip.map(String) : [], stayed: !!d.stayed, fees: num(d.fees), moves: num(d.moves), score: num(d.score), fresh: Array.isArray(d.fresh) ? d.fresh.map(String).slice(0, 4) : [], breaking: Array.isArray(d.breaking) ? d.breaking.map(String).slice(0, 6) : [],
+        dip: Array.isArray(d.dip) ? d.dip.map(String) : [], stayed: !!d.stayed, fees: num(d.fees), moves: num(d.moves), score: num(d.score), habits: { chased: num(d.habits?.chased), dumped: num(d.habits?.dumped) }, ff: d.ff && num(d.ff.left) > 0 ? { left: num(d.ff.left), last: num(d.ff.last), week: num(d.ff.week), worth: num(d.ff.worth), index: num(d.ff.index) } : null, fresh: Array.isArray(d.fresh) ? d.fresh.map(String).slice(0, 4) : [], breaking: Array.isArray(d.breaking) ? d.breaking.map(String).slice(0, 6) : [],
         impact: Object.fromEntries(Object.entries(d.impact && typeof d.impact === "object" ? d.impact : {}).filter(([, v]) => typeof v === "string" && v.length < 60).slice(0, 80)), ...mode.restore(d) };
     } catch { return fresh(); }
   }
@@ -524,6 +524,36 @@ function startMarket() {
     missions();
   }
 
+  // Fast forward: a year of weeks, stopping when something big happens so you can decide what to do.
+  const big = text => {
+    const hit = moved(text);
+    return !!hit && Math.abs(hit.move) >= (hit.ids ? .07 : .03) && (!hit.ids || hit.ids.some(id => state.holdings[id]));
+  };
+  function fastForward() {
+    const was = Coach.before(mode, state);
+    const run = state.ff || { left: 52, week: state.week, worth: worth(), index: mode.price(state, mode.fund[0]) };
+    let stop = "";
+    while (run.left > 0 && !stop) {
+      const news = turn(); run.left--;
+      // At least 12 weeks between stops, so a year pauses a few times and not over and over.
+      if (run.left > 0 && (run.last || 52) - run.left >= 12) stop = news.find(big) || "";
+      if (stop) run.last = run.left;
+    }
+    state.ff = run.left > 0 ? run : null;
+    report = Coach.after(mode, state, was); state.chased = state.dumped = false; fills = [];
+    save(); render(); missions();
+    const mine = worth() / run.worth - 1, index = mode.price(state, mode.fund[0]) / run.index - 1;
+    $("dialogContent").innerHTML = stop ? `<h2 id="modalTitle">Big news</h2><p class="big-news">${esc(stop)}</p>
+        <p>Since you started: you <b class="${tone(mine)}">${pct(mine)}</b>, index fund <b class="${tone(index)}">${pct(index)}</b>.</p>
+        <p>What will you do? You can buy, sell or do nothing. Doing nothing is a choice too.</p>
+        <div class="buttons"><button type="button" class="primary" data-ff="go">Keep going, ${run.left} weeks left</button><button type="button" class="secondary" data-ff="look">Stop and look at my stocks</button></div>`
+      : `<h2 id="modalTitle">Your year in review</h2>${Review.html(mode, state, run)}<div class="buttons"><button type="button" class="primary" data-ff="look">Back to the market</button></div>`;
+    drawYear();
+    if (!$("modal").open) $("modal").showModal();
+    $("dialogContent").scrollTop = $("modal").scrollTop = 0;
+  }
+  const drawYear = () => { const b = $("yearBtn"); if (b) b.textContent = state.ff ? `Finish the year, ${state.ff.left} weeks left` : "Fast forward 1 year"; };
+
   // Prices move on their own: one step for each day since the last visit.
   function catchUp() {
     if (Challenge.code) return;
@@ -629,6 +659,21 @@ function startMarket() {
   $("monthBtn").textContent = `Skip ${mode.skip || 4} ${period}s`;
   $("weekBtn").addEventListener("click", () => advance(1));
   $("monthBtn").addEventListener("click", () => advance(mode.skip || 4));
+  if (mode.id === "stocks" && !Challenge.code) {
+    $("monthBtn").insertAdjacentHTML("afterend", '<button class="secondary" id="yearBtn"></button>');
+    $("yearBtn").addEventListener("click", fastForward);
+    $("dialogContent").addEventListener("click", e => {
+      const b = e.target.closest("[data-ff]"); if (!b) return;
+      if (b.dataset.ff === "go") fastForward(); else { $("modal").close(); go("market"); }
+    });
+    $("benchTitle").closest(".panel").insertAdjacentHTML("afterend", '<p><button type="button" class="secondary" id="reviewBtn">My report so far</button></p>');
+    $("reviewBtn").addEventListener("click", () => {
+      const line = mode.bench(state, state.worth.length), now = mode.price(state, mode.fund[0]);
+      $("dialogContent").innerHTML = `<h2 id="modalTitle">Your report so far</h2>${Review.html(mode, state, { week: 1, worth: mode.start, index: line.length ? now * line[0] / line.at(-1) : now })}`;
+      $("modal").showModal();
+    });
+    drawYear();
+  }
   $("resetBtn").addEventListener("click", () => { if (!confirm(`Start ${mode.title.toLowerCase()} over? Your other modes are not affected.`)) return; // Starting over keeps what you have learned.
     state = { ...fresh(), done: state.done || [], passed: state.passed, lastDay: Clock.today() }; report = null; save(); Mentor.clear(); render(); Weekly.get().then(applyWeekly); toast("Started over."); });
   $("closeDialog").addEventListener("click", () => $("modal").close());

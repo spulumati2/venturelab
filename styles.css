@@ -453,3 +453,10 @@ main.page{position:relative}
 .chain .adv-cell{display:none}html.adv .chain .adv-cell{display:table-cell}
 .compare-box summary{font-weight:650;cursor:pointer}.compare-box .table{margin-top:4px}
 .deal{margin:0 0 14px}.deal summary{font-weight:650;cursor:pointer}
+/* Home page: one clear thing to do. */
+.home-top{margin:8px 0 26px}.home-top h1{font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.15;margin:0 0 12px;max-width:16em}.home-top p{max-width:34em}.home-top .go-first{margin-right:14px;font-size:1.1rem}
+.more{margin-bottom:12px}.more>summary{cursor:pointer}.more>summary h2{display:inline;margin:0;font-size:1.05rem}.more .modes{margin-top:10px}
+@media (max-width:760px){#timeBar>div #yearBtn{grid-column:1/-1;width:100%}}
+.big-news{font-size:1.25rem;font-weight:650;border-left:4px solid var(--amber);padding:6px 0 6px 14px}
+.review h3{margin:14px 0 4px;font-size:1rem}.review p{margin:0 0 8px}
+#modal .buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}

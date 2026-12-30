@@ -1,6 +1,6 @@
 // Extra lessons and official reading for each market.
 (() => {
-  const add = (id, readName, readUrl, lessons) => { MODES[id].lessons.push(...lessons); MODES[id].read = [readName, readUrl]; };
+  const add = (id, readName, readUrl, lessons) => { if (!MODES[id]) return; MODES[id].lessons.push(...lessons); MODES[id].read = [readName, readUrl]; };
   const L = (title, summary, body, ...quiz) => ({ title, summary, body, quiz });
   const gov = "https://www.investor.gov/introduction-investing";
 
@@ -11,7 +11,7 @@
       ["$1,000 grows 10% twice. You have:", ["$1,200", "$1,210"], 1], ["Are real yearly returns guaranteed?", ["Yes", "No"], 1])
   ]);
   // Added last: saved quiz results are stored by position, so new lessons go at the end.
-  MODES.stocks.lessons.push(
+  MODES.stocks?.lessons.push(
   { title: "Buffett's rules", summary: "Six habits from a famous investor.", body: "Avoid big careless losses. Buy only what you understand. Think in years, not weeks. A price tells you what you pay, not what you get. Be careful when everyone is excited. A low-cost index fund is a sensible choice for most people. Open the rules on the Market page to see where each one comes from.",
     quiz: [["Everyone is rushing to buy one stock. A careful investor would:", ["Buy as much as possible", "Slow down and check what it is worth", "Borrow to buy more"], 1], ["Which follows the idea of buying what you understand?", ["Buying because a friend said so", "Knowing how the company makes money first", "Picking the funniest name"], 1]] });
   add("bonds", "Bond questions and answers, from Investor.gov", gov + "/investing-basics/investment-products/bonds-or-fixed-income-products/bonds", [
@@ -21,7 +21,7 @@
       ["Interest 3%, inflation 5%. Your buying power:", ["Shrinks", "Grows"], 0], ["High inflation is usually bad for:", ["Lenders at a fixed rate", "Borrowers at a fixed rate"], 0])
   ]);
   // Added last, so earlier quiz results stay with their lessons.
-  MODES.bonds.lessons.push(
+  MODES.bonds?.lessons.push(
     L("Coupons and face value", "How to work out what a bond pays.", "Face value is what the borrower repays at the end, $1,000 here. The coupon rate is the yearly interest as a share of face value. A 6% coupon pays $60 a year, usually as two payments of $30. The coupon stays the same, but the price of the bond moves. Pay less than $1,000 and you buy at a discount, so your yield is higher than the coupon. Pay more and you buy at a premium, so your yield is lower. The date the money is repaid is called maturity.",
       ["A bond has a $1,000 face value and a 5% coupon. It pays each year:", ["$5", "$50", "$500"], 1], ["You pay $950 for that bond. Its yield is:", ["Higher than 5%", "Lower than 5%", "Exactly 5%"], 0], ["When interest rates rise, the coupon on a bond you own:", ["Goes up", "Stays the same"], 1]));
   add("crypto", "Crypto asset investments, from Investor.gov", gov + "/investing-basics/investment-products/crypto-asset-related-investments", [
@@ -48,7 +48,7 @@
     L("Position size", "How much to risk.", "Decide how much you can lose before you open a trade. An option can go to zero and a future can lose more than the deposit, so many people risk only a small part of their money on one idea.",
       ["Before opening a trade you should know:", ["How much you could lose", "Only how much you could gain"], 0], ["Putting everything into one option means:", ["You could lose it all", "You cannot lose"], 0])
   ]);
-  MODES.stocks.lessons.push(
+  MODES.stocks?.lessons.push(
     L("Reading a company", "What the report card numbers mean.", "Sales is money coming in. Profit is what is left after costs. The P/E ratio is the share price divided by the profit per share: it shows how many dollars people pay for one dollar of yearly profit. A high P/E often means buyers expect fast growth, and the price can fall hard if growth disappoints. Debt has to be repaid even in a bad year. Switch to Advanced to see these numbers for each company.",
       ["A share costs $40 and the company earns $2 per share. The P/E is:", ["20", "80"], 0], ["A company with no profit:", ["Has no useful P/E ratio", "Has a P/E of 100"], 0]));
 })();

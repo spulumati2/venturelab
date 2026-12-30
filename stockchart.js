@@ -112,7 +112,7 @@ const StockChart = (() => {
     data.forEach(v => { if (v < lo) lo = v; if (v > hi) hi = v; });
     const top1 = hi, low1 = lo;
     // The index fund, redrawn to start at the same point so the two lines can be compared.
-    const other = against && cur.other ? cur.other.slice(-n).map((v, _, a) => v / a[0] * data[0]) : null;
+    const other = against && cur.other ? cur.other().slice(-n).map((v, _, a) => v / a[0] * data[0]) : null;
     other?.forEach(v => { if (v < lo) lo = v; if (v > hi) hi = v; });
     const pad = (hi - lo) * .08 || hi * .02, top = hi + pad, bottom = Math.max(0, lo - pad);
     const x = i => L + i * (W - L - R) / (n - 1), y = v => T + (top - v) * (H - T - B) / (top - bottom);
@@ -159,7 +159,10 @@ const StockChart = (() => {
       // Property has one price a month. The last point of an unfinished month is today's estimate.
       return { past, all: o.monthly ? [...past.prices, ...hist] : daily(mode, key, [...past.prices, ...hist], per, part) };
     };
-    const { past, all } = full(id), other = mode.versus && mode.versus !== id ? full(mode.versus).all : null;
+    const { past, all } = full(id);
+    // Building the comparison means working out the whole index, so it waits until someone asks.
+    let built;
+    const other = mode.versus && mode.versus !== id ? () => built ||= full(mode.versus).all : null;
     const live = (state.log || []).filter(e => !e.ids || e.ids.includes(id)).map(e => ({ ago: (state.week - e.w) * per + part, text: e.text, up: e.up }));
     // The newest headlines from before the game began sit just behind the saved history.
     const played = (state.week - 1) * per + part, { life, list } = ranges(o, played);

@@ -54,16 +54,14 @@ button{cursor:pointer}button:disabled{cursor:default;opacity:.5}
 .empty{padding:26px;text-align:center;color:var(--soft)}.empty p{margin-inline:auto}
 
 /* overview: the fund ledger is the centerpiece */
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--forest);color:var(--forest-ink);border-radius:18px;overflow:hidden;margin-bottom:34px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:34px}
 .hero-copy{padding:clamp(24px,3.5vw,46px);align-self:center}
 .hero h2{font-size:clamp(2rem,3.6vw,3.1rem);line-height:1.08;font-weight:500}
-.hero p{color:#c6cee2}
-.hero .primary:focus-visible,.hero .secondary:focus-visible{outline-color:#fff}
-.hero .secondary:hover{background:#ffffff18}
-.ledger{margin:18px;padding:8px 24px;background:#eaeef7;color:#14203a;border-radius:8px;align-self:center;font-variant-numeric:tabular-nums}
-.ledger div{display:flex;justify-content:space-between;align-items:center;gap:12px;height:62px;border-bottom:1px solid #c9d1e2}.ledger div:nth-child(3){border:0}
-.ledger dt{color:#4b5672}.ledger dd{margin:0;font:600 1.55rem Inter,system-ui,sans-serif}
-.ledger .total{border-top:3px double #14203a;border-bottom:0}.ledger .total dt{font-weight:700;color:#14203a}.ledger .total dd{font-size:2.1rem}
+.hero p{color:var(--soft)}
+.ledger{margin:18px;padding:8px 24px;background:var(--tint);border-radius:8px;align-self:center;font-variant-numeric:tabular-nums}
+.ledger div{display:flex;justify-content:space-between;align-items:center;gap:12px;height:62px;border-bottom:1px solid var(--line)}.ledger div:nth-child(3){border:0}
+.ledger dt{color:var(--soft)}.ledger dd{margin:0;font:600 1.55rem Inter,system-ui,sans-serif}
+.ledger .total{border-top:3px double var(--ink);border-bottom:0}.ledger .total dt{font-weight:700;color:var(--ink)}.ledger .total dd{font-size:2.1rem}
 
 /* startups */
 .intro-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}.intro-row p{margin:0;color:var(--soft)}
@@ -212,7 +210,7 @@ a.ghost,a.nav{text-decoration:none}
 #worthChart .chart{max-height:300px}
 /* exchange rates */
 .picker.wide{max-width:1080px}a.brand{text-decoration:none}
-.real-link{display:flex;gap:16px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:18px 20px;text-decoration:none;margin:-18px 0 32px}.real-link:hover{border-color:var(--amber)}.real-link b{display:block;font:600 1.15rem Inter,system-ui,sans-serif}.real-link .icon{width:26px;height:26px}
+.real-link{display:flex;gap:16px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:18px 20px;text-decoration:none}.real-link:hover{border-color:var(--amber)}.real-link b{display:block;font:600 1.15rem Inter,system-ui,sans-serif}.real-link .icon{width:26px;height:26px}
 .rates{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));column-gap:24px}.rates li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;font-variant-numeric:tabular-nums}
 /* all markets */
 .picker .modes{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
@@ -303,7 +301,6 @@ dialog.tour::backdrop{background:transparent}dialog.tour.plain{background:#0a122
 .how .secondary{margin-top:10px}
 .fresh{border-left:4px solid var(--amber)}.fresh h2{margin:0 0 6px}.fresh ul{margin:0;padding-left:18px}.fresh li+li{margin-top:6px}
 /* coach, missions, progress and tools */
-.real-link+.real-link{margin-top:-20px}
 .why h2,.certificate-form h2,.tool h2{font-size:1.25rem;margin:0 0 6px}
 .changes{list-style:none;padding:0;margin:8px 0}.changes li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--line)}.changes b{white-space:nowrap}
 .tip{border-left:4px solid var(--amber);background:var(--card);border-radius:8px;padding:10px 14px;margin:12px 0 0}
@@ -454,7 +451,14 @@ main.page{position:relative}
 .compare-box summary{font-weight:650;cursor:pointer}.compare-box .table{margin-top:4px}
 .deal{margin:0 0 14px}.deal summary{font-weight:650;cursor:pointer}
 /* Home page: one clear thing to do. */
-.home-top{margin:8px 0 26px}.home-top h1{font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.15;margin:0 0 12px;max-width:16em}.home-top p{max-width:34em}.home-top .go-first{margin-right:14px;font-size:1.1rem}
+.home-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;margin:8px 0 36px}.home-top h1{font:600 clamp(2rem,4.6vw,3.2rem)/1.1 Fraunces,Georgia,serif;margin:0 0 16px;text-wrap:balance}.home-top p{max-width:34em}.home-top .go-first{margin-right:14px;font-size:1.1rem}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;font-variant-numeric:tabular-nums}.demo p{margin:0}
+.demo-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.demo-head span{font-size:1.6rem;font-weight:650}
+.demo-chart{display:block;width:100%;height:auto;margin:8px 0;color:var(--good)}.demo-chart.down{color:var(--bad)}.demo-chart polyline{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.demo-chart circle{fill:currentColor}.demo-chart line{stroke:var(--line);stroke-dasharray:4 4}
+.demo-news{min-height:3.2em;font-weight:600}.demo-why{min-height:3em;color:var(--soft);font-size:.9rem}
+.demo dl{display:grid;grid-template-columns:1fr 1fr;margin:6px 0 14px;border-top:1px solid var(--line);padding-top:10px}.demo dt{color:var(--soft);font-size:.85rem}.demo dd{margin:0;font-size:1.25rem;font-weight:650}.demo button{width:100%}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;margin:20px 0 32px}
+@media(max-width:860px){.home-top{grid-template-columns:minmax(0,1fr);gap:22px}}
 .more{margin-bottom:12px}.more>summary{cursor:pointer}.more>summary h2{display:inline;margin:0;font-size:1.05rem}.more .modes{margin-top:10px}
 @media (max-width:760px){#timeBar>div #yearBtn{grid-column:1/-1;width:100%}}
 .big-news{font-size:1.25rem;font-weight:650;border-left:4px solid var(--amber);padding:6px 0 6px 14px}
@@ -466,3 +470,6 @@ main.page{position:relative}
 .price-history{margin-top:14px}.price-history summary{cursor:pointer;font-weight:620}
 @media (max-width:360px){.ladder.days{font-size:.7rem}.ladder.days td,.ladder.days th{padding:6px 2px}}
 .ladder td.up{color:var(--good)}.ladder td.down{color:var(--bad)}
+.next-step{max-width:none}
+#market:has(.next-step:not([hidden])) #listHint{display:none}
+@media(max-width:760px){.index-help summary{font-size:.9rem}.next-step{padding:8px 12px;font-size:.92rem}#sparkHint{display:none}}

@@ -727,7 +727,7 @@ function startMarket() {
     $("market").insertAdjacentHTML("afterbegin", `<section class="panel challenge"><h2>Class challenge</h2><p>Code: <b class="noT">${Challenge.code}</b></p><p>Everyone with this code gets the same prices and news. Play to ${period} ${Challenge.END}, then compare account values.</p><p id="challengeResult" aria-live="polite"></p><p><a href="market.html?m=${mode.id}">Leave the challenge</a></p></section>`);
     $("resetBtn").hidden = true;
   }
-  $("listHint").insertAdjacentHTML("beforebegin", `<details class="index-help"${state.week === 1 && !state.partial && matchMedia("(min-width:761px)").matches ? " open" : ""}><summary>${mode.fund[1]}</summary><p>${mode.fund[2]}</p></details>`);
+  $("listHint").insertAdjacentHTML("beforebegin", `<details class="index-help"><summary>${mode.fund[1]}</summary><p>${mode.fund[2]}</p></details>`);
   $("portfolio").insertAdjacentHTML("beforeend", '<div id="tzLine"></div>');
   // The question sits at the top of the market until answered; after that the setting lives in Portfolio.
   // Prices come first. News and the money report sit beside them, help and missions underneath.

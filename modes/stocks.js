@@ -21,8 +21,12 @@ const NEWS = [
   ["Analysts turn hopeful about {name}", .04], ["{name} misses sales forecasts", -.10], ["{name} recalls a product", -.08],
   ["{name} chief executive steps down", -.05], ["{name} faces a government inquiry", -.07],
   ["{name} unveils a new product and buyers line up", .08], ["A rival stumbles, and {name} gains customers", .05],
-  ["{name} will buy back its own shares", .04], ["{name} is hit by a data leak", -.06]
+  ["{name} will buy back its own shares", .04], ["{name} is hit by a data leak", -.06],
+  // News is judged against what people already expected.
+  ["{name} beats sales forecasts, but investors had hoped for even more", -.04], ["{name} misses sales forecasts, but it was not as bad as feared", .03]
 ];
+// Used on report day, every 13 weeks, for the two companies that surprised people most.
+const EARNINGS = [["{name} reports more profit than investors expected", .05], ["{name} reports less profit than investors expected", -.05]];
 const MARKET_NEWS = [["Interest rates rise, and the whole market slips", -.035], ["Jobs report is strong, and stocks climb", .025], ["Recession worries spread", -.055], ["Inflation cools, and investors cheer", .03],
   ["The central bank cuts rates, and stocks rally", .035], ["A shipping jam raises costs for many companies", -.025], ["Shoppers spend more than expected", .02]];
 
@@ -68,20 +72,39 @@ MODES.stocks = spotMode({
   about: "Buy shares of made-up companies. VLX is an index fund of equal parts of all twelve. No fees. Some companies pay dividends every 13 weeks, and VLX passes on their average.",
   questions: ["What is an index fund?", "Why should I spread my money?", "Review my portfolio"], lessons: STOCK_LESSONS,
   assets: STOCKS.map(([t, name, sector, price, vol, desc]) => ({ t, name, sector, price, vol, desc })),
-  market: MARKET_NEWS, own: () => NEWS,
+  market: MARKET_NEWS, own: () => [...NEWS, ...EARNINGS],
   shape: a => ({ vol: (a?.vol || .02) * .7, drift: .0009, market: MARKET_NEWS, own: NEWS }),
   report: companyCard,
-  after(s) {
+  stats(a, s, t) {
+    const d = Extras.day(this, s, t, 5), rows = [["Previous close", Kit.money(d.prev)], ["Open", Kit.money(d.open)], ["Day range", `${Kit.money(d.low)} to ${Kit.money(d.high)}`]];
+    const shares = typeof Report !== "undefined" && Report.shares(t);
+    if (shares) {
+      const normal = shares * .006, b = Extras.beta(s.history[t], s.history.VLX);
+      rows.push(["Volume today", Extras.count(normal * d.busy)], ["Market cap", "$" + Extras.count(shares * d.last)], ["Average volume", Extras.count(normal * 1.3), true]);
+      if (b !== null) rows.push(["Beta", b.toFixed(2), true]);
+    }
+    return Extras.box("Key numbers", rows);
+  },
+  after(s, now, next) {
     if (s.week % 13) return [];
+    const told = [];
+    if (next && typeof Report !== "undefined") {
+      const list = STOCKS.map(([t, name]) => ({ t, name, by: Report.surprise(t, s.week / 13) })).sort((a, b) => b.by - a.by);
+      [list[0], list.at(-1)].forEach(c => {
+        const jump = c.by * 2;
+        next[c.t] *= 1 + jump; next.VLX *= 1 + jump / STOCKS.length;
+        told.push(EARNINGS[c.by > 0 ? 0 : 1][0].replace("{name}", c.name));
+      });
+    }
     let paid = 0;
     Object.entries(s.holdings).forEach(([t, h]) => paid += h.shares * (t === "VLX" ? s.history.VLX.at(-1) * FUND_YIELD : DIVIDENDS[t]) / 4);
-    if (!paid) return [];
+    if (!paid) return told;
     s.cash += paid;
-    return [`Your shares paid ${Kit.money(paid)} in dividends`];
+    return [...told, `Your shares paid ${Kit.money(paid)} in dividends`];
   },
   index: { t: "VLX", name: "VentureLab Index Fund", sector: "All industries", desc: "Equal parts of all twelve companies." },
   move(prices, s, withNews) {
-    const news = [], market = .0028 + Kit.rand() * .014, sectors = {}, next = {};
+    const news = [], market = .0019 + Kit.rand() * .014, sectors = {}, next = {};
     let shared = 0, total = 0;
     if (withNews && Math.random() < .15) { const [text, move] = Kit.pick(MARKET_NEWS); shared = move; news.push(text); }
     this.assets.forEach(a => {

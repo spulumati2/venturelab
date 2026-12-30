@@ -25,6 +25,20 @@
     about: "Made-up coins with large price swings, fractions allowed, 0.5% fee on each trade. USDX is a stablecoin that can lose its peg. CRX tracks an equal mix of the four non-stable coins.",
     questions: ["What is a stablecoin?", "Why is crypto so volatile?", "Review my portfolio"],
     facts: (a, s, p) => [["Coins in existence", big(SUPPLY[a.t])], ["Value of all coins together", "$" + big(SUPPLY[a.t] * p)], ["Trading hours", "All day, every day"], ["Government insurance", "None"]],
+    stats(a, s, t) {
+      const d = Extras.day(this, s, t, 7), supply = SUPPLY[t];
+      let high = d.high;
+      s.history[t].forEach(v => high = Math.max(high, v));
+      const price = v => Kit.money(v) === "$0.00" || v < 1 ? "$" + v.toFixed(4) : Kit.money(v);
+      const rows = [["Day range", `${price(d.low)} to ${price(d.high)}`]];
+      if (supply) rows.push(["24-hour volume", "$" + Extras.count(supply * d.last * .03 * d.busy)]);
+      rows.push(["All-time high", price(high)], ["Below the high", (Math.max(0, 1 - d.last / high) * 100).toFixed(1) + "%"]);
+      const book = supply ? `<section class="adv-only report book"><h3>Order book</h3><table class="ladder"><thead><tr><th scope="col">Price</th><th scope="col">Coins waiting</th><th scope="col">Side</th></tr></thead><tbody>${[3, 2, 1, -1, -2, -3].map(i => {
+        const at = d.last * (1 + i * .0004), size = 40000 / d.last * (.3 + Extras.roll(`${t}:${i}:${d.last.toPrecision(9)}`)) * Math.abs(i);
+        return `<tr class="${i > 0 ? "down" : "up"}"><td>${price(at)}</td><td>${size >= 100 ? Extras.count(size) : size.toFixed(3)}</td><td>${i > 0 ? "Selling" : "Buying"}</td></tr>`;
+      }).join("")}</tbody></table><p class="soft">Other traders' offers waiting to be filled. The app's 0.5% fee comes on top of these prices.</p></section>` : "";
+      return Extras.box("Key numbers", rows) + book;
+    },
     market: NEWS, own: a => a.t === "PUP" ? PUP : a.t === "USDX" ? [["The Dollar token slips far below $1 as holders rush to cash out", -.28]] : [],
     shape: a => a.t === "CRX" ? { vol: .03, carry: -.0017, market: NEWS } : a.t === "USDX" ? { vol: .001, pull: .25 } : { vol: (a?.vol || .08) * .6, drift: .0004, pull: .008, market: NEWS, own: a?.t === "PUP" ? PUP : [], gap: .025 },
     assets: list, index: { t: "CRX", name: "Coin Basket", sector: "Four coins in equal parts", desc: "Equal parts of every coin except the stablecoin.", price: 100 },

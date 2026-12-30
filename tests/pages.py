@@ -10,7 +10,7 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Qui
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}/"
 MARKETS = ["stocks", "bonds", "crypto", "fx", "property", "derivatives"]
-PAGES = ["", "basics.html", "paycheck.html", "vc.html", "progress.html", "tools.html", "teach.html", "glossary.html", "privacy.html", "real.html"] + [f"market.html?m={m}" for m in MARKETS]
+PAGES = ["", "basics.html", "paycheck.html", "vc.html", "progress.html", "tools.html", "teach.html", "glossary.html", "privacy.html", "real.html", "whats-real.html"] + [f"market.html?m={m}" for m in MARKETS]
 NO_TOURS = "['home','vc',...%s].forEach(k=>localStorage.setItem('venturelab-tour-'+k,'1'))" % MARKETS
 problems = []
 
@@ -60,6 +60,8 @@ with sync_playwright() as p:
     page = c.new_page()
     page.on("dialog", lambda d: d.accept())
     page.goto(base + "market.html?m=stocks")
+    # Today's news saves the game when it arrives, so let that happen before editing the save.
+    page.wait_for_function("JSON.parse(localStorage.getItem('venturelab-stocks'))?.weekly === Clock.today()")
     page.evaluate("const s=JSON.parse(localStorage.getItem('venturelab-stocks'));s.done=['fund'];s.passed=[0];localStorage.setItem('venturelab-stocks',JSON.stringify(s))")
     page.reload()
     page.click("#resetBtn")

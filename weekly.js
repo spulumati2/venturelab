@@ -1,4 +1,4 @@
-// Reads weekly.json, which a timer rewrites every Monday, and checks it before the game uses it.
+// Reads weekly.json, which a timer rewrites every day, and checks it before the game uses it.
 const Weekly = (() => {
   const move = v => Math.max(-.15, Math.min(.15, Number(v) || 0));
   const text = v => typeof v === "string" && v.length < 140 && !/[<>&]/.test(v) ? v : null;
@@ -14,6 +14,15 @@ const Weekly = (() => {
     return { week: d.week, rates: r && rate(r.y2) && rate(r.y10) ? { date: String(r.date), y2: r.y2, y10: r.y10 } : null, markets, startups };
   }
   // Resolves to null when offline with nothing saved, or if the file is broken. The game carries on as before.
-  const get = () => fetch("weekly.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(clean).catch(() => null);
+  const file = () => fetch("weekly.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(clean).catch(() => null);
+  // If the timer is late, work out today's headlines here, so there is something new every day.
+  async function get() {
+    const saved = await file(), today = Clock.today();
+    if (saved && saved.week >= today) return saved;
+    try {
+      const { build } = await import("./scripts/build.mjs");
+      return clean(build(new Date(today + "T12:00:00Z"), saved?.rates || null));
+    } catch { return saved; }
+  }
   return { get };
 })();

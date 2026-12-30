@@ -17,3 +17,4 @@ jobs:
           python-version: "3.12"
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python tests/pages.py
+      - run: python tests/use.py

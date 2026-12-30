@@ -28,25 +28,29 @@
   <a class="skip" href="#main">Skip to content</a>
   <main class="picker wide" id="main">
     <header class="picker-top"><div class="brand">Venture<b>Lab</b></div><button class="ghost icon-only" id="themeBtn" aria-label="Switch light or dark mode"></button></header>
-    <h1>What do you want to practice?</h1>
-    <p class="soft">Each mode has its own pretend money and saves separately.</p>
+    <section class="home-top">
+      <h1>Practice a year of investing in one class period</h1>
+      <p>Buy shares of made-up companies, fast forward through the news, and see if you can beat the index fund. Free, no sign-up, and all the money is pretend.</p>
+      <p><a class="primary go-first" href="market.html?m=stocks">Start investing</a> <a href="whats-real.html">What is real here?</a></p>
+    </section>
     <section class="panel accounts" id="accounts" hidden aria-labelledby="accountsTitle">
       <h2 id="accountsTitle">Pick up where you left off</h2>
       <table class="table"><thead><tr><th>Mode</th><th>Money</th><th>Quizzes passed</th></tr></thead><tbody></tbody></table>
     </section>
-    <p><a class="primary go-first" href="market.html?m=stocks">Start here: try stocks</a></p>
     <section class="start panel" aria-labelledby="startTitle">
       <details><summary><h2 id="startTitle">New to investing? Three steps</h2></summary>
       <p>Investing means putting money into something you hope will grow. Sometimes it grows, sometimes it shrinks. Here all the money is pretend, so you can try it safely.</p>
       <ol>
         <li><a href="market.html?m=stocks">Try stocks first</a><span>A stock, or share, is a small piece of a company. Buy one and see what happens to its price.</span></li>
         <li><a href="market.html?m=bonds">Then try bonds</a><span>A bond is a loan. You lend money and get paid extra for waiting. It is usually steadier than stocks.</span></li>
-        <li><a href="#modes">Explore other ways to invest</a><span>Property, startups, crypto and more. Each has its own pretend money.</span></li>
+        <li><a href="#more">Explore other ways to invest</a><span>Property, startups, crypto and more. Each has its own pretend money.</span></li>
       </ol>
       <p><button type="button" class="secondary" id="tourBtn">Show me around</button></p>
       <p><a href="glossary.html">Look up a word</a> or read the <a href="teach.html">guide for teachers</a>.</p>
       </details>
     </section>
+    <details class="more panel" id="more"><summary><h2>More ways to invest</h2></summary>
+    <p class="soft">Each one has its own pretend money and saves separately.</p>
     <div class="modes" id="modes">
       <a class="mode feature" href="vc.html"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><h2>Venture capital</h2><p>Run a fund. Research young companies and back the ones you believe in.</p><small data-save="save">Start with $10 million</small><b>Play venture capital</b></a>
       <a class="mode" href="market.html?m=stocks"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><h2>Stock market</h2><p>Buy and sell shares, follow the news and try to beat the index fund.</p><small data-save="stocks">Start with $100,000</small><b>Play stocks</b></a>
@@ -56,6 +60,7 @@
       <a class="mode" href="market.html?m=property"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><h2>Real estate</h2><p>Buy rentals, borrow if you dare and deal with empty months.</p><small data-save="property">Start with $300,000</small><b>Play real estate</b></a>
       <a class="mode" href="market.html?m=derivatives"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg><h2>Options and futures</h2><p>Calls, puts and leverage. The fastest way to learn how to lose money safely.</p><small data-save="derivatives">Start with $100,000</small><b>Play options and futures</b></a>
     </div>
+    </details>
     <a class="real-link" href="progress.html"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg><span><b>Your progress</b>Missions, quizzes and a certificate to print.</span></a>
     <a class="real-link" href="paycheck.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span><b>Your first paycheck</b>Can you get to December with no credit card debt? A five-minute money game.</span></a>
     <a class="real-link" href="basics.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span><b>Money basics</b>Compound growth, emergency savings, credit scores and Roth IRAs.</span></a>
@@ -68,11 +73,15 @@
   <script src="config.js"></script>
   <script src="feedback.js"></script>
   <script src="account.js"></script>
+  <script>
+    // The "explore" link opens the folded list before jumping to it.
+    document.querySelector('a[href="#more"]').addEventListener("click", () => { document.getElementById("more").open = true; });
+  </script>
   <script>(() => {
     const steps = [
       [null, "Welcome to VentureLab", "A place to practice investing with pretend money. Nothing to pay and nothing to lose."],
       [".start", "New to this?", "Open this for three steps that explain the basic ideas."],
-      [".modes", "Pick a market", "Each card is a different way to invest, with its own pretend money. Start wherever you like."]
+      [".more", "Other markets", "Open this for bonds, crypto, property and more."]
     ];
     document.getElementById("tourBtn").addEventListener("click", () => Tour.start("home", steps));
   })();</script>

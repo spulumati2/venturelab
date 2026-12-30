@@ -35,7 +35,7 @@
   const PLACES = "#why, #dialogContent, #score, #game .panel";
   let wait;
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(() => document.querySelectorAll(PLACES).forEach(box => {
-    if (box.querySelector(".word")) return;
+    if (box.querySelector(".word:not(.tip)")) return;
     delete box.dataset.words;
     if (box.querySelector("p")) mark(box);
   }), 150); }).observe(document.documentElement, { childList: true, subtree: true });
@@ -51,6 +51,8 @@
     const note = document.createElement("span");
     note.className = "meaning noT"; note.setAttribute("role", "status"); note.textContent = `${b.textContent}: ${b.dataset.meaning}`;
     b.note = note;
-    (b.closest("p") || b).after(note);
+    // Beside a number, the meaning goes under the value rather than between the label and it.
+    const cell = b.closest(".stats dl > div");
+    if (cell) cell.append(note); else (b.closest("p") || b).after(note);
   });
 })();

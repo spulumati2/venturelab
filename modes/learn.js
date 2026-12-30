@@ -20,6 +20,10 @@
     L("Inflation", "Fixed payments buy less over time.", "A bond pays a fixed number of dollars. If prices in shops rise 3% a year, those dollars buy less each year. A bond that pays 4% then gains you only about 1% in buying power.",
       ["Interest 3%, inflation 5%. Your buying power:", ["Shrinks", "Grows"], 0], ["High inflation is usually bad for:", ["Lenders at a fixed rate", "Borrowers at a fixed rate"], 0])
   ]);
+  // Added last, so earlier quiz results stay with their lessons.
+  MODES.bonds.lessons.push(
+    L("Coupons and face value", "How to work out what a bond pays.", "Face value is what the borrower repays at the end, $1,000 here. The coupon rate is the yearly interest as a share of face value. A 6% coupon pays $60 a year, usually as two payments of $30. The coupon stays the same, but the price of the bond moves. Pay less than $1,000 and you buy at a discount, so your yield is higher than the coupon. Pay more and you buy at a premium, so your yield is lower. The date the money is repaid is called maturity.",
+      ["A bond has a $1,000 face value and a 5% coupon. It pays each year:", ["$5", "$50", "$500"], 1], ["You pay $950 for that bond. Its yield is:", ["Higher than 5%", "Lower than 5%", "Exactly 5%"], 0], ["When interest rates rise, the coupon on a bond you own:", ["Goes up", "Stays the same"], 1]));
   add("crypto", "Crypto asset investments, from Investor.gov", gov + "/investing-basics/investment-products/crypto-asset-related-investments", [
     L("Who holds your coins", "Exchanges and wallets.", "If a company holds your coins for you and it fails, you may not get them back. Bank deposit insurance generally does not cover crypto. If you hold them yourself and lose your recovery phrase, nobody can restore it.",
       ["Your exchange fails. Your coins are:", ["Always safe", "Possibly lost"], 1], ["Lose your own recovery phrase and:", ["Support resets it", "The coins may be gone for good"], 1]),

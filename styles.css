@@ -434,3 +434,29 @@ main.page{position:relative}
 /* Student worksheet, on screen and on paper. */
 #sheet li{margin-bottom:10px}#sheet .line{display:block;border-bottom:1px solid var(--line);height:28px}#sheet .line.short{display:inline-block;width:9em;height:1em}
 @media print{body.print-sheet .page>*{display:none!important}body.print-sheet .page>#sheet{display:block!important;border:0;box-shadow:none;background:#fff;color:#000;padding:0;margin:0}body.print-sheet,body.print-sheet .page{background:#fff;color:#000;max-width:none;margin:0;padding:0}body.print-sheet #sheet .line{border-color:#555}body.print-sheet #printSheet{display:none}}
+/* Smallest phones: the mode button keeps its name for screen readers but shows only the icon, so the header fits one row. */
+@media(max-width:420px){.mode-switch .short{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.topbar{flex-wrap:nowrap}.topbar>div:first-child{flex:1 1 0;min-width:0}.top-actions{flex:none}.topbar h1{font-size:1.05rem;overflow-wrap:normal}}
+/* What each headline did to the price. */
+.impact{white-space:nowrap}.impact b{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);font-size:.85rem;font-variant-numeric:tabular-nums}
+/* Tables real trading screens use: option chain, order book, value history. */
+.stats dt .word{text-align:left}.stats .meaning{font:400 .9rem/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+.stats dd{font-size:1.05rem}
+.ladder,.chain{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}
+.ladder th,.chain th{font-weight:600;font-size:.78rem;color:var(--soft);padding:6px;border-bottom:1.5px solid var(--ink)}
+.ladder td,.ladder th{text-align:right;padding:7px 6px}.ladder td{border-bottom:1px solid var(--line)}.ladder td:first-child,.ladder th:first-child{text-align:left}
+.ladder tr.up td:last-child{color:var(--good)}.ladder tr.down td:last-child{color:var(--bad)}
+.chain-wrap{overflow-x:auto}
+.chain td{text-align:center;padding:4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.chain tbody th{font-size:.9rem;color:var(--ink);background:var(--tint);text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.chain button{width:100%;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 6px;font:inherit;cursor:pointer}
+.chain button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chain .adv-cell{display:none}html.adv .chain .adv-cell{display:table-cell}
+.compare-box summary{font-weight:650;cursor:pointer}.compare-box .table{margin-top:4px}
+.deal{margin:0 0 14px}.deal summary{font-weight:650;cursor:pointer}
+/* Home page: one clear thing to do. */
+.home-top{margin:8px 0 26px}.home-top h1{font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.15;margin:0 0 12px;max-width:16em}.home-top p{max-width:34em}.home-top .go-first{margin-right:14px;font-size:1.1rem}
+.more{margin-bottom:12px}.more>summary{cursor:pointer}.more>summary h2{display:inline;margin:0;font-size:1.05rem}.more .modes{margin-top:10px}
+@media (max-width:760px){#timeBar>div #yearBtn{grid-column:1/-1;width:100%}}
+.big-news{font-size:1.25rem;font-weight:650;border-left:4px solid var(--amber);padding:6px 0 6px 14px}
+.review h3{margin:14px 0 4px;font-size:1rem}.review p{margin:0 0 8px}
+#modal .buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}

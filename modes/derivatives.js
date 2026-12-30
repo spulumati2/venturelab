@@ -76,6 +76,34 @@
 
   let pick = { weeks: 8, type: "call", off: 0 };
 
+  // Strikes in a table: calls on the left, puts on the right. Tap a price to choose that contract.
+  function chain(s, t, p, vol) {
+    const seen = new Set();
+    const rows = [-.1, -.05, 0, .05, .1].map(off => ({ off, strike: strikeAt(p * (1 + off)) })).filter(r => !seen.has(r.strike) && seen.add(r.strike));
+    const side = (r, type) => {
+      const mid = premium(type, p, r.strike, pick.weeks, vol) * SIZE;
+      const delta = (premium(type, p * 1.001, r.strike, pick.weeks, vol) - premium(type, p * .999, r.strike, pick.weeks, vol)) / (p * .002);
+      const near = 1 / (1 + Math.abs(r.strike / p - 1) * 25), key = `${t}:${type}:${r.strike}:${pick.weeks}`;
+      const open = Math.round(200 + 4000 * near * (.4 + Extras.roll(key))), volume = Math.round(open * (.05 + Extras.roll(key + p.toPrecision(9)) * .3));
+      const on = pick.type === type && strikeAt(p * (1 + pick.off)) === r.strike;
+      const cells = [`<td class="adv-cell">${volume.toLocaleString("en-US")}</td>`, `<td class="adv-cell">${open.toLocaleString("en-US")}</td>`, `<td class="adv-cell">${delta.toFixed(2)}</td>`,
+        `<td class="adv-cell">${money(bid(mid))}</td>`, `<td><button type="button" data-opt="cell" data-v="${type}:${r.off}" class="${on ? "on" : ""}" aria-pressed="${on}" aria-label="${type === "call" ? "Call" : "Put"}, strike ${money(r.strike)}">${money(ask(mid))}</button></td>`];
+      return (type === "call" ? cells : cells.reverse()).join("");
+    };
+    const heads = ["Volume", "Open interest", "Delta", "Bid", "Ask"], th = (list, type) => list.map(h => `<th scope="col" class="${h === "Ask" ? "" : "adv-cell"}">${type} ${h.toLowerCase()}</th>`).join("");
+    return `<section class="report"><h3>Option chain</h3><div class="chain-wrap" tabindex="0" role="region" aria-label="Option chain"><table class="chain"><thead><tr>${th(heads, "Call")}<th scope="col">Strike</th>${th([...heads].reverse(), "Put")}</tr></thead>
+      <tbody>${rows.map(r => `<tr class="${Math.abs(r.off) < .01 ? "atm" : ""}">${side(r, "call")}<th scope="row">${money(r.strike)}</th>${side(r, "put")}</tr>`).join("")}</tbody></table></div>
+      <p class="soft">Tap a price to pick that contract. Each price is for one whole contract, which covers 100 shares. A delta of 0.50 means the contract gains about $50 when the share rises $1.</p></section>`;
+  }
+  function contractStats(mode, s, t) {
+    const d = Extras.day(mode, s, t, 5), line = s.history[t], change = d.last - d.prev;
+    let high = d.high, low = d.low;
+    line.forEach(v => { high = Math.max(high, v); low = Math.min(low, v); });
+    const open = Math.round(90000 * (.6 + Extras.roll(`${t}:${s.week}`) * .8));
+    return Extras.box("Price table", [["Open", money(d.open)], ["Day range", `${money(d.low)} to ${money(d.high)}`], ["Settle", money(d.last)], ["Change", signed(change)],
+      ["Volume today", Extras.count(open * .2 * d.busy)], ["Open interest", Extras.count(open)], ["Lifetime high", money(high), true], ["Lifetime low", money(low), true]], "");
+  }
+
   MODES.derivatives = {
     fund: ["IDX", "What is the share index?", "An index is an average. This one follows the four company share prices below. You cannot buy it here. It is there so you can see whether you did better or worse than just watching those companies."], id: "derivatives", title: "Options and futures", start: 100000, benchName: "Share index", heldLabel: "In positions",
     parts: { IDX: stocks.map(a => a.t) },
@@ -162,12 +190,12 @@
         const short = pos ? Math.max(0, Math.ceil(pos.n * pos.size * p * DEPOSIT - pos.margin)) : 0;
         return {
           tag: t, index: true, title: a.name, sub: "An agreement settled in cash every week.",
-          body: `${head}${facts([["One contract covers", money(each)], ["Deposit per contract", money(need)], ["A 1% price move is worth", money(each / 100)], ["Margin call if deposit falls below", money(each * FLOOR)], ["Contract length", `${LIFE} weeks`]])}
+          body: `${head}${contractStats(this, s, t)}${facts([["One contract covers", money(each)], ["Deposit per contract", money(need)], ["A 1% price move is worth", money(each / 100)], ["Margin call if deposit falls below", money(each * FLOOR)], ["Contract length", `${LIFE} weeks`]])}
             <p class="note">${pos ? `You hold ${pos.n} contract(s), betting on a ${pos.dir > 0 ? "rise" : "fall"}. Deposit now ${money(pos.margin)}. Expires in week ${pos.expiry}.` : "No position yet."} Cash available: ${money(s.cash)}.</p>
             ${pos?.called ? `<p class="note"><b>Margin call.</b> Add ${money(short)} before next week or the position is closed.</p>` : ""}
             ${pos ? `<form id="tradeForm"><input type="hidden" id="qty" value="1"><div class="invest-row">${pos.called ? `<button class="primary" type="submit" value="add">Add ${money(short)}</button>` : ""}<button class="${pos.called ? "secondary" : "primary"}" type="submit" value="close">Close position</button></div><p class="soft" id="tradePreview"></p></form>` : orderForm({ label: "Number of contracts", buy: "Bet on a rise", sell: "Bet on a fall", canSell: true })}`,
           max: () => Math.floor(Math.max(0, s.cash) / need),
-          preview: n => pos ? "" : `Deposit needed: ${money(n * need)}. Each 1% move gains or loses ${money(n * each / 100)}. You can lose more than the deposit.`,
+          preview: n => pos ? "" : `Deposit needed: ${money(n * need)}. ${n * need <= s.cash ? `You will have ${money(s.cash - n * need)} left.` : "You do not have enough cash for that."} Each 1% move gains or loses ${money(n * each / 100)}. You can lose more than the deposit.`,
           trade(side, raw) {
             if (side === "add") {
               if (short > s.cash) return { error: "Not enough cash for that." };
@@ -191,8 +219,8 @@
         tag: t, title: a.name, sub: "Options let you bet on a rise or fall and lose no more than you pay.",
         body: `${head}
           ${chips("type", [["call", "Call: gains if it rises"], ["put", "Put: gains if it falls"]])}
-          ${chips("off", [[-.1, `Strike ${money(strikeAt(p * .9))}`], [0, `Strike ${money(strikeAt(p))}`], [.1, `Strike ${money(strikeAt(p * 1.1))}`]])}
           ${chips("weeks", [[4, "4 weeks"], [8, "8 weeks"], [13, "13 weeks"]])}
+          ${chain(s, t, p, a.vol)}
           ${facts([["Price to buy one contract", money(each)], ["You could sell it back now for", money(bid(mid))], ["Most you can lose", "What you pay"], ["Breaks even at expiry", money(pick.type === "call" ? strike + each / SIZE : strike - each / SIZE)], ["Expires in", `Week ${s.week + pick.weeks}`]])}
           <section class="report"><h3>This option's value, if the share price stays put</h3>${decay(pick.type, p, strike, pick.weeks, a.vol)}</section>
           <section class="adv-only report"><h3>Gain or loss if held to the end</h3>${payoff(pick.type, p, strike, each)}</section>
@@ -200,8 +228,12 @@
           ${orderForm({ label: "Number of contracts", sell: "" })}
           ${mine.length ? `<h4>Your ${t} options</h4><ul class="history">${mine.map(o => `<li class="row"><span>${o.n} x ${money(o.strike)} ${o.type}, ${o.expiry - s.week} week(s) left, worth ${money(bid(worthOf(s, o)) * o.n)}</span><button type="button" class="secondary" data-sell="${s.options.indexOf(o)}">Sell</button></li>`).join("")}</ul>` : ""}`,
         max: () => Math.floor(Math.max(0, s.cash) / each),
-        preview: n => `Total cost: ${money(n * each)}. If the price does not move far enough, you can lose all of it.`,
-        choose(name, v) { pick[name] = name === "type" ? v : Number(v); redraw(); },
+        preview: n => `Total cost: ${money(n * each)}. ${n * each <= s.cash ? `You will have ${money(s.cash - n * each)} left.` : "You do not have enough cash for that."} If the price does not move far enough, you can lose all of it.`,
+        choose(name, v) {
+          if (name === "cell") { const [type, off] = v.split(":"); pick.type = type; pick.off = Number(off); }
+          else pick[name] = name === "type" ? v : Number(v);
+          redraw();
+        },
         sell(i) { const o = s.options[i]; if (!o) return null; const value = bid(worthOf(s, o)) * o.n; s.cash += value; s.options.splice(i, 1); return `Sold ${o.n} x ${label(o)} for ${money(value)}`; },
         trade(side, raw) {
           if (!Number.isInteger(raw) || raw < 1) return { error: "Enter a whole number." };

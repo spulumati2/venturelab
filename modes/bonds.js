@@ -14,6 +14,7 @@
   const worthOf = (coupon, yld, years) => { const d = Math.pow(1 + yld, -years); return 1000 * (coupon * (1 - d) / yld + d); };
 
   const RATES = [["The central bank raises interest rates, and older bonds lose value", -.012], ["The central bank cuts interest rates, and older bonds gain value", .012]];
+  let sort = "";
   MODES.bonds = spotMode({
     fund: ["BNDX", "What is the bond fund (BNDX)?", "A bond is a loan you make, and you get paid interest for it. BNDX is a fund: buy one share and you own a small piece of all six loans here. If one borrower cannot pay, the other five still can."], id: "bonds", title: "Bonds", start: 100000, unitsName: "Bonds", benchName: "Bond fund", heldLabel: "In bonds",
     // A single bond only lives as long as its term, and is quoted as a share of face value with its yield.
@@ -56,6 +57,19 @@
       return { next, news };
     },
     weeklyBonds: true,
+    sortBy(key) { sort = key; },
+    compare(s) {
+      const x = s.extra, rows = list.map((a, i) => {
+        const b = x.bonds[a.t];
+        return { a, i, coupon: b.coupon, yield: x.rate + a.spread + b.scare, years: b.years, price: s.history[a.t].at(-1) / 10 };
+      });
+      const by = { rating: r => r.a.risk * 100 + r.a.spread, coupon: r => -r.coupon, yield: r => -r.yield, years: r => r.years, price: r => r.price }[sort];
+      if (by) rows.sort((p, q) => by(p) - by(q) || p.i - q.i);
+      const cols = [["rating", "Rating"], ["coupon", "Coupon"], ["yield", "Yield"], ["years", "Years left"], ["price", "Price, % of face"]];
+      return `<div class="ranges" role="group" aria-label="Sort by">${cols.map(([k, name]) => `<button type="button" data-sort="${k}" class="${sort === k ? "on" : ""}" aria-pressed="${sort === k}">${name}</button>`).join("")}</div>
+        <table class="table"><thead><tr><th scope="col">Bond</th>${cols.map(([, name]) => `<th scope="col">${name}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr><td><b>${r.a.t}</b><small>${r.a.name}</small></td>${[RATING[r.a.t], (r.coupon * 100).toFixed(1) + "%", (r.yield * 100).toFixed(1) + "%", r.years.toFixed(1), r.price.toFixed(2) + "%"].map((v, i) => `<td data-label="${cols[i][1]}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table>
+        <p class="soft">A higher yield pays more because the borrower is riskier or the money is tied up longer.</p>`;
+    },
     // Follow the real 10-year government rate, and let this week's news move one borrower's rate.
     weekly(s, data, events) {
       const x = s.extra;
@@ -96,7 +110,7 @@
     facts: (a, s, p) => {
       const b = s.extra.bonds[a.t];
       const yieldNow = s.extra.rate + a.spread + b.scare;
-      return [["Credit rating", RATING[a.t]], ["Price as a share of $1,000", (p / 10).toFixed(2) + "%"], ["Interest each year", money(1000 * b.coupon) + " a bond"], ["Next interest payment", `${Math.max(1, 26 - (b.since || 0))} weeks`], ["Yearly return if held to the end", (yieldNow * 100).toFixed(1) + "%"], ["Time left", b.years.toFixed(1) + " years"], ["Repaid at the end", "$1,000"]];
+      return [["Credit rating", RATING[a.t]], ["Price as a share of $1,000", (p / 10).toFixed(2) + "%"], ["Coupon rate", (b.coupon * 100).toFixed(1) + "%"], ["Interest each year", money(1000 * b.coupon) + " a bond"], ["Each payment, twice a year", money(500 * b.coupon) + " a bond"], ["Next interest payment", `${Math.max(1, 26 - (b.since || 0))} weeks`], ["Yearly return if held to the end", (yieldNow * 100).toFixed(1) + "%"], ["Time left", b.years.toFixed(1) + " years"], ["Repaid at the end", "$1,000"]];
     },
     lessons: [
       { title: "What a bond is", summary: "A loan you make and get paid for.", body: "When you buy a bond you lend money. The borrower pays you interest, called the coupon, usually twice a year, and repays the face value on a set date. You are a lender, not an owner, so you do not share in the company's growth.",

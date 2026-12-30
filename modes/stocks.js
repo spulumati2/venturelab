@@ -51,7 +51,7 @@ function companyCard(t, s, price) {
   if (!c) return "";
   const { money } = Kit, big = m => (m < 0 ? "-$" : "$") + (Math.abs(m) >= 1000 ? (Math.abs(m) / 1000).toFixed(1) + " billion" : Math.abs(m).toFixed(0) + " million");
   const row = (name, value, note) => `<div><dt>${name}</dt><dd>${value}<small>${note}</small></dd></div>`;
-  return `<section class="adv-only report"><h3>Company report card</h3><dl class="terms">
+  return `<section class="report"><h3>Company report card</h3><dl class="terms">
     ${row("Yearly sales", big(c.sales), "Money coming in")}
     ${row("Yearly profit", big(c.profit), "What is left after costs")}
     ${row("Profit per share", money(c.eps), "Profit split across all shares")}
@@ -69,12 +69,15 @@ MODES.stocks = spotMode({
   intro: "A share is a small piece of a company. If the company does well, people usually pay more for its shares. You make money by selling for more than you paid, and you can lose money if the price falls.",
     tourPick: ["Pick a company", "Tap a company to see its price chart and news, then buy shares."],
     listHint: "Pick a company to see its chart and trade.",
-  about: "Buy shares of made-up companies. VLX is an index fund of equal parts of all twelve. No fees. Some companies pay dividends every 13 weeks, and VLX passes on their average.",
+  about: "Buy shares of made-up companies. VLX is an index fund of equal parts of all twelve. No fees, but buying costs a few cents more than selling gets you. Some companies pay dividends every 13 weeks, and VLX passes on their average.",
   questions: ["What is an index fund?", "Why should I spread my money?", "Review my portfolio"], lessons: STOCK_LESSONS,
   assets: STOCKS.map(([t, name, sector, price, vol, desc]) => ({ t, name, sector, price, vol, desc })),
   market: MARKET_NEWS, own: () => [...NEWS, ...EARNINGS],
   shape: a => ({ vol: (a?.vol || .02) * .7, drift: .0009, market: MARKET_NEWS, own: NEWS }),
   report: companyCard,
+  // Big companies trade with a gap of a few cents between the two prices. Jumpier ones have a wider gap.
+  gap: (a, p) => Math.max(.01, Math.round(p * a.vol * .6) / 100),
+  versus: "VLX",
   stats(a, s, t) {
     const d = Extras.day(this, s, t, 5), rows = [["Previous close", Kit.money(d.prev)], ["Open", Kit.money(d.open)], ["Day range", `${Kit.money(d.low)} to ${Kit.money(d.high)}`]];
     const shares = typeof Report !== "undefined" && Report.shares(t);
@@ -83,7 +86,11 @@ MODES.stocks = spotMode({
       rows.push(["Volume today", Extras.count(normal * d.busy)], ["Market cap", "$" + Extras.count(shares * d.last)], ["Average volume", Extras.count(normal * 1.3), true]);
       if (b !== null) rows.push(["Beta", b.toFixed(2), true]);
     }
-    return Extras.box("Key numbers", rows);
+    if (shares) { const weeks = 13 - (s.week - 1) % 13; rows.push(["Next earnings report", `In ${weeks} week${weeks === 1 ? "" : "s"}`]); }
+    const past = Extras.days(this, s, t, 5, 10).reverse(), when = i => i ? `${i} day${i === 1 ? "" : "s"} ago` : "Today";
+    const head = ["Day", "Opening", "High", "Low", "Closing", ...(shares ? ["Volume"] : [])];
+    const table = past.map((d, i) => `<tr class="${d.last >= d.prev ? "up" : "down"}"><td>${when(i)}</td>${[d.open, d.high, d.low].map(v => `<td>${v.toFixed(2)}</td>`).join("")}<td>${d.last.toFixed(2)}</td>${shares ? `<td>${(shares * .006 * d.busy / 1e6).toFixed(2)}M</td>` : ""}</tr>`).join("");
+    return Extras.box("Key numbers", rows) + `<details class="price-history"><summary>Price history, last 10 days</summary><div class="scroll"><table class="ladder days"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${table}</tbody></table></div></details>`;
   },
   after(s, now, next) {
     if (s.week % 13) return [];

@@ -4,7 +4,7 @@
 const StockChart = (() => {
   const { money, tone, esc } = Kit;
   const YEAR = 260, PAST = YEAR * 30, START = YEAR * 3 / 4; // trading days. The game begins in October, so YTD differs from 6M and 1Y.
-  let range = "1Y", cur = null;
+  let range = "1Y", cur = null, against = false;
   // Each kind of market has its own calendar. A mode can give `chart(id, state)` to say which:
   // year (260 trading days, or 365 if it never closes), monthly, life (years it has existed),
   // grows (its history gets longer as the game goes on), no52, digits and a line `under` the price.
@@ -110,12 +110,17 @@ const StockChart = (() => {
     const W = small ? 340 : 640, H = 220, L = 6, R = 52, T = 10, B = 24;
     let lo = Infinity, hi = -Infinity;
     data.forEach(v => { if (v < lo) lo = v; if (v > hi) hi = v; });
+    const top1 = hi, low1 = lo;
+    // The index fund, redrawn to start at the same point so the two lines can be compared.
+    const other = against && cur.other ? cur.other.slice(-n).map((v, _, a) => v / a[0] * data[0]) : null;
+    other?.forEach(v => { if (v < lo) lo = v; if (v > hi) hi = v; });
     const pad = (hi - lo) * .08 || hi * .02, top = hi + pad, bottom = Math.max(0, lo - pad);
     const x = i => L + i * (W - L - R) / (n - 1), y = v => T + (top - v) * (H - T - B) / (top - bottom);
     const step = Math.max(1, (n - 1) / 260), at = [];
     for (let i = 0; i < n - 1; i += step) at.push(Math.round(i));
     at.push(n - 1);
-    const line = at.map(i => `${x(i).toFixed(1)},${y(data[i]).toFixed(1)}`).join(" ");
+    const path = list => at.map(i => `${x(i).toFixed(1)},${y(list[i]).toFixed(1)}`).join(" ");
+    const line = path(data), pct = list => { const p = (list[n - 1] / list[0] - 1) * 100; return `${p > 0 ? "+" : ""}${p.toFixed(1)}%`; };
     const way = tone(data[n - 1] - data[0]) || "up";
     const shown = events.filter(e => back(e) < n - 1).sort((a, b) => a.ago - b.ago);
     // Too many dots would hide the line on long ranges.
@@ -130,11 +135,12 @@ const StockChart = (() => {
         ${[hi, (hi + lo) / 2, lo].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${W - R + 6}" y="${y(v) + 4}">${short(v)}</text>`).join("")}
         <polygon fill="url(#fade)" points="${L},${H - B} ${line} ${W - R},${H - B}"/>
         <line class="base" x1="${L}" x2="${W - R}" y1="${y(data[0])}" y2="${y(data[0])}"/>
-        <polyline points="${line}"/>${dots}
+        <polyline points="${line}"/>${other ? `<polyline class="second" points="${path(other)}"/>` : ""}${dots}
         <g id="scrub" hidden><line class="cross" y1="${T}" y2="${H - B}"/><circle r="5"/></g>
         <text x="${L}" y="${H - 6}">${since(n - 1)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">Today</text></svg>
       <div class="ranges stock-ranges" role="group" aria-label="Time range">${list.map(([k]) => `<button type="button" data-span="${k}" class="${shownRange === k ? "on" : ""}" aria-pressed="${shownRange === k}">${k}</button>`).join("")}</div>
-      <dl class="terms"><div><dt>High in this range</dt><dd>${exact(hi)}</dd></div><div><dt>Low in this range</dt><dd>${exact(lo)}</dd></div>
+      ${cur.other ? `<p class="compare"><button type="button" class="secondary" data-against aria-pressed="${against}">${against ? "Hide the index fund" : "Compare with the index fund"}</button>${other ? `<span><i></i>This share ${pct(data)}</span><span><i class="second"></i>Index fund ${pct(other)}</span>` : ""}</p>` : ""}
+      <dl class="terms"><div><dt>High in this range</dt><dd>${exact(top1)}</dd></div><div><dt>Low in this range</dt><dd>${exact(low1)}</dd></div>
         ${cur.no52 ? "" : `<div><dt>52-week high</dt><dd>${exact(Math.max(...all.slice(-year - 1)))}</dd></div><div><dt>52-week low</dt><dd>${exact(Math.min(...all.slice(-year - 1)))}</dd></div>`}</dl>`;
   }
 
@@ -148,13 +154,16 @@ const StockChart = (() => {
     mode.state = state;
     const o = options(mode, id, state);
     const part = state.partial?.d || 0;
-    const hist = state.history[id], done = part ? hist.slice(0, -1) : hist, past = before(mode, id, done, per);
-    // Property has one price a month. The last point of an unfinished month is today's estimate.
-    const all = o.monthly ? [...past.prices, ...hist] : daily(mode, id, [...past.prices, ...hist], per, part);
+    const full = key => {
+      const hist = state.history[key], past = before(mode, key, part ? hist.slice(0, -1) : hist, per);
+      // Property has one price a month. The last point of an unfinished month is today's estimate.
+      return { past, all: o.monthly ? [...past.prices, ...hist] : daily(mode, key, [...past.prices, ...hist], per, part) };
+    };
+    const { past, all } = full(id), other = mode.versus && mode.versus !== id ? full(mode.versus).all : null;
     const live = (state.log || []).filter(e => !e.ids || e.ids.includes(id)).map(e => ({ ago: (state.week - e.w) * per + part, text: e.text, up: e.up }));
     // The newest headlines from before the game began sit just behind the saved history.
     const played = (state.week - 1) * per + part, { life, list } = ranges(o, played);
-    cur = { ...o, year: o.monthly ? 12 : o.year || YEAR, life, list, played: o.monthly ? 0 : played, all, events: [...live, ...past.events.map(e => ({ ...e, ago: e.ago + part }))], per, name };
+    cur = { ...o, other, year: o.monthly ? 12 : o.year || YEAR, life, list, played: o.monthly ? 0 : played, all, events: [...live, ...past.events.map(e => ({ ...e, ago: e.ago + part }))], per, name };
     return `<div id="stockChart">${plot()}</div>${headlines()}`;
   }
 
@@ -200,6 +209,11 @@ const StockChart = (() => {
       e.preventDefault();
       const n = cur.view.n, jump = Math.max(1, Math.round(n / 60));
       point(svg, (cur.at ?? n - 1) + dir * jump);
+    });
+    document.addEventListener("click", e => {
+      if (!e.target.closest("[data-against]")) return;
+      against = !against; cur.at = undefined; redraw();
+      document.querySelector("[data-against]").focus({ preventScroll: true });
     });
     document.addEventListener("click", e => {
       const b = e.target.closest("[data-span]"); if (!b) return;

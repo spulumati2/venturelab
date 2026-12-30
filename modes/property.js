@@ -125,6 +125,8 @@
           ${facts([["Rent each month", money(r)], ["Property tax, insurance and upkeep", money(r * UPKEEP)], ["Mortgage rate today", pctText(s.rate)], ["Loan payment each month", money(payment(p * (1 - DOWN), s.rate))], ["Rental yield after upkeep", (r * (1 - UPKEEP) * 1200 / p).toFixed(1) + "%"], ["Monthly cash flow with a loan", signed(loanFlow)]])}
           ${buttons}
           ${history(s, t)}
+          ${Extras.box("A year of owning it", [["Rent, if never empty", money(r * 12)], ["Tax, insurance and upkeep", money(r * UPKEEP * 12)], ["Loan payments", money(payment(p * (1 - DOWN), s.rate) * 12)], ["Left over with a loan", signed(loanFlow * 12)]], "Repairs and empty months come out of this too.")}
+          ${Extras.box("Cost to get in and out", [["Fee to buy, 3%", money(p * BUY)], ["Fee to sell, 6%", money(p * SELL)], ["Price rise needed to break even", ((1 + BUY) / (1 - SELL) * 100 - 100).toFixed(1) + "%"]], "Buy and sell quickly and these fees usually leave you with less than you started.")}
           ${Extras.box("Before you buy", [["Chance of losing the tenant", a.sector === "Retail" ? "5 in 100 months" : "3 in 100 months"], ["Chance it stays empty", "45 in 100"], ["Time to sell", "About 1 month"]], "")}`,
         preview: () => o ? "" : `Buying costs include a 3% fee. ${s.cash >= downNeed ? `With a loan you would have ${money(s.cash - downNeed)} left.` : "You do not have enough cash for a loan."} ${s.cash >= cashNeed ? `Paying in full would leave ${money(s.cash - cashNeed)}.` : "You do not have enough cash to pay in full."}`,
         trade(side) {

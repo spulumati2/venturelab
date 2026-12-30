@@ -465,3 +465,4 @@ main.page{position:relative}
 @media (max-width:760px){.ladder.days{font-size:.78rem}}
 .price-history{margin-top:14px}.price-history summary{cursor:pointer;font-weight:620}
 @media (max-width:360px){.ladder.days{font-size:.7rem}.ladder.days td,.ladder.days th{padding:6px 2px}}
+.ladder td.up{color:var(--good)}.ladder td.down{color:var(--bad)}

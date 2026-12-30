@@ -24,7 +24,7 @@
 
   function move(s, withNews) {
     const news = [];
-    let shared = .0025 + rand() * .005;
+    let shared = .0035 + rand() * .005;
     if (withNews && Math.random() < .06) { const [text, m] = Kit.pick(MARKET); shared += m; news.push(text); }
     let total = 0;
     list.forEach(a => {
@@ -49,10 +49,10 @@
   }
 
   MODES.property = {
-    fund: ["CITY", "What is the city price index?", "An index is an average. This one shows how home and shop prices across the made-up city are doing. You cannot buy it. It is there so you can compare your properties with the rest of the city."], id: "property", title: "Real estate", start: 300000, period: "month", skip: 6, benchName: "City price index", heldLabel: "Your equity",
+    fund: ["CITY", "What is the city price index?", "An index is an average. This one shows how home and shop prices across the made-up city are doing. You cannot buy it. It is there so you can compare your properties with the rest of the city."], id: "property", title: "Real estate", start: 300000, period: "month", skip: 6, big: { all: .025, own: .03 }, benchName: "City price index", heldLabel: "Your equity",
     per: 21, parts: { CITY: list.map(a => a.t) },
     chart: () => ({ monthly: true, no52: true, under: "Home prices are tracked month by month. The last point is today's estimate." }),
-    shape: t => ({ name: info[t]?.name, vol: info[t]?.vol || .007, drift: .0028, pull: .02, market: MARKET, own: OWN, gap: .035 }),
+    shape: t => ({ name: info[t]?.name, vol: info[t]?.vol || .007, drift: .0036, pull: .02, market: MARKET, own: OWN, gap: .035 }),
     headlines: { market: MARKET, named: list.flatMap(a => OWN.map(([line, m]) => [line, m, a.t, a.name])) },
     intro: "Here you buy homes and shops and rent them out. You earn rent each month and hope the price rises. Loans, repairs and empty months can cost you.",
     tourPick: ["Pick a property", "Tap one to see its rent and costs, then buy it with cash or a loan."],
@@ -125,6 +125,8 @@
           ${facts([["Rent each month", money(r)], ["Property tax, insurance and upkeep", money(r * UPKEEP)], ["Mortgage rate today", pctText(s.rate)], ["Loan payment each month", money(payment(p * (1 - DOWN), s.rate))], ["Rental yield after upkeep", (r * (1 - UPKEEP) * 1200 / p).toFixed(1) + "%"], ["Monthly cash flow with a loan", signed(loanFlow)]])}
           ${buttons}
           ${history(s, t)}
+          ${Extras.box("A year of owning it", [["Rent, if never empty", money(r * 12)], ["Tax, insurance and upkeep", money(r * UPKEEP * 12)], ["Loan payments", money(payment(p * (1 - DOWN), s.rate) * 12)], ["Left over with a loan", signed(loanFlow * 12)]], "Repairs and empty months come out of this too.")}
+          ${Extras.box("Cost to get in and out", [["Fee to buy, 3%", money(p * BUY)], ["Fee to sell, 6%", money(p * SELL)], ["Price rise needed to break even", ((1 + BUY) / (1 - SELL) * 100 - 100).toFixed(1) + "%"]], "Buy and sell quickly and these fees usually leave you with less than you started.")}
           ${Extras.box("Before you buy", [["Chance of losing the tenant", a.sector === "Retail" ? "5 in 100 months" : "3 in 100 months"], ["Chance it stays empty", "45 in 100"], ["Time to sell", "About 1 month"]], "")}`,
         preview: () => o ? "" : `Buying costs include a 3% fee. ${s.cash >= downNeed ? `With a loan you would have ${money(s.cash - downNeed)} left.` : "You do not have enough cash for a loan."} ${s.cash >= cashNeed ? `Paying in full would leave ${money(s.cash - cashNeed)}.` : "You do not have enough cash to pay in full."}`,
         trade(side) {

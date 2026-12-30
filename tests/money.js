@@ -25,7 +25,7 @@ c=s.cash; m.detail(s,'STU').trade('sell',1); ok(s.cash===c&&s.owned.STU.selling,
 ok(Math.abs(c-s.cash-10*(px*1.001+acc))<1e-6,'bond buyer pays accrued interest'); ok(Math.abs(c-(s.cash+m.value(s))-10*px*.001)<1e-6,'only the markup is lost at purchase');
 [m,s]=mk('fx'); c=s.cash; m.detail(s,'TAL').trade('buy',1000); const b=s.cash; m.advance(s); s.week++; ok(s.cash>b,'peso interest paid');
 [m,s]=mk('derivatives'); m.detail(s,'OIL').trade('buy',1); s.futures[0].margin=s.futures[0].margin*.5; m.detail(s,'OIL').trade('add',1); ok(!s.futures.length||s.futures[0].margin>0,'add money runs');
-[m,s]=mk('crypto'); c=s.cash; d=m.detail(s,'BLOK'); d.trade('buy',d.max()); ok(s.cash>=0&&s.cash<10,'Max spends cash without going negative: '+s.cash.toFixed(2));
+[m,s]=mk('crypto'); c=s.cash; d=m.detail(s,'BLOK'); d.trade('buy',d.max()); ok(s.cash>=0&&s.cash<s.history.BLOK.at(-1)*1.005*.0001+.01,'Max spends cash without going negative: '+s.cash.toFixed(2));
 ok(!!m.detail(s,'BLOK').trade('sell',999).error,'cannot oversell');
 let def=0, mat=0, neg=0;
 for(let r=0;r<100;r++){[m,s]=mk('bonds'); m.detail(s,'TRND').trade('buy',10); m.detail(s,'GOV2').trade('buy',10);

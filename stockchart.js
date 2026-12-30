@@ -139,7 +139,7 @@ const StockChart = (() => {
         <g id="scrub" hidden><line class="cross" y1="${T}" y2="${H - B}"/><circle r="5"/></g>
         <text x="${L}" y="${H - 6}">${since(n - 1)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">Today</text></svg>
       <div class="ranges stock-ranges" role="group" aria-label="Time range">${list.map(([k]) => `<button type="button" data-span="${k}" class="${shownRange === k ? "on" : ""}" aria-pressed="${shownRange === k}">${k}</button>`).join("")}</div>
-      ${cur.other ? `<p class="compare"><button type="button" class="secondary" data-against aria-pressed="${against}">${against ? "Hide the index fund" : "Compare with the index fund"}</button>${other ? `<span><i></i>This share ${pct(data)}</span><span><i class="second"></i>Index fund ${pct(other)}</span>` : ""}</p>` : ""}
+      ${cur.other ? `<p class="compare"><button type="button" class="secondary" data-against aria-pressed="${against}">${against ? "Hide the average" : "Compare with the average"}</button>${other ? `<span><i></i>This one ${pct(data)}</span><span><i class="second"></i>Average of all ${pct(other)}</span>` : ""}</p>` : ""}
       <dl class="terms"><div><dt>High in this range</dt><dd>${exact(top1)}</dd></div><div><dt>Low in this range</dt><dd>${exact(low1)}</dd></div>
         ${cur.no52 ? "" : `<div><dt>52-week high</dt><dd>${exact(Math.max(...all.slice(-year - 1)))}</dd></div><div><dt>52-week low</dt><dd>${exact(Math.min(...all.slice(-year - 1)))}</dd></div>`}</dl>`;
   }

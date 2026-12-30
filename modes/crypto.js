@@ -12,11 +12,11 @@
   const AGE = { BLOK: 17, ETHR: 11, USDX: 8, SOLI: 6, PUP: 5, CRX: 5 };
   const SUPPLY = { BLOK: 19.8e6, ETHR: 120e6, SOLI: 500e6, PUP: 140e9, USDX: 30e9 };
   const big = n => n >= 1e12 ? (n / 1e12).toFixed(2) + " trillion" : n >= 1e9 ? (n / 1e9).toFixed(1) + " billion" : (n / 1e6).toFixed(1) + " million";
-  const NEWS = [["A large exchange is hacked, and coins fall", -.16], ["A big company says it will accept crypto", .13], ["Regulators announce new rules", -.09], ["Buyers rush in after a viral week", .18], ["A lending firm freezes withdrawals", -.18], ["A large fund starts buying coins", .12], ["A new law gives coin holders clearer rights", .09], ["A country moves to ban coin trading", -.12]];
+  const NEWS = [["A famous backer walks away from crypto, and coins drop", -.1], ["Hype builds around a big network upgrade", .1], ["A large exchange is hacked, and coins fall", -.16], ["A big company says it will accept crypto", .13], ["Regulators announce new rules", -.09], ["Buyers rush in after a viral week", .18], ["A lending firm freezes withdrawals", -.18], ["A large fund starts buying coins", .12], ["A new law gives coin holders clearer rights", .09], ["A country moves to ban coin trading", -.12]];
   const PUP = [["A viral post sends PupCoin soaring", .36], ["Interest in PupCoin fades and it drops sharply", -.36]];
 
   MODES.crypto = spotMode({
-    fund: ["CRX", "What is the coin basket (CRX)?", "A basket is one thing you buy that holds several things. CRX holds four of the coins here in equal parts, leaving out the stablecoin. It still swings a lot, because coins often rise and fall together."], id: "crypto", title: "Crypto", start: 100000, unitsName: "Coins", benchName: "Coin basket", heldLabel: "In coins", step: .0001, fee: .005, startQty: 1,
+    fund: ["CRX", "What is the coin basket (CRX)?", "A basket is one thing you buy that holds several things. CRX holds four of the coins here in equal parts, leaving out the stablecoin. It still swings a lot, because coins often rise and fall together."], id: "crypto", title: "Crypto", start: 100000, unitsName: "Coins", benchName: "Coin basket", heldLabel: "In coins", step: .0001, fee: .005, big: { all: .12, own: .2 }, startQty: 1,
     // Crypto never closes: seven days a week, 365 a year.
     per: 7, chart: a => ({ year: 365, life: AGE[a?.t], grows: true }),
     intro: "Crypto coins are digital money that trades all day, every day. Prices can jump or crash fast, and no government insurance protects you.",
@@ -53,7 +53,7 @@
           next[a.t] = Math.max(.05, p);
           return;
         }
-        let r = -.0012 + mood + shared + rand() * a.vol * .6;
+        let r = -.0024 + mood + shared + rand() * a.vol * .6;
         if (withNews && a.t === "PUP" && Math.random() < .05) { const up = Math.random() < .5; r += up ? .36 : -.36; news.push(PUP[up ? 0 : 1][0]); }
         next[a.t] = Math.max(a.price * .01, prices[a.t] * Math.exp(Math.max(r, -.9)));
         total += next[a.t] / prices[a.t] - 1;

@@ -262,6 +262,28 @@ function advance() {
   save(); render();
 }
 
+// Four quarters at once, then which bets worked and one habit to think about.
+function jump() {
+  if (!live().length) return toast("Invest in at least one company first.");
+  const was = fundValue(), before = live().map(x => ({ x, value: x.value }));
+  let shut = 0, rounds = 0;
+  for (let i = 0; i < 4; i++) { const failed = state.investments.filter(x => x.failed).length; advance(); shut += state.investments.filter(x => x.failed).length - failed; rounds += live().filter(x => x.round?.q === state.quarter - 1).length; }
+  const moves = before.map(({ x, value }) => ({ name: x.name, by: x.value / value - 1 })).sort((a, b) => b.by - a.by);
+  const pc = n => `${n > 0 ? "+" : ""}${(n * 100).toFixed(1)}%`, change = fundValue() / was - 1, tone = n => n < 0 ? "down" : "up";
+  const best = moves[0], worst = moves.at(-1);
+  const habit = live().some(x => x.amount > FUND * .25) ? "One company has more than a quarter of your fund. Spread it, so one failure cannot sink you."
+    : live().length + shut < 5 ? "You hold only a few companies. Most startups fail, so funds back many."
+    : live().some(x => !x.researched) ? "You backed a company without checking anything. Look before you invest."
+    : "You spread your money and checked before investing. Keep doing that.";
+  openModal(`<h2 id="modalTitle">Your year in review</h2><div class="review"><dl class="terms">
+      <div><dt>Your fund</dt><dd class="${tone(change)}">${pc(change)}</dd></div><div><dt>Fund value</dt><dd>${fmt(fundValue())}</dd></div>
+      <div><dt>Shut down</dt><dd>${shut}</dd></div><div><dt>New rounds</dt><dd>${rounds}</dd></div></dl>
+    <h3>Best bet</h3><p>${esc(best.name)}: <b class="${tone(best.by)}">${pc(best.by)}</b></p>
+    ${moves.length > 1 ? `<h3>Weakest bet</h3><p>${esc(worst.name)}: <b class="${tone(worst.by)}">${pc(worst.by)}</b></p>` : ""}
+    <h3>Habit to work on</h3><p>${habit}</p>
+    <p class="soft">These are paper values. You only get money when you sell, and startup results are mostly known after many years.</p></div>`);
+}
+
 function sell(i) {
   const x = state.investments[i];
   if (!x || x.failed || state.quarter - x.since < 4) return;
@@ -402,6 +424,7 @@ $("searchInput").addEventListener("input", drawStartups);
 $("sectorFilter").addEventListener("change", drawStartups);
 $("generateBtn").addEventListener("click", generate);
 $("advanceBtn").addEventListener("click", advance);
+$("jumpBtn").addEventListener("click", jump);
 $("reportBtn").addEventListener("click", reportCard);
 $("tourBtn").addEventListener("click", () => tour());
 $("closeDialog").addEventListener("click", () => $("modal").close());

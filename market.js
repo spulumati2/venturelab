@@ -85,7 +85,7 @@ function spotMode(cfg) {
 
   return {
     ...cfg,
-    spot: true, order, price, fmt, ids, names: t => info[t]?.name,
+    spot: true, versus: IDX, order, price, fmt, ids, names: t => info[t]?.name,
     chart: (t, s) => ({ ...cfg.chart?.(info[t], s), digits: digits(t) }),
     headlines: {
       market: cfg.market || [],
@@ -143,7 +143,8 @@ function spotMode(cfg) {
         body: `${StockChart.block(this, s, t, a.name, PER)}
           ${cfg.facts && t !== IDX ? facts(cfg.facts(a, s, p)) : ""}
           ${cfg.stats ? cfg.stats.call(this, a || { t }, s, t) : ""}
-          ${!fee ? "" : cfg.gap ? Extras.box("Buy and sell prices", [["Ask (you pay)", fmt(t, p * (1 + fee))], ["Bid (you get)", fmt(t, p * (1 - fee))]], "Sellers ask a little more than buyers bid. Buy and sell right away and you lose that gap.") : facts([["You can buy at", fmt(t, p * (1 + fee))], ["You can sell at", fmt(t, p * (1 - fee))]])}
+          ${!fee ? "" : Extras.box("Buy and sell prices", [["Ask (you pay)", fmt(t, p * (1 + fee))], ["Bid (you get)", fmt(t, p * (1 - fee))]], "Sellers ask a little more than buyers bid. Buy and sell right away and you lose that gap.")}
+          ${Extras.history(this, s, t, PER, cfg.volume)}
           ${cfg.report && t !== IDX ? cfg.report(t, s, p) : ""}
           <p class="note">${h ? `You own ${units(h.shares)}, bought at ${fmt(t, h.cost)} each on average.` : "You do not own any yet."} Cash available: ${money(s.cash)}.</p>
           ${orderForm({ label: `Number of ${cfg.unitsName.toLowerCase()}`, step, value: cfg.startQty || 1, canSell: !!h })}
@@ -526,34 +527,39 @@ function startMarket() {
   }
 
   // Fast forward: a year of weeks, stopping when something big happens so you can decide what to do.
+  // Things that need a decision right now, whenever they happen.
+  const urgent = text => /^Margin call|^You are out of cash/.test(text);
   const big = text => {
-    const hit = moved(text);
-    return !!hit && Math.abs(hit.move) >= (hit.ids ? .07 : .03) && (!hit.ids || hit.ids.some(id => state.holdings[id]));
+    const hit = moved(text), size = mode.big || { all: .03, own: .07 };
+    return !!hit && Math.abs(hit.move) >= (hit.ids ? size.own : size.all) && (!hit.ids || mode.positions(state).some(p => hit.ids.includes(p.id)));
   };
+  const last = id => state.history[id].at(-1);
+  // A year is 52 weekly turns, or 12 monthly ones.
+  const YEAR = period === "month" ? 12 : 52, APART = period === "month" ? 3 : 12;
   function fastForward() {
     const was = Coach.before(mode, state);
-    const run = state.ff || { left: 52, week: state.week, worth: worth(), index: mode.price(state, mode.fund[0]) };
+    const run = state.ff || { left: YEAR, week: state.week, worth: worth(), index: last(mode.fund[0]) };
     let stop = "";
     while (run.left > 0 && !stop) {
       const news = turn(); run.left--;
-      // At least 12 weeks between stops, so a year pauses a few times and not over and over.
-      if (run.left > 0 && (run.last || 52) - run.left >= 12) stop = news.find(big) || "";
+      // Some time between stops, so a year pauses a few times and not over and over.
+      if (run.left > 0) stop = news.find(urgent) || ((run.last || YEAR) - run.left >= APART ? news.find(big) || "" : "");
       if (stop) run.last = run.left;
     }
     state.ff = run.left > 0 ? run : null;
     report = Coach.after(mode, state, was); state.chased = state.dumped = false; fills = [];
     save(); render(); missions();
-    const mine = worth() / run.worth - 1, index = mode.price(state, mode.fund[0]) / run.index - 1;
+    const mine = worth() / run.worth - 1, index = last(mode.fund[0]) / run.index - 1;
     $("dialogContent").innerHTML = stop ? `<h2 id="modalTitle">Big news</h2><p class="big-news">${esc(stop)}</p>
-        <p>Since you started: you <b class="${tone(mine)}">${pct(mine)}</b>, index fund <b class="${tone(index)}">${pct(index)}</b>.</p>
+        <p>Since you started: you <b class="${tone(mine)}">${pct(mine)}</b>, ${mode.benchName.toLowerCase()} <b class="${tone(index)}">${pct(index)}</b>.</p>
         <p>What will you do? You can buy, sell or do nothing. Doing nothing is a choice too.</p>
-        <div class="buttons"><button type="button" class="primary" data-ff="go">Keep going, ${run.left} weeks left</button><button type="button" class="secondary" data-ff="look">Stop and look at my stocks</button></div>`
+        <div class="buttons"><button type="button" class="primary" data-ff="go">Keep going, ${run.left} ${period}s left</button><button type="button" class="secondary" data-ff="look">Stop and look at the market</button></div>`
       : `<h2 id="modalTitle">Your year in review</h2>${Review.html(mode, state, run)}<div class="buttons"><button type="button" class="primary" data-ff="look">Back to the market</button></div>`;
     drawYear();
     if (!$("modal").open) $("modal").showModal();
     $("dialogContent").scrollTop = $("modal").scrollTop = 0;
   }
-  const drawYear = () => { const b = $("yearBtn"); if (b) b.textContent = state.ff ? `Finish the year, ${state.ff.left} weeks left` : "Fast forward 1 year"; };
+  const drawYear = () => { const b = $("yearBtn"); if (b) b.textContent = state.ff ? `Finish the year, ${state.ff.left} ${period}s left` : "Fast forward 1 year"; };
 
   // Prices move on their own: one step for each day since the last visit.
   function catchUp() {
@@ -660,7 +666,7 @@ function startMarket() {
   $("monthBtn").textContent = `Skip ${mode.skip || 4} ${period}s`;
   $("weekBtn").addEventListener("click", () => advance(1));
   $("monthBtn").addEventListener("click", () => advance(mode.skip || 4));
-  if (mode.id === "stocks" && !Challenge.code) {
+  if (!Challenge.code) {
     $("monthBtn").insertAdjacentHTML("afterend", '<button class="secondary" id="yearBtn"></button>');
     $("yearBtn").addEventListener("click", fastForward);
     $("dialogContent").addEventListener("click", e => {
@@ -669,7 +675,7 @@ function startMarket() {
     });
     $("benchTitle").closest(".panel").insertAdjacentHTML("afterend", '<p><button type="button" class="secondary" id="reviewBtn">My report so far</button></p>');
     $("reviewBtn").addEventListener("click", () => {
-      const line = mode.bench(state, state.worth.length), now = mode.price(state, mode.fund[0]);
+      const line = mode.bench(state, state.worth.length), now = last(mode.fund[0]);
       $("dialogContent").innerHTML = `<h2 id="modalTitle">Your report so far</h2>${Review.html(mode, state, { week: 1, worth: mode.start, index: line.length ? now * line[0] / line.at(-1) : now })}`;
       $("modal").showModal();
     });

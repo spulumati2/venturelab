@@ -191,6 +191,7 @@
         return {
           tag: t, index: true, title: a.name, sub: "An agreement settled in cash every week.",
           body: `${head}${contractStats(this, s, t)}${facts([["One contract covers", money(each)], ["Deposit per contract", money(need)], ["A 1% price move is worth", money(each / 100)], ["Margin call if deposit falls below", money(each * FLOOR)], ["Contract length", `${LIFE} weeks`]])}
+            <section class="report"><h3>One contract, if the price moves</h3><table class="ladder"><thead><tr><th scope="col">Price move</th><th scope="col">Bet on a rise</th><th scope="col">Bet on a fall</th></tr></thead><tbody>${[10, 5, -5, -10].map(m => `<tr><td>${m > 0 ? "+" : ""}${m}%</td><td class="${m > 0 ? "up" : "down"}">${signed(each * m / 100)}</td><td class="${m < 0 ? "up" : "down"}">${signed(-each * m / 100)}</td></tr>`).join("")}</tbody></table><p class="soft">Your deposit is ${money(need)}. A move of 10% against you loses all of it.</p></section>
             <p class="note">${pos ? `You hold ${pos.n} contract(s), betting on a ${pos.dir > 0 ? "rise" : "fall"}. Deposit now ${money(pos.margin)}. Expires in week ${pos.expiry}.` : "No position yet."} Cash available: ${money(s.cash)}.</p>
             ${pos?.called ? `<p class="note"><b>Margin call.</b> Add ${money(short)} before next week or the position is closed.</p>` : ""}
             ${pos ? `<form id="tradeForm"><input type="hidden" id="qty" value="1"><div class="invest-row">${pos.called ? `<button class="primary" type="submit" value="add">Add ${money(short)}</button>` : ""}<button class="${pos.called ? "secondary" : "primary"}" type="submit" value="close">Close position</button></div><p class="soft" id="tradePreview"></p></form>` : orderForm({ label: "Number of contracts", buy: "Bet on a rise", sell: "Bet on a fall", canSell: true })}`,
@@ -223,7 +224,8 @@
           ${chain(s, t, p, a.vol)}
           ${facts([["Price to buy one contract", money(each)], ["You could sell it back now for", money(bid(mid))], ["Most you can lose", "What you pay"], ["Breaks even at expiry", money(pick.type === "call" ? strike + each / SIZE : strike - each / SIZE)], ["Expires in", `Week ${s.week + pick.weeks}`]])}
           <section class="report"><h3>This option's value, if the share price stays put</h3>${decay(pick.type, p, strike, pick.weeks, a.vol)}</section>
-          <section class="adv-only report"><h3>Gain or loss if held to the end</h3>${payoff(pick.type, p, strike, each)}</section>
+          <section class="report"><h3>Gain or loss if held to the end</h3>${payoff(pick.type, p, strike, each)}</section>
+          <p class="note">Buy one and sell it back right away and you lose ${money(each - bid(mid))}. An option not used by week ${s.week + pick.weeks} is gone.</p>
           <p class="note">Cash available: ${money(s.cash)}.</p>
           ${orderForm({ label: "Number of contracts", sell: "" })}
           ${mine.length ? `<h4>Your ${t} options</h4><ul class="history">${mine.map(o => `<li class="row"><span>${o.n} x ${money(o.strike)} ${o.type}, ${o.expiry - s.week} week(s) left, worth ${money(bid(worthOf(s, o)) * o.n)}</span><button type="button" class="secondary" data-sell="${s.options.indexOf(o)}">Sell</button></li>`).join("")}</ul>` : ""}`,

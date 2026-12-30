@@ -53,7 +53,7 @@
           next[a.t] = Math.max(.05, p);
           return;
         }
-        let r = -.0012 + mood + shared + rand() * a.vol * .6;
+        let r = -.004 + mood + shared + rand() * a.vol * .6;
         if (withNews && a.t === "PUP" && Math.random() < .05) { const up = Math.random() < .5; r += up ? .36 : -.36; news.push(PUP[up ? 0 : 1][0]); }
         next[a.t] = Math.max(a.price * .01, prices[a.t] * Math.exp(Math.max(r, -.9)));
         total += next[a.t] / prices[a.t] - 1;

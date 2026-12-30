@@ -24,7 +24,7 @@
 
   function move(s, withNews) {
     const news = [];
-    let shared = .0025 + rand() * .005;
+    let shared = .0035 + rand() * .005;
     if (withNews && Math.random() < .06) { const [text, m] = Kit.pick(MARKET); shared += m; news.push(text); }
     let total = 0;
     list.forEach(a => {
@@ -52,7 +52,7 @@
     fund: ["CITY", "What is the city price index?", "An index is an average. This one shows how home and shop prices across the made-up city are doing. You cannot buy it. It is there so you can compare your properties with the rest of the city."], id: "property", title: "Real estate", start: 300000, period: "month", skip: 6, big: { all: .025, own: .03 }, benchName: "City price index", heldLabel: "Your equity",
     per: 21, parts: { CITY: list.map(a => a.t) },
     chart: () => ({ monthly: true, no52: true, under: "Home prices are tracked month by month. The last point is today's estimate." }),
-    shape: t => ({ name: info[t]?.name, vol: info[t]?.vol || .007, drift: .0028, pull: .02, market: MARKET, own: OWN, gap: .035 }),
+    shape: t => ({ name: info[t]?.name, vol: info[t]?.vol || .007, drift: .0036, pull: .02, market: MARKET, own: OWN, gap: .035 }),
     headlines: { market: MARKET, named: list.flatMap(a => OWN.map(([line, m]) => [line, m, a.t, a.name])) },
     intro: "Here you buy homes and shops and rent them out. You earn rent each month and hope the price rises. Loans, repairs and empty months can cost you.",
     tourPick: ["Pick a property", "Tap one to see its rent and costs, then buy it with cash or a loan."],

@@ -110,6 +110,33 @@ with sync_playwright() as p:
         if page.locator("#tradeForm button >> nth=0").is_disabled():
             problems.append(f"{market}: cannot order on a Saturday")
         c.close()
+    # Start over is an icon on phones, so the icon has to have a size.
+    c = browser.new_context(viewport={"width": 375, "height": 800})
+    page = c.new_page()
+    page.goto(base + "market.html?m=stocks")
+    if page.locator("#resetBtn .icon").evaluate("e => e.getBoundingClientRect().width") < 12:
+        problems.append("the start over button is invisible on phones")
+    c.close()
+    # Ordering by dollars, fresh news after moving on, and both chart lines starting together.
+    c = browser.new_context(viewport={"width": 375, "height": 800}, service_workers="block")
+    page = c.new_page()
+    page.goto(base + "market.html?m=stocks")
+    page.wait_for_selector("#quotes li button")
+    skip = page.locator("dialog[open] .ghost")
+    if skip.count():
+        skip.first.click()
+    page.click('#quotes [data-asset="PXL"]')
+    page.fill("#usd", "1000")
+    if int(page.input_value("#qty")) < 2:
+        problems.append("typing dollars should set the number of shares")
+    page.click('#tradeForm button[value="buy"]')
+    page.click("#weekBtn")
+    state = page.evaluate("JSON.parse(localStorage.getItem('venturelab-stocks'))")
+    if state["fresh"]:
+        problems.append("today's old headline stays after moving on")
+    if abs(state["history"]["VLX"][-len(state["worth"])] - state["indexStart"]) > 0.01:
+        problems.append("the index line does not start with the account line")
+    c.close()
     browser.close()
 
 print("\n".join(problems) or "pass pages")

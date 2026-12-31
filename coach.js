@@ -105,6 +105,7 @@ const Coach = (() => {
       : s.stayed ? "You kept what you owned after a drop."
       : s.passed?.length ? "You have been passing quizzes." : "";
     const next = !p.length ? (risky ? "Read a lesson first, then try a very small amount." : "Buy something small and watch it for a few turns.")
+      : !risky && s.cash > .9 * worthNow(mode, s) ? "Most of your money is still in cash. Try putting more of it to work, in more than one place."
       : own.length === 1 && p.length === 1 && !risky ? "Add a second thing that is different from the first."
       : (s.passed?.length || 0) < mode.lessons.length ? "Pass the next quiz in Lessons."
       : "Write down why before your next order, then check back later.";

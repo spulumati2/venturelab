@@ -30,8 +30,9 @@ const Kit = (() => {
   }
 
   // Buy and sell box used in every pop-up.
-  const orderForm = ({ label, step = 1, value = 1, buy = "Buy", sell = "Sell", canSell, max = true }) => `<form id="tradeForm" novalidate><label for="qty">${label}</label>
+  const orderForm = ({ label, step = 1, value = 1, buy = "Buy", sell = "Sell", canSell, max = true, dollars = false }) => `<form id="tradeForm" novalidate><label for="qty">${label}</label>
     <div class="invest-row qty-row"><input id="qty" type="number" inputmode="decimal" min="${step}" step="${step}" value="${value}">${max ? '<button class="secondary" type="button" id="maxBtn">Max</button>' : ""}</div>
+    ${dollars ? '<label for="usd">Or type an amount in dollars</label><div class="invest-row qty-row"><input id="usd" type="number" inputmode="decimal" min="0" step="any" placeholder="1000"></div>' : ""}
     <p class="soft" id="tradePreview"></p>
     <div class="invest-row"><button class="primary" type="submit" value="buy">${buy}</button>${sell && canSell ? `<button class="secondary" type="submit" value="sell">${sell}</button>` : ""}</div></form>`;
 
@@ -147,13 +148,14 @@ function spotMode(cfg) {
           ${Extras.history(this, s, t, PER, cfg.volume)}
           ${cfg.report && t !== IDX ? cfg.report(t, s, p) : ""}
           <p class="note">${h ? `You own ${units(h.shares)}, bought at ${fmt(t, h.cost)} each on average.` : "You do not own any yet."} Cash available: ${money(s.cash)}.</p>
-          ${orderForm({ label: `Number of ${cfg.unitsName.toLowerCase()}`, step, value: cfg.startQty || 1, canSell: !!h })}
+          ${orderForm({ label: `Number of ${cfg.unitsName.toLowerCase()}`, step, value: cfg.startQty || 1, canSell: !!h, dollars: true })}
           <details class="adv-only later"><summary>Set a price to trade at later</summary>
             <form id="laterForm" novalidate><label for="laterKind">What should happen?</label>
               <select id="laterKind"><option value="buy">Limit buy: buy if the price falls to my price or lower</option><option value="sell">Limit sell: sell if the price rises to my price or higher</option><option value="stop">Stop loss: sell if the price falls to my price or lower</option></select>
               <div class="later-row"><label>Price ($)<input id="laterPrice" type="number" inputmode="decimal" min="0" step="any" value="${(p * .95).toFixed(digits(t) || (p < 10 ? 3 : 2))}"></label><label>How many<input id="laterQty" type="number" inputmode="decimal" min="${step}" step="${step}" value="${cfg.startQty || 1}"></label></div>
               <button class="secondary" type="submit">Place waiting order</button></form>
             <p class="soft">The game checks your price each time a day passes. A stop loss sells at whatever the price is then, which can be lower than your price. <a href="https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders" target="_blank" rel="noopener">How real order types work</a></p></details>`,
+        forDollars: usd => round(clean(usd / unit)),
         max: () => round(clean(s.cash / unit)),
         preview: n => `Buying costs ${money(n * unit)}${note}. ${n * unit <= s.cash + 1e-6 ? `You will have ${money(Math.max(0, s.cash - n * unit))} left.` : "You do not have enough cash for that."} You can buy up to ${units(round(clean(s.cash / unit)))}.`,
         trade: (side, raw) => order(s, t, side, raw)
@@ -352,8 +354,10 @@ function startMarket() {
     const input = $("qty");
     if (!input) return;
     const preview = () => $("tradePreview").textContent = d.preview(Math.max(0, +input.value || 0));
-    input.addEventListener("input", preview); preview();
-    $("maxBtn")?.addEventListener("click", () => { input.value = d.max(); preview(); });
+    const usd = $("usd");
+    input.addEventListener("input", () => { if (usd) usd.value = ""; preview(); }); preview();
+    usd?.addEventListener("input", () => { input.value = d.forDollars(Math.max(0, +usd.value || 0)); preview(); });
+    $("maxBtn")?.addEventListener("click", () => { input.value = d.max(); if (usd) usd.value = ""; preview(); });
     $("tradeForm").addEventListener("submit", e => {
       e.preventDefault();
       const side = e.submitter ? e.submitter.value : "buy";
@@ -464,7 +468,7 @@ function startMarket() {
   // Finishes the turn in progress and returns its headlines.
   function turn() {
     const part = state.partial;
-    unwind(); state.partial = null; state.breaking = [];
+    unwind(); state.partial = null; state.breaking = []; state.fresh = [];
     const was = prices(state);
     const news = part ? Challenge.fixed(part.seed, () => mode.advance(state)) : Challenge.run(`${mode.id}:${state.week}`, () => mode.advance(state));
     state.week++;
@@ -507,6 +511,7 @@ function startMarket() {
       state.history[t] = [...state.history[t], from * Math.exp(Math.log(to / from) * d / DAYS + wobble) * shock];
       mode.shocked?.(state, t, from);
     });
+    state.fresh = [];
     state.breaking = headlines.map(text => { remember(text, impact(moved(text).ids, was, state)); return text; });
     state.worth = [...state.worth, worth()];
     fills.push(...fill());
@@ -606,6 +611,8 @@ function startMarket() {
       if (hit || mode.weeklyBonds) told.push(event);
     });
     mode.weekly?.(state, data, events);
+    // Nobody has traded yet, so the race against the index starts after this news.
+    if (state.worth.length === 1 && !state.trades.length) state.indexStart = mode.bench(state, 1)[0];
     state.weekly = data.week;
     state.fresh = told.map(e => e.text);
     told.forEach(e => {

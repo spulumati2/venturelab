@@ -10,7 +10,7 @@ const Weekly = (() => {
         .map(e => ({ text: e.text, moves: Object.fromEntries(Object.entries(e.moves).map(([t, v]) => [t, move(v)])) }));
     });
     const r = d.rates, rate = v => Number.isFinite(v) && v > 0 && v < 20;
-    const startups = (Array.isArray(d.startups) ? d.startups : []).slice(0, 3).filter(s => s && text(s.name) && text(s.sector) && s.ask > 0 && s.valuation > 0);
+    const startups = (Array.isArray(d.startups) ? d.startups : []).slice(0, 3).filter(s => s && text(s.name) && /^[A-Za-z &]{1,30}$/.test(s.sector) && s.ask > 0 && s.valuation > 0);
     return { week: d.week, rates: r && rate(r.y2) && rate(r.y10) ? { date: String(r.date), y2: r.y2, y10: r.y10 } : null, markets, startups };
   }
   // Resolves to null when offline with nothing saved, or if the file is broken. The game carries on as before.

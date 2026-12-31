@@ -9,11 +9,16 @@ const Review = (() => {
   // A buy did well if the price rose after it; a sale did well if the price fell.
   const score = (mode, s, t) => (/Sold/.test(t.text) ? -1 : 1) * (mode.price(s, t.t) / t.price - 1);
 
-  function habit(mode, s) {
+  function habit(mode, s, index) {
     const h = s.habits || {}, held = mode.positions(s), worth = s.cash + mode.value(s), big = held.filter(x => !x.index).sort((a, b) => b.value - a.value)[0];
     if (!s.trades.length && !held.length) return "You have not bought anything yet. Cash is safe from falls, but it does not grow.";
     if (h.dumped) return "You sold after a fall at a loss. Next time ask: did the company change, or only the price?";
     if (h.chased) return "You bought right after a big jump. Next time ask why it jumped, and whether the price is still fair.";
+    // Options and futures are meant to leave most of the account in cash.
+    if (mode.id !== "derivatives" && s.cash > .5 * worth) {
+      const cash = `${Math.floor(s.cash / worth * 100)}% of your money is still in cash.`;
+      return index > 0 ? `${cash} The ${mode.benchName.toLowerCase()} went up ${(index * 100).toFixed(1)}% in this time, and cash did not grow.` : `${cash} That protected you this time, but cash does not grow when prices rise.`;
+    }
     if (big && big.value > .5 * worth) return "More than half your money is in one place. Spread it, so one bad headline cannot sink you.";
     if (s.trades.length > 30) return "You traded a lot. Real trading has costs, and fewer, better choices usually do as well or better.";
     return "You stayed patient and did not chase or panic. Keep doing that.";
@@ -33,7 +38,7 @@ const Review = (() => {
       <p><b>${verdict}</b></p>
       ${best ? `<h3>Best call</h3><p>${sentence(mode, s, best.t)}</p>` : ""}
       ${worst ? `<h3>Call that cost you</h3><p>${sentence(mode, s, worst.t)}</p>` : ""}
-      <h3>Habit to work on</h3><p>${habit(mode, s)}</p>
+      <h3>Habit to work on</h3><p>${habit(mode, s, index)}</p>
       <p class="soft">One year is a lot of luck. A good result can come from a poor choice, and the other way around.</p></div>`;
   }
   return { html };

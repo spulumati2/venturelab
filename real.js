@@ -13,7 +13,9 @@ async function drawRates() {
     const date = new Date(data.date + "T12:00:00");
     $("ratesDate").textContent = `What 1 US dollar buys, as of ${date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.`;
   } catch {
-    $("ratesDate").textContent = "Exchange rates could not load right now. Refresh to try again.";
+    $("ratesDate").textContent = "Exchange rates could not load right now.";
+    $("ratesDate").insertAdjacentHTML("afterend", '<button type="button" class="secondary" id="ratesRetry">Try again</button>');
+    $("ratesRetry").addEventListener("click", e => { e.target.remove(); $("ratesDate").textContent = "Loading rates."; drawRates(); });
   }
 }
 

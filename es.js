@@ -1,5 +1,6 @@
 // Spanish text. Keys are the English strings, with {} where numbers and names go.
 window.ES = {
+  "One block is one week. Blocks start at {}, so small changes are easy to see.": "Cada bloque es una semana. Los bloques empiezan en {}, así que los cambios pequeños se ven bien.",
 "Skip":"Saltar",
 "Back":"Atrás",
 "You have {} million of pretend money.":"Tienes {} millón de dinero de mentira.",

@@ -30,6 +30,7 @@
     $("demoChart").setAttribute("class", "demo-chart " + tone);
     $("demoBase").setAttribute("y1", y(START)); $("demoBase").setAttribute("y2", y(START));
     $("demoNext").textContent = n < WEEKS.length ? "Next week" : "Start again";
+    dispatchEvent(new Event("demo"));
   }
   $("demoNext").addEventListener("click", () => {
     const n = prices.length - 1;
@@ -37,4 +38,25 @@
     draw();
   });
   draw();
+
+  // What the 3D picture reads.
+  window.VentureDemo = { past: PAST, weeks: WEEKS.length, start: START, prices: () => prices };
+  // The 3D picture is extra. The flat chart stays if the device cannot draw it or asks to save data.
+  addEventListener("load", () => {
+    const can = document.createElement("canvas").getContext("webgl2");
+    if (!can || navigator.connection?.saveData) return;
+    const script = document.createElement("script");
+    script.src = "home3d.js";
+    document.body.append(script);
+  });
+
+  // Background layers move at their own speed while the page scrolls.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let queued = false;
+    addEventListener("scroll", () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; document.documentElement.style.setProperty("--scrolled", Math.min(scrollY, 900)); });
+    }, { passive: true });
+  }
 })();

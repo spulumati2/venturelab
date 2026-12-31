@@ -12,13 +12,16 @@ base = f"http://127.0.0.1:{server.server_port}/"
 MARKETS = ["stocks", "bonds", "crypto", "fx", "property", "derivatives"]
 PAGES = ["", "basics.html", "paycheck.html", "vc.html", "progress.html", "tools.html", "teach.html", "glossary.html", "privacy.html", "real.html", "whats-real.html"] + [f"market.html?m={m}" for m in MARKETS]
 NO_TOURS = "['home','vc',...%s].forEach(k=>localStorage.setItem('venturelab-tour-'+k,'1'))" % MARKETS
+# The cookie banner sits over the bottom of the screen on a phone. Decline it once per context so it
+# cannot cover the tab bar the tests click.
+NO_BANNER = ";localStorage.setItem('venturelab-analytics-consent','no')"
 problems = []
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
     def context(lang="en", width=390):
         c = browser.new_context(viewport={"width": width, "height": 844}, service_workers="block")
-        c.add_init_script(NO_TOURS + f";localStorage.setItem('venturelab-lang','{lang}')")
+        c.add_init_script(NO_TOURS + NO_BANNER + f";localStorage.setItem('venturelab-lang','{lang}')")
         c.route("**/*workers.dev/**", lambda r: r.abort())
         c.route("**/api.frankfurter.dev/**", lambda r: r.abort())
         return c
@@ -84,7 +87,7 @@ with sync_playwright() as p:
     # Orders are dated, a week can be played a day at a time, and every market takes orders on a Saturday.
     def at(day, market):
         c = browser.new_context(viewport={"width": 1280, "height": 844}, service_workers="block", timezone_id="America/New_York")
-        c.add_init_script(NO_TOURS)
+        c.add_init_script(NO_TOURS + NO_BANNER)
         c.route("**/*workers.dev/**", lambda r: r.abort())
         page = c.new_page()
         page.clock.set_fixed_time(datetime.datetime(2026, 12, day, 18, 0, tzinfo=datetime.timezone.utc))

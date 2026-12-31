@@ -35,7 +35,7 @@ with sync_playwright() as p:
     def open_page(worker="block"):
         context = browser.new_context(service_workers=worker, viewport={"width": 320, "height": 700})
         context.route("**/*workers.dev/**", lambda route: route.abort())
-        context.add_init_script("['stocks','vc','home','bonds','crypto','fx','property','derivatives'].forEach(k => localStorage.setItem('venturelab-tour-' + k, '1'))")
+        context.add_init_script("['stocks','vc','home','bonds','crypto','fx','property','derivatives'].forEach(k => localStorage.setItem('venturelab-tour-' + k, '1'));localStorage.setItem('venturelab-analytics-consent','no')")
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))

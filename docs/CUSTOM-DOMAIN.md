@@ -28,14 +28,19 @@ Two things to know before you start, from Cloudflare's own docs:
 1. Sign in at https://dash.cloudflare.com and pick your account.
 2. If the domain is not on Cloudflare yet: **Add a domain** -> type it -> choose the **Free** plan -> copy the
    two nameservers it shows into your registrar's nameserver settings. Wait for it to become **Active**
-   (usually minutes, up to a day).
+   (usually minutes, up to a day). An apex domain such as `example.com` must be a Cloudflare zone, so this
+   step is required for it.
 3. Open **Workers & Pages** -> the **venturelab** project -> **Custom domains** -> **Set up a domain**.
-4. Type the domain (for example `venturelab.example`) and press **Continue**. Cloudflare offers to add the
-   `CNAME` record for you; accept it.
+4. Type the domain (for example `venturelab.example`) and press **Continue**, then **Activate domain**.
+   Cloudflare creates the `CNAME` record for you. Do not add that record by hand first: a hand-made CNAME
+   pointing at a Pages project before the domain is attached gives a 522 error.
 5. Repeat for `www.venturelab.example` if you want both to work. Pick one as the main address and let
    Cloudflare redirect the other to it.
-6. Wait for the status to change from **Pending** to **Active**. The certificate is issued automatically and
+6. Wait for the status to change from **Verifying** to **Active**. The certificate is issued automatically and
    renews on its own. HTTPS is on by default; turn on **Always Use HTTPS** under SSL/TLS -> Edge Certificates.
+7. Optional: to send visitors who still arrive on `venturelab.pages.dev` to the new domain, add a
+   **Bulk Redirect** rule (301, subpath matching on) from `venturelab.pages.dev` to your domain. Leaving
+   it out is fine too; both addresses serve the site.
 
 ## Then tell the site its new address
 

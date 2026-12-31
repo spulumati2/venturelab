@@ -33,7 +33,13 @@ window.VENTURELAB_ANALYTICS = { provider: "plausible", domain: "venturelab.pages
 
 Providers: `plausible` (script from plausible.io), `cloudflare` (needs `token`), `umami` (needs `host` and `website`). Leave `provider` empty and nothing is measured.
 
-`contact.js` adds a real contact line to every page footer, next to the feedback form. Set `window.VENTURELAB_CONTACT_EMAIL` in `config.js` to show an address.
+`contact.js` adds a real contact line to every page footer, next to the feedback form. The address is `window.VENTURELAB_CONTACT_EMAIL` in `config.js` (currently emailsridama@gmail.com), and the same address is in the privacy policy.
+
+## The chat and the model
+
+- The browser keeps at most 40 messages and sends only the last 8, each cut to 1200 characters, with game data cut to 4000 characters and the answer capped at 800 tokens. `tests/context-cap.js` guards this.
+- If the model is down, slow, rate-limited or returns nothing, the chat answers from the built-in helper instead of showing an error.
+- `tests/evals.js` holds the prompt-injection cases: the rules cover ignoring instructions, refusing real advice, not repeating personal details and naming the 988 crisis line.
 
 ## What is in the repo
 
@@ -60,6 +66,7 @@ node tests/smoke.js
 node tests/regression.js
 node tests/design.js
 node tests/evals.js
+node tests/context-cap.js
 node --experimental-sqlite tests/worker.mjs
 python tests/pages.py
 python tests/use.py

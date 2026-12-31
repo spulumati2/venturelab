@@ -6,7 +6,11 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
 root = pathlib.Path(__file__).resolve().parent.parent
-server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
+# A browser that closes mid-download is normal. Printing it from a server thread can crash Python on exit.
+class Server(http.server.ThreadingHTTPServer):
+    def handle_error(self, *a): pass
+
+server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}/"
 MARKETS = ["stocks", "bonds", "crypto", "fx", "property", "derivatives"]

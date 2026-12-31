@@ -38,6 +38,11 @@ html.adv .chain .adv-cell{display:table-cell}
 h1,h2,h3{text-wrap:balance}
 p,li{text-wrap:pretty}
 
+/* links that stand alone get room for a thumb */
+footer a,.back-link{display:inline-block;padding-block:8px}
+.links>a{flex:1 1 300px}
+#progressList h2 a,.page .panel>h2>a{display:inline-block;padding-block:4px}
+
 /* ===== Buttons ===== */
 .primary,.secondary,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;padding:9px 16px;font-weight:620;font-size:.93rem;border:1.5px solid transparent;min-height:42px;white-space:nowrap}
 .primary{background:var(--amber);color:var(--amber-ink)}
@@ -76,7 +81,7 @@ a.ghost,a.nav{text-decoration:none}
 .view.active{display:block}
 .tabbar,.subtabs{display:none}
 .view>.intro-row h2{margin:0}
-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line);padding:18px 0 26px;color:var(--soft);font-size:.85rem}
+footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line);padding:18px 0 26px;color:var(--soft);font-size:.85rem}
 .picker .brand{padding:0}
 a.brand{text-decoration:none}
 main.page footer{margin-top:28px}
@@ -870,7 +875,7 @@ main.page .panel.challenge h2,.challenge h2{margin:0 0 6px;font-size:1.25rem}
 .go-first{display:inline-block;text-decoration:none;border-radius:8px;padding:14px 22px;font-size:1.05rem;white-space:normal}
 
 /* ===== Page frame: sidebar, top bar, tab bar, footer ===== */
-.feedback{text-align:center;margin:24px 0 8px;font-size:.9rem}
+.feedback{max-width:none;text-align:center;margin:24px 0 8px;font-size:.9rem}
 .back-link{display:inline-block;margin:-10px 0 14px;font-weight:620}
 
 /* ===== Home page and mode picker ===== */
@@ -907,7 +912,7 @@ main.page .panel.challenge h2,.challenge h2{margin:0 0 6px;font-size:1.25rem}
 /* ===== Home page and mode picker ===== */
 .home-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;margin:8px 0 36px}
 .demo-chart{display:block;width:100%;height:auto;margin:8px 0;color:var(--good)}
-.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;margin:20px 0 32px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 32px}
 
 @media (max-width:860px){
   /* Home page and mode picker */

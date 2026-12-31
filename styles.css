@@ -1058,6 +1058,8 @@ main.page .panel.challenge h2,.challenge h2{margin:0 0 6px;font-size:1.25rem}
 .sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:55;display:none;gap:10px;padding:10px 14px;background:var(--card);border-top:1px solid var(--line);}
 .sticky-cta .primary,.sticky-cta .secondary{flex:1;min-height:46px;font-size:.95rem}
 @media (max-width:760px){.sticky-cta{display:flex}}
+body:has(#cookieBanner) .tabbar{bottom:74px}
+@media (max-width:480px){body:has(#cookieBanner) .tabbar{bottom:96px}}
 @media (max-width:480px){.cookie-banner{padding:10px 12px}.cookie-banner p{max-width:none}}
 @media print{.sticky-cta,.cookie-banner{display:none}}
 

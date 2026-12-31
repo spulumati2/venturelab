@@ -8,4 +8,4 @@ window.VENTURELAB_FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLScfMs
 // Leave provider empty to measure nothing. Options: "plausible", "cloudflare" (needs token), "umami" (needs host + website).
 window.VENTURELAB_ANALYTICS = { provider: "", domain: "venturelab.pages.dev", token: "", host: "", website: "" };
 // Shown in every page footer as a real contact route next to the feedback form.
-window.VENTURELAB_CONTACT_EMAIL = "";
+window.VENTURELAB_CONTACT_EMAIL = "emailsridama@gmail.com";

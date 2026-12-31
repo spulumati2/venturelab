@@ -79,6 +79,7 @@
 
 @media(max-width:999px){
   .landing .home-top{padding:28px 0 40px;margin-bottom:48px;row-gap:28px}
+  .landing .hero-words .go-first{margin-right:0}
   .landing .demo{grid-template-columns:minmax(0,1fr)}
   .demo-stage{aspect-ratio:4/3}
   .demo-scale{grid-row:2;margin-bottom:14px}

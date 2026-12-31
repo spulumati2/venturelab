@@ -33,6 +33,8 @@ jobs:
         run: node tests/design.js
       - name: AI evals
         run: node tests/evals.js
+      - name: Chat context cap
+        run: node tests/context-cap.js
       - name: Worker tests
         run: node --experimental-sqlite tests/worker.mjs
 

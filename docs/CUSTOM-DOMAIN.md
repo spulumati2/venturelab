@@ -5,6 +5,19 @@ A custom domain is optional. Everything below is on Cloudflare's **free** plan: 
 (Cloudflare issues and renews it for you), and no paid add-on is needed. The only thing that can cost
 money is buying the domain name itself, from Cloudflare Registrar or any other registrar.
 
+Two things to know before you start, from Cloudflare's own docs:
+
+- **Universal SSL is free and covers your apex domain and first-level subdomains** (`example.com`,
+  `www.example.com`). A deeper name such as `app.example.com` also works on the free plan; a wildcard
+  (`*.example.com`) cannot be added to a Pages project.
+- **Advanced Certificates ($10/month) cannot be used with Cloudflare Pages** and you do not need them.
+  If your domain has CAA records that block Cloudflare, add `letsencrypt.org`, `pki.goog` and `ssl.com`
+  as allowed CAs, or the certificate will not be issued.
+- The certificate is validated over `http://<domain>/.well-known/acme-challenge/*`. If you put a Cloudflare
+  Access policy or a Worker on the domain first, that path must stay open or validation will never finish.
+- A `*.pages.dev` subdomain cannot be renamed. If you want a different one, that means a new project; a
+  custom domain is the simpler route.
+
 ## What you need
 
 1. A domain name you own (for example `venturelab.example`).
@@ -47,4 +60,8 @@ The old `*.pages.dev` address keeps working, so nothing breaks while DNS settles
 ## If you would rather not have a custom domain
 
 Nothing is missing: `https://venturelab.pages.dev` already has a valid certificate, is served over HTTPS,
-and `_headers` sets HSTS. Skip this page entirely.
+redirects plain HTTP to HTTPS with a 301, and `_headers` sets HSTS. Skip this page entirely.
+
+Checked on the live site: `http://venturelab.pages.dev/` answers `301` to `https://`, and the HTTPS
+response carries `Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options: nosniff`
+and `X-Frame-Options: DENY`.

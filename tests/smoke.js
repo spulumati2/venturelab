@@ -38,7 +38,7 @@ const get = (p) => new Promise((resolve, reject) => {
   }
 
   // ---------- 2. Assets the pages depend on actually exist ----------
-  const assets = ["/styles.css", "/config.js", "/analytics.js", "/contact.js", "/account.js", "/market.js", "/sw.js", "/manifest.webmanifest", "/assets/icon.svg", "/assets/icon-180.png", "/assets/share.png", "/assets/fonts/inter-latin-wght-normal.woff2", "/modes/stocks.js", "/sitemap.xml", "/robots.txt"];
+  const assets = ["/styles.css", "/config.js", "/analytics.js", "/contact.js", "/account.js", "/market.js", "/sw.js", "/manifest.webmanifest", "/assets/icon.svg", "/assets/icon-180.png", "/assets/share.png", "/assets/fonts/inter-latin-wght-normal.woff2", "/modes/stocks.js", "/sitemap.xml", "/robots.txt", "/weekly.json"];
   for (const a of assets) {
     const res = await get(a);
     r.ok(res.status === 200, `GET ${a} answers 200`);
@@ -74,7 +74,20 @@ const get = (p) => new Promise((resolve, reject) => {
   r.ok(!threw, "market bundle evaluates without throwing" + (threw ? ": " + threw.message : ""));
   r.ok(vm.runInContext("typeof MODES === 'object' && !!MODES.stocks", ctx), "market bundle defines MODES.stocks");
 
-  // ---------- 7. Manifest and headers ----------
+  // ---------- 7. The empty and loading states exist and are reachable ----------
+  // Empty states are written into the markup, so a player who has nothing yet sees a sentence and a way
+  // forward rather than a blank panel.
+  const appSrc = fs.readFileSync(path.join(ROOT, "app.js"), "utf8") + fs.readFileSync(path.join(ROOT, "market.js"), "utf8");
+  r.ok(/class="empty"/.test(appSrc), "empty states are used in the app");
+  r.ok(/No startups match\. Try another word or industry\./.test(appSrc), "the startup search has an empty state with a next step");
+  r.ok(/You do not own anything here yet\./.test(appSrc), "the portfolio has an empty state");
+  r.ok(/\.loading\{/.test(fs.readFileSync(path.join(ROOT, "styles.css"), "utf8")), "the loading state has a style");
+  r.ok(/\.typing i\{/.test(fs.readFileSync(path.join(ROOT, "styles.css"), "utf8")), "the chat waiting state has a style");
+  r.ok(/prefers-reduced-motion:reduce\)\{[^}]*animation:none/.test(fs.readFileSync(path.join(ROOT, "styles.css"), "utf8")), "the loading animation is turned off for reduced motion");
+  const vcHtml = (await get("/vc.html")).body;
+  r.ok(/id="marketGrid"/.test(vcHtml) && /id="featuredGrid"/.test(vcHtml), "the empty-state containers exist on the venture capital page");
+
+  // ---------- 8. Manifest and headers ----------
   const manifest = JSON.parse((await get("/manifest.webmanifest")).body);
   r.ok(manifest.name && manifest.start_url, "manifest has a name and start_url");
   r.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3, "manifest lists icons");

@@ -29,9 +29,18 @@
   <main class="picker wide" id="main">
     <header class="picker-top"><div class="brand">Venture<b>Lab</b></div><button class="ghost icon-only" id="themeBtn" aria-label="Switch light or dark mode"></button></header>
     <section class="home-top">
-      <h1>Practice a year of investing in one class period</h1>
-      <p>Buy shares of made-up companies, fast forward through the news, and see if you can beat the index fund. Free, no sign-up, and all the money is pretend.</p>
-      <p><a class="primary go-first" href="market.html?m=stocks">Start investing</a> <a href="whats-real.html">What is real here?</a></p>
+      <div>
+        <h1>Practice a year of investing in one class period</h1>
+        <p>Buy shares of made-up companies, fast forward through the news, and see if you can beat the index fund. Free, no sign-up, and all the money is pretend.</p>
+        <p><a class="primary go-first" href="market.html?m=stocks">Start investing</a> <a href="whats-real.html">What is real here?</a></p>
+      </div>
+      <div class="demo" aria-labelledby="demoName">
+        <p class="demo-head"><b id="demoName">Calder Chips</b><span id="demoPrice">$88.00</span></p>
+        <svg id="demoChart" class="demo-chart up" viewBox="0 0 360 120" aria-hidden="true"><line id="demoBase" x1="6" x2="354"/><polyline id="demoLine"/><circle id="demoDot" r="4.5"/></svg>
+        <div aria-live="polite"><p class="demo-news" id="demoNews"></p><p class="demo-why" id="demoWhy"></p>
+          <dl><div><dt>Your 10 shares</dt><dd id="demoHeld">$880.00</dd></div><div><dt>Since you bought</dt><dd id="demoGain">$0.00</dd></div></dl></div>
+        <button type="button" class="secondary" id="demoNext">Next week</button>
+      </div>
     </section>
     <section class="panel accounts" id="accounts" hidden aria-labelledby="accountsTitle">
       <h2 id="accountsTitle">Pick up where you left off</h2>
@@ -61,14 +70,17 @@
       <a class="mode" href="market.html?m=derivatives"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg><h2>Options and futures</h2><p>Calls, puts and leverage. The fastest way to learn how to lose money safely.</p><small data-save="derivatives">Start with $100,000</small><b>Play options and futures</b></a>
     </div>
     </details>
+    <nav class="links" aria-label="More on VentureLab">
     <a class="real-link" href="progress.html"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg><span><b>Your progress</b>Missions, quizzes and a certificate to print.</span></a>
     <a class="real-link" href="paycheck.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span><b>Your first paycheck</b>Can you get to December with no credit card debt? A five-minute money game.</span></a>
     <a class="real-link" href="basics.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span><b>Money basics</b>Compound growth, emergency savings, credit scores and Roth IRAs.</span></a>
     <a class="real-link" href="tools.html"><svg class="icon" aria-hidden="true"><use href="#i-coins"/></svg><span><b>Money tools</b>See how savings grow, what inflation does and what a loan costs.</span></a>
     <a class="real-link" href="real.html"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span><b>Real exchange rates</b>See what a US dollar buys around the world.</span></a>
+    </nav>
     <footer><span>All money, companies and prices are pretend.</span><span><a href="glossary.html">Glossary</a> &nbsp; <a href="teach.html">For teachers</a> &nbsp; <a href="privacy.html">Privacy</a></span></footer>
   </main>
   <script src="theme.js"></script>
+  <script src="home.js"></script>
   <script src="tour.js"></script>
   <script src="config.js"></script>
   <script src="feedback.js"></script>

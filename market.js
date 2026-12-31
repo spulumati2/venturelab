@@ -209,8 +209,9 @@ function startMarket() {
   const save = () => { try { state.total = worth(); localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast("This browser is blocking saves."); } };
 
   // Bonds also get a table to line them up side by side.
+  document.body.dataset.mode = mode.id;
   if (mode.compare) {
-    $("quotes").closest(".panel").insertAdjacentHTML("afterend", '<details class="panel compare-box"><summary>Compare all bonds</summary><div id="compare"></div></details>');
+    $("quotes").closest(".market-cols").insertAdjacentHTML("afterend", '<details class="panel compare-box"><summary>Compare all bonds</summary><div id="compare"></div></details>');
     $("market").addEventListener("click", e => { const b = e.target.closest("[data-sort]"); if (!b) return; mode.sortBy(b.dataset.sort); $("compare").innerHTML = mode.compare(state); $("compare").querySelector(`[data-sort="${b.dataset.sort}"]`).focus({ preventScroll: true }); });
   }
   function drawMarket() {
@@ -727,7 +728,7 @@ function startMarket() {
     $("market").insertAdjacentHTML("afterbegin", `<section class="panel challenge"><h2>Class challenge</h2><p>Code: <b class="noT">${Challenge.code}</b></p><p>Everyone with this code gets the same prices and news. Play to ${period} ${Challenge.END}, then compare account values.</p><p id="challengeResult" aria-live="polite"></p><p><a href="market.html?m=${mode.id}">Leave the challenge</a></p></section>`);
     $("resetBtn").hidden = true;
   }
-  $("listHint").insertAdjacentHTML("beforebegin", `<details class="index-help"${state.week === 1 && !state.partial && matchMedia("(min-width:761px)").matches ? " open" : ""}><summary>${mode.fund[1]}</summary><p>${mode.fund[2]}</p></details>`);
+  $("listHint").insertAdjacentHTML("beforebegin", `<details class="index-help"><summary>${mode.fund[1]}</summary><p>${mode.fund[2]}</p></details>`);
   $("portfolio").insertAdjacentHTML("beforeend", '<div id="tzLine"></div>');
   // The question sits at the top of the market until answered; after that the setting lives in Portfolio.
   // Prices come first. News and the money report sit beside them, help and missions underneath.

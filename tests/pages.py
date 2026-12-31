@@ -14,7 +14,7 @@ server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}/"
 MARKETS = ["stocks", "bonds", "crypto", "fx", "property", "derivatives"]
-PAGES = ["", "basics.html", "paycheck.html", "vc.html", "progress.html", "tools.html", "teach.html", "glossary.html", "privacy.html", "real.html", "whats-real.html"] + [f"market.html?m={m}" for m in MARKETS]
+PAGES = ["", "basics.html", "paycheck.html", "vc.html", "progress.html", "tools.html", "teach.html", "glossary.html", "privacy.html", "terms.html", "real.html", "whats-real.html"] + [f"market.html?m={m}" for m in MARKETS]
 NO_TOURS = "['home','vc',...%s].forEach(k=>localStorage.setItem('venturelab-tour-'+k,'1'))" % MARKETS
 problems = []
 
@@ -99,7 +99,7 @@ with sync_playwright() as p:
     page.click('#quotes [data-asset="PXL"]')
     page.click('#tradeForm button[value="buy"]')
     page.click(".nav[data-view=portfolio] >> visible=true")
-    if "12/18/2026, 1:00 PM" not in page.inner_text("#trades"): problems.append("order has no date and time")
+    if "Dec 18, 2026, 1:00 PM" not in page.inner_text("#trades"): problems.append("order has no date and time")
     for _ in range(4):
         page.click("#dayBtn")
     state = page.evaluate(saved)

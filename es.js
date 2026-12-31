@@ -1966,7 +1966,7 @@ window.ES = {
 "Internal rate of return (IRR) is a time-sensitive measure that considers when cash flows occur.":"La tasa interna de retorno (TIR) tiene en cuenta cuándo se mueve el dinero.",
 "It is useful but can be affected by timing and assumptions, so investors look at more than one metric.":"Es útil pero depende de supuestos, así que se miran varias medidas.",
 "Fund-level performance":"Desempeño del fondo",
-"A fund's results depend on all investments, fees, expenses, timing, and distributions—not just its best company.":"El resultado depende de todas las inversiones, comisiones, gastos, tiempos y repartos, no solo de la mejor empresa.",
+"A fund's results depend on all investments, fees, expenses, timing, and distributions, not only the best company.":"El resultado depende de todas las inversiones, comisiones, gastos, tiempos y repartos, no solo de la mejor empresa.",
 "One large winner can have a major effect, but it does not erase the need to understand losses, remaining portfolio value, and cash returned to investors.":"Un gran acierto pesa mucho, pero aún hay que entender las pérdidas, lo que queda y lo devuelto.",
 "If a fund invests {} and later receives {} from selling that stake, the realized MOIC is {}x before fees and fund expenses.":"Si un fondo invierte {} y cobra {} al vender, el MOIC realizado es {}x antes de comisiones y gastos.",
 "If the stake is merely estimated to be worth {} but has not been sold, that is a {}x paper MOIC, not cash received.":"Si solo se estima que vale {} y no se ha vendido, es un MOIC en papel de {}x, no dinero recibido.",

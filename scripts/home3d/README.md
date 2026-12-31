@@ -6,3 +6,5 @@ After changing the scene:
       --banner:js='/* Includes three.js (MIT License), https://threejs.org */' --outfile=home3d.js
 
 three.js is MIT licensed, Copyright 2010-2026 three.js authors.
+
+`figures.js` is built the same way from `figures.mjs` (needs `@lucasmarkes/hairline`, MIT).

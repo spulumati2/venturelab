@@ -15,6 +15,7 @@ async function drawRates() {
   } catch {
     $("ratesDate").textContent = "Exchange rates could not load right now.";
     $("ratesDate").insertAdjacentHTML("afterend", '<button type="button" class="secondary" id="ratesRetry">Try again</button>');
+    $("rates").innerHTML = "";
     $("ratesRetry").addEventListener("click", e => { e.target.remove(); $("ratesDate").textContent = "Loading rates."; drawRates(); });
   }
 }

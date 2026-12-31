@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <meta name="theme-color" content="#14274a">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Money tools | VentureLab</title>
   <meta name="description" content="Simple calculators for saving, inflation and loans.">
   <link rel="canonical" href="https://venturelab.pages.dev/tools">
@@ -34,7 +35,7 @@
       <div class="fields"><div><label for="iMoney">Money today ($)</label><input id="iMoney" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="100"></div><div><label for="iRate">Yearly inflation (%)</label><input id="iRate" type="number" inputmode="decimal" min="0" max="25" step="any" value="3"></div><div><label for="iYears">Years</label><input id="iYears" type="number" inputmode="decimal" min="0" max="60" step="any" value="10"></div></div><p class="answer" id="iOut" aria-live="polite"></p></section>
     <section class="panel tool" id="loan"><h2>What a loan really costs</h2><p>Borrowed money comes back with interest.</p>
       <div class="fields"><div><label for="lAmount">Amount borrowed ($)</label><input id="lAmount" type="number" inputmode="decimal" min="0" max="2000000" step="any" value="15000"></div><div><label for="lRate">Yearly interest (%)</label><input id="lRate" type="number" inputmode="decimal" min="0" max="40" step="any" value="8"></div><div><label for="lYears">Years to pay back</label><input id="lYears" type="number" inputmode="decimal" min="0" max="40" step="any" value="5"></div></div><p class="answer" id="lOut" aria-live="polite"></p></section>
-    <footer><a href="./">All modes</a><a href="privacy.html">Privacy</a></footer>
+    <footer><a href="./">All modes</a><a href="privacy.html">Privacy</a> <a href="terms.html">Terms</a></footer>
   </main>
   <script src="config.js"></script>
   <script src="feedback.js"></script>

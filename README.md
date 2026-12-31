@@ -23,7 +23,7 @@ Stay on the free plan: if a daily limit is reached, saving pauses and guest play
 The live site is https://venturelab.pages.dev/ on Cloudflare Pages. Merging into `main` publishes it, with no build step.
 
 ## Good to know
-Educational simulation, not investment advice. Progress is saved in your browser, and also to your account if you make one. Fonts are Fraunces and Inter (licenses in `assets/fonts`); icons are from Lucide (ISC license).
+Educational simulation, not investment advice. Progress is saved in your browser, and also to your account if you make one. Fonts are Fraunces and Source Sans 3 (licenses in `assets/fonts`); icons are from Phosphor (MIT license).
 
 ## Beginner and Advanced
 

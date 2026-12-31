@@ -50,13 +50,10 @@
     document.body.append(script);
   });
 
-  // Background layers move at their own speed while the page scrolls.
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    let queued = false;
-    addEventListener("scroll", () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => { queued = false; document.documentElement.style.setProperty("--scrolled", Math.min(scrollY, 900)); });
-    }, { passive: true });
-  }
+  // Drawings for the market list, fetched the first time someone opens it.
+  document.getElementById("more")?.addEventListener("toggle", () => {
+    const script = document.createElement("script");
+    script.src = "figures.js";
+    document.body.append(script);
+  }, { once: true });
 })();

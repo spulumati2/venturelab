@@ -1,5 +1,5 @@
 {
- "week": "2026-12-30",
+ "week": "2026-12-31",
  "rates": {
   "date": "2026-12-30",
   "y2": 4.83,
@@ -8,60 +8,60 @@
  "markets": {
   "stocks": [
    {
-    "text": "Trendline lowers its forecast for the year",
+    "text": "Pixelworks delays a big project",
     "moves": {
-     "TRND": -0.08
+     "PXL": -0.05
     }
    }
   ],
   "bonds": [
    {
-    "text": "Petrel Oil replaces its finance chief without warning",
+    "text": "Carewell finishes refinancing an old loan",
     "moves": {
-     "PETR": 0.004
+     "CARE": -0.002
     }
    }
   ],
   "crypto": [
    {
-    "text": "More people open wallets to hold PupCoin",
+    "text": "Tax officials take a closer look at Blokcoin traders",
     "moves": {
-     "PUP": 0.06
+     "BLOK": -0.06
     }
    }
   ],
   "fx": [
    {
-    "text": "Zeffra reports a large trade surplus",
+    "text": "Coffee shops report record sales",
     "moves": {
-     "ZEF": 0.012
+     "COFF": 0.04
     }
    }
   ],
   "property": [
    {
-    "text": "Shops and cafes open on the block around Market Square shop",
+    "text": "A new park is approved beside Elm Street garage",
     "moves": {
-     "SHOP": 0.02
+     "GAR": 0.025
     }
    }
   ],
   "derivatives": [
    {
-    "text": "Central banks add gold to their reserves",
+    "text": "Pixelworks delays a big project",
     "moves": {
-     "GOLD": 0.04
+     "PXL": -0.05
     }
    }
   ]
  },
  "startups": [
   {
-   "name": "Juniper Works",
-   "sector": "Healthcare",
-   "ask": 925000,
-   "valuation": 9250000,
-   "pick": 359
+   "name": "Nova Labs",
+   "sector": "AI & Software",
+   "ask": 250000,
+   "valuation": 1250000,
+   "pick": 360
   }
  ]
 }

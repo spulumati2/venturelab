@@ -1,28 +1,81 @@
 # VentureLab
+
 A free investing game: venture capital, stocks, bonds, crypto, currencies and commodities, real estate, and options and futures. Spanish text is in `es.js`, swapped in by `lang.js`; add an entry there when you add English text. Market modes share `market.html` and `market.js`; each one is a file in `modes/`. Plain HTML, CSS and JavaScript with no build step.
 
+Live site: https://venturelab.pages.dev/ (Cloudflare Pages). Merging into `main` publishes it.
+
 ## Turn on the AI chat (free Cloudflare plan)
+
 The chat works without this, using a few built-in answers.
+
 1. Sign in at dash.cloudflare.com and create a Worker (start from the Hello World template).
 2. Replace its code with `worker/ai-mentor.js` and deploy.
 3. In the Worker's settings, add a **Workers AI** binding named `AI`, then deploy again.
 4. Copy the Worker's `https://...workers.dev` address into `config.js`.
 
-The Worker only answers the addresses in `ALLOWED`. Add yours if the site moves.
-The free plan has a daily limit; when it runs out the chat falls back to built-in answers.
+The Worker only answers the addresses in `ALLOWED`. Add yours if the site moves. The free plan has a daily limit; when it runs out the chat falls back to built-in answers.
 
 ## Turn on accounts (optional, free)
-1. In the Cloudflare dashboard, open **Storage & Databases → D1** and create a database named `venturelab`.
-2. Open the same Worker, then **Settings → Bindings → Add → D1 database**. Name the binding `DB` and pick `venturelab`.
+
+1. In the Cloudflare dashboard, open **Storage & Databases -> D1** and create a database named `venturelab`.
+2. Open the same Worker, then **Settings -> Bindings -> Add -> D1 database**. Name the binding `DB` and pick `venturelab`.
 3. Replace the Worker's code with `worker/ai-mentor.js` and deploy.
 
-The tables are created on first use. The account button only appears once this is done.
-Stay on the free plan: if a daily limit is reached, saving pauses and guest play carries on.
+The tables are created on first use. The account button only appears once this is done. Stay on the free plan: if a daily limit is reached, saving pauses and guest play carries on.
 
-## Publish
-The live site is https://venturelab.pages.dev/ on Cloudflare Pages. Merging into `main` publishes it, with no build step.
+## Analytics, contact and the cookie banner
+
+`analytics.js` shows the cookie banner and loads a cookieless page counter **only** after the visitor presses Accept. Pressing "Essential only" loads nothing. Set the provider in `config.js`:
+
+```js
+window.VENTURELAB_ANALYTICS = { provider: "plausible", domain: "venturelab.pages.dev" };
+```
+
+Providers: `plausible` (script from plausible.io), `cloudflare` (needs `token`), `umami` (needs `host` and `website`). Leave `provider` empty and nothing is measured.
+
+`contact.js` adds a real contact line to every page footer, next to the feedback form. Set `window.VENTURELAB_CONTACT_EMAIL` in `config.js` to show an address.
+
+## What is in the repo
+
+| Path | What it is |
+| --- | --- |
+| `*.html` | One page per screen. `index`, `vc`, `market`, `progress`, `tools`, `basics`, `paycheck`, `real`, `teach`, `glossary`, `whats-real`, `privacy`, `terms`, `analytics`, `thanks`, `404`, `500` |
+| `market.js`, `modes/*.js` | The market engine and one file per market |
+| `account.js`, `worker/ai-mentor.js` | Optional accounts and the AI mentor (Cloudflare Worker) |
+| `analytics.js`, `contact.js` | Cookie banner plus optional analytics, and the footer contact line |
+| `sw.js` | Service worker: network first, saved copy after 3 seconds, cache name is versioned |
+| `_headers` | Security headers, CSP, HSTS and cache rules (Cloudflare Pages) |
+| `sitemap.xml`, `robots.txt` | Search engine files; `sitemap.xml` lists every public page |
+| `tests/` | Unit, smoke, regression, design, eval and end-to-end tests |
+| `.github/workflows/` | CI on every push, daily market update, and a rollback workflow |
+
+## Tests
+
+They run on GitHub after every push (Actions tab). To run them yourself:
+
+```
+node tests/money.js
+node tests/unit.js
+node tests/smoke.js
+node tests/regression.js
+node tests/design.js
+node tests/evals.js
+node --experimental-sqlite tests/worker.mjs
+python tests/pages.py
+python tests/use.py
+```
+
+The last two need Playwright. `tests/design.js` is the design-system guard: it fails if a gradient, emoji, em dash, second icon set, skeleton loader or pure-white background comes back.
+
+## Publish, staging and rollback
+
+- `main` publishes to production.
+- Every pull request gets a Cloudflare Pages preview URL (staging). Push a branch and open a PR to try a change before it goes live.
+- Rollback: Cloudflare Pages keeps every deployment. In the dashboard open **Deployments**, pick the last good one and press **Rollback to this deployment**. From the command line, run the **Rollback** workflow (`.github/workflows/rollback.yml`) with the deployment id to undo, or revert the commit and merge.
+- `_headers` sets a strict CSP, HSTS, `nosniff`, `DENY` framing and `no-store` on the error pages. If a new third-party script is added, add its host to `script-src` and `connect-src` in `_headers` or it will be blocked.
 
 ## Good to know
+
 Educational simulation, not investment advice. Progress is saved in your browser, and also to your account if you make one. Fonts are Fraunces and Inter (licenses in `assets/fonts`); icons are from Lucide (ISC license).
 
 ## Beginner and Advanced
@@ -35,9 +88,13 @@ A switch on each game screen. Advanced adds company report cards, limit and stop
 
 Prices also move in the browser: one step for each day since the last visit, weekends included. Real markets close on weekends; the game keeps going so there is always something new. Every market takes orders any day.
 
-## Tests
+## Security and data
 
-They run on GitHub after every push (Actions tab). To run them yourself: `node tests/money.js`, `node --experimental-sqlite tests/worker.mjs`, `python tests/pages.py` and `python tests/use.py` (the last two need Playwright).
+- Secrets: nothing sensitive is committed. `.gitignore` blocks `.env`, keys and certificates. The Worker's bindings (AI, DB) are configured in Cloudflare, not in the repo. If a key ever leaks, rotate it in the Cloudflare dashboard and update the binding; no code change is needed.
+- Auth: every Worker endpoint checks the `Origin` allow-list and the HTTP method. Account actions are an explicit allow-list; everything except `status`, `signup`, `login` and `reset` needs a valid session token. `delete` and `code` also need the password.
+- Rate limits: the AI chat is limited per IP (40 a minute, 300 an hour), sign-ups are limited per IP, and a login locks for 15 minutes after 8 wrong tries.
+- Backups: D1 keeps automatic backups (Cloudflare's Time Travel, 30 days on the free plan). Export a copy with `wrangler d1 export venturelab --remote --output backup.sql` and test a restore with `wrangler d1 execute venturelab --remote --file backup.sql`.
+- Logging: the Worker logs failures with a request id; `X-Request-Id` is returned to the browser so a player's report can be matched to a log line.
 
 ## Licence
 

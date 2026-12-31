@@ -1049,3 +1049,24 @@ main.page .panel.challenge h2,.challenge h2{margin:0 0 6px;font-size:1.25rem}
   /* Home page and mode picker */
   .picker .mode b{display:none}
 }
+
+/* ===== Cookie banner, contact line, sticky mobile CTA ===== */
+.cookie-banner{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;padding:12px 16px;background:var(--card);border-top:1px solid var(--line);font-size:.86rem}
+.cookie-banner p{margin:0;max-width:52ch}
+.cookie-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.contact-line{font-size:.82rem;color:var(--soft);margin-top:18px}
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:55;display:none;gap:10px;padding:10px 14px;background:var(--card);border-top:1px solid var(--line);}
+.sticky-cta .primary,.sticky-cta .secondary{flex:1;min-height:46px;font-size:.95rem}
+@media (max-width:760px){.sticky-cta{display:flex}}
+@media (max-width:480px){.cookie-banner{padding:10px 12px}.cookie-banner p{max-width:none}}
+@media print{.sticky-cta,.cookie-banner{display:none}}
+
+/* ===== Loading, error and empty states ===== */
+.loading{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:.9rem;padding:14px 0}
+.loading::before{content:"";width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--forest);border-radius:50%;animation:vlspin .8s linear infinite;flex:0 0 auto}
+@keyframes vlspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loading::before{animation:none}}
+[aria-busy="true"]{cursor:progress}
+.state-error{display:block;border-left:3px solid var(--bad);background:var(--card);padding:10px 12px;margin:10px 0;color:var(--ink);font-size:.9rem}
+.state-empty{color:var(--soft);font-size:.9rem;padding:10px 0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

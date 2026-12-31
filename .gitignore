@@ -1,0 +1,18 @@
+# Secrets and local files that must never be committed
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.wrangler/
+node_modules/
+playwright-report/
+test-results/
+.DS_Store
+Thumbs.db
+
+# Local screenshots and scratch output
+*.log
+shots/

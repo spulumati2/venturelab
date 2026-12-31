@@ -1,0 +1,39 @@
+name: Rollback a bad deploy
+
+# Two ways to roll back:
+#   1. Cloudflare Pages dashboard: Deployments -> pick the last good one -> "Rollback to this deployment".
+#   2. This workflow: Actions -> Rollback a bad deploy -> Run workflow, and paste the deployment id.
+# The id is the short hash shown on the deployment card in the Cloudflare dashboard.
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment:
+        description: "Cloudflare Pages deployment id to roll back to"
+        required: true
+        type: string
+      reason:
+        description: "What went wrong (shown in the run summary)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Roll back
+        run: |
+          echo "### Rolling back to ${{ inputs.deployment }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Reason: ${{ inputs.reason }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "${{ secrets.CLOUDFLARE_API_TOKEN }}" ] || [ -z "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are required. Use the Cloudflare dashboard instead: Deployments -> Rollback."
+            exit 1
+          fi
+          curl -sS -X POST "https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/pages/projects/venturelab/deployments/${{ inputs.deployment }}/rollback" \
+            -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" \
+            -H "Content-Type: application/json" | tee /tmp/rollback.json
+          grep -q '"success":true' /tmp/rollback.json || { echo "::error::The rollback request failed."; exit 1; }
+          echo "Rolled back. Re-run the smoke check in Actions -> Deploy to Cloudflare Pages."

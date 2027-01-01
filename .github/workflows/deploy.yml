@@ -51,7 +51,7 @@ jobs:
           PROJECT="${{ vars.PAGES_PROJECT }}"
           [ -n "$PROJECT" ] || PROJECT=venturelab
           echo "deploying to Pages project: $PROJECT"
-          npx wrangler pages deploy site --project-name="$PROJECT" --branch=main
+          npx --yes wrangler@4.177.0 pages deploy site --project-name="$PROJECT" --branch=main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

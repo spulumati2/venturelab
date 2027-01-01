@@ -106,4 +106,13 @@ r.ok(noH1.length === 0, "every page has an h1" + (noH1.length ? " (missing: " + 
 r.ok(/scroll-padding-top/.test(css), "scroll-padding keeps anchor targets clear of the top bar");
 r.ok(/overflow-wrap:break-word|overflow-wrap:anywhere/.test(css), "long words cannot overflow a card");
 
+// ---------- 18. Motion is welcome, restrained, and switches off ----------
+r.ok(/prefers-reduced-motion:reduce/.test(css), "a reduced-motion block exists");
+r.ok(/transition:none!important;animation:none!important/.test(css), "reduced motion switches every transition and animation off");
+r.ok(/@keyframes fade-up/.test(css) && /@keyframes draw/.test(css), "the page fade and chart draw are defined");
+r.ok(!/bounce|elastic|wobble|shake/i.test(css), "no bouncy or wobbly easings");
+r.ok(/--ease:cubic-bezier/.test(css), "one shared easing curve");
+r.ok(!/\.sticky-cta[^}]*animation/.test(css), "the sticky CTA does not animate");
+r.ok(!/gradient\(/.test(css), "still no gradients after the polish");
+
 r.done();

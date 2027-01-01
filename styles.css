@@ -973,6 +973,65 @@ main.page .panel.challenge h2,.challenge h2{margin:0 0 6px;font-size:1.25rem}
   a,button,.nav,.mode,.real-link,.startup-card,.lesson,.guide-card,.primary,.secondary,.ghost{transition:translate var(--fast) var(--ease),border-color var(--fast) var(--ease),background-color var(--fast) var(--ease),color var(--fast) var(--ease),filter var(--fast) var(--ease)}
 }
 
+/* ===== 2027 visual pass: rhythm, depth and motion ===== */
+@keyframes rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes sheen{from{translate:-120% 0}to{translate:220% 0}}
+
+/* The first screen gets a warm wash behind the headline so the paper is not flat. */
+.home-top{position:relative;isolation:isolate}
+.home-top::before{content:"";position:absolute;inset:-40px -24px -10px;z-index:-1;background:var(--tint);border-radius:26px;opacity:.5}
+.picker .home-top h1{letter-spacing:-.034em}
+.home-top .go-first{position:relative;overflow:hidden}
+.home-top .go-first::after{content:"";position:absolute;inset:0;width:30%;background:#ffffff2e;translate:-140% 0;pointer-events:none;border-radius:inherit}
+.picker .demo{border-radius:18px;border-color:var(--line);background:var(--card)}
+.demo-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.demo-head b{font-size:1.06rem;letter-spacing:-.012em}
+.demo-head span{font-weight:650;font-variant-numeric:tabular-nums}
+.demo-chart{filter:saturate(1.05)}
+
+/* Cards lift on hover with a hairline that warms, and settle back cleanly. */
+.mode,.real-link,.startup-card,.lesson,.guide-card{will-change:translate}
+.mode:hover,.real-link:hover,.startup-card:hover,.lesson:hover,.guide-card:hover{border-color:var(--amber)}
+.mode .icon{transition:scale var(--slow) var(--ease)}
+.mode:hover .icon{scale:1.08}
+.mode.feature{position:relative;overflow:hidden}
+.mode.feature::after{content:"";position:absolute;inset:auto -30% -55% auto;width:60%;aspect-ratio:1;border-radius:50%;background:var(--amber);opacity:.1;pointer-events:none}
+
+/* Tables and rows: a quiet tint on hover so long lists are readable. */
+.table tbody tr{transition:background-color var(--fast) var(--ease)}
+.table tbody tr:hover{background:var(--tint)}
+
+/* Focus: one ring everywhere, on the keyboard only. */
+:where(a,button,summary,input,select,textarea):focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:10px}
+
+/* Buttons get a touch of depth without a drop shadow. */
+.primary,.secondary{transition:translate var(--fast) var(--ease),background-color var(--fast) var(--ease),border-color var(--fast) var(--ease),color var(--fast) var(--ease)}
+.primary:hover:not(:disabled),.secondary:hover:not(:disabled){translate:0 -1px}
+
+/* Section headings get a small amber rule so the page reads as chapters. */
+.picker h2,.page h2{position:relative}
+.start h2,.more h2{letter-spacing:-.02em}
+
+/* Footer sits quieter than the content above it. */
+main.page footer{border-top-color:var(--line);opacity:.9}
+
+@media (prefers-reduced-motion:no-preference){
+  .picker>.home-top,.picker>.accounts,.picker>.start,.picker>.more,.picker>.links{animation:rise var(--slow) var(--ease) both}
+  .picker>.home-top{animation-delay:0ms}
+  .picker>.accounts{animation-delay:60ms}
+  .picker>.start{animation-delay:120ms}
+  .picker>.more{animation-delay:180ms}
+  .picker>.links{animation-delay:240ms}
+  .home-top .go-first::after{animation:sheen 3.4s var(--ease) 1.2s 2}
+  .demo-chart circle{animation:breathe 2.8s var(--ease) infinite}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .home-top::before{opacity:.4}
+  .home-top .go-first::after{display:none}
+}
+
 @media (prefers-reduced-motion:reduce){
   /* Colors and base */
   *{transition:none!important;animation:none!important}

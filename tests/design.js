@@ -115,4 +115,16 @@ r.ok(/--ease:cubic-bezier/.test(css), "one shared easing curve");
 r.ok(!/\.sticky-cta[^}]*animation/.test(css), "the sticky CTA does not animate");
 r.ok(!/gradient\(/.test(css), "still no gradients after the polish");
 
+// ---------- 19. The 2027 pass: motion that stays inside the house rules ----------
+r.ok(/@keyframes rise/.test(css) && /@keyframes sheen/.test(css), "the polish keyframes exist");
+r.ok(/\.picker>\.home-top[^{]*\{animation:rise/.test(css), "the home blocks rise in on load");
+r.ok(/\.home-top \.go-first::after\{display:none\}/.test(css), "the sheen is switched off for reduced motion");
+r.ok(/\.home-top::before\{[^}]*opacity/.test(css), "the home wash is a tint, not a gradient");
+r.ok(!/\.home-top::before\{[^}]*shadow/.test(css), "the home wash casts no shadow");
+r.ok(/@media \(prefers-reduced-motion:no-preference\)\{[\s\S]*\.home-top \.go-first::after\{animation:sheen/.test(css), "the sheen only runs when motion is allowed");
+r.ok(/:where\(a,button,summary,input,select,textarea\):focus-visible/.test(css), "one focus ring covers every control");
+r.ok(/\.mode:hover \.icon\{scale:1\.08\}/.test(css), "the mode icon grows on hover");
+r.ok(/\.table tbody tr\{transition:background-color/.test(css), "table rows tint on hover");
+r.ok(/@keyframes breathe/.test(css), "the demo chart dot breathes");
+
 r.done();

@@ -1,5 +1,6 @@
 // Cloudflare Worker for VentureLab.
 // Ask AI tab: add a "Workers AI" binding named AI.
+// Bot check (optional): add a Secret named TURNSTILE_SECRET. Until then no check is made.
 // Accounts (optional): add a "D1 database" binding named DB. The tables are created automatically.
 const ALLOWED = ["https://venturelab.pages.dev", "https://spulumati2.github.io"];
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
@@ -42,6 +43,17 @@ function flooding(request, now = Date.now()) {
     return false;
   }
   return ++h.n > 900;
+}
+
+// Cloudflare Turnstile. The page sends a one-use token with sign-ups and AI questions.
+async function human(env, request, token) {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (typeof token !== "string" || !token || token.length > 2048) return false;
+  const form = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, remoteip: request.headers.get("CF-Connecting-IP") || "" });
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form, signal: AbortSignal.timeout(8000) });
+    return (await res.json()).success === true;
+  } catch { note("human_check_down"); return false; }
 }
 
 // ----- Accounts -----
@@ -115,6 +127,7 @@ async function account(body, request, env) {
 
     if (action === "signup") {
       if (user) return [409, { error: "taken" }];
+      if (!await human(env, request, body.human)) return [403, { error: "human" }];
       // Per address for one class, and a ceiling for everyone together so the database cannot be filled.
       if (!await allow(db, `signup|${who}`, 40, 3600000) || !await allow(db, "signup|everyone", 300, DAY)) { note("signup_limit"); return [429, { error: "slow" }]; }
       const salt = random(16), code = newCode(), data = typeof body.data === "string" && body.data.length <= MAX_SAVE ? body.data : "{}";
@@ -269,9 +282,10 @@ export default {
       if (tooMany(request)) return reply({ error: "Too many questions. Wait a minute." }, 429);
       const raw = await request.text();
       if (raw.length > 40000) return reply({ error: "Too long" }, 413);
-      const { messages, game } = JSON.parse(raw);
+      const { messages, game, human: proof } = JSON.parse(raw);
       const chat = recentChat(messages);
       if (!chat.length) return reply({ error: "No question" }, 400);
+      if (!await human(env, request, proof)) return reply({ error: "human" }, 403);
       // A ceiling on AI use for the whole site each day, so nobody can run up the bill.
       if (env.DB) {
         await setUp(env.DB);

@@ -171,6 +171,29 @@ test("backup and restore of the database", async () => {
   assert.equal(back.data, '{"cash":5}');
 });
 
+test("with the bot check on, sign-up and the AI need a good token", async () => {
+  const real = globalThis.fetch, seen = [];
+  globalThis.fetch = async (url, init) => { seen.push(String(url)); return new Response(JSON.stringify({ success: init.body.get("response") === "good" && init.body.get("secret") === "s3cret" })); };
+  try {
+    const s = await server(); s.env.TURNSTILE_SECRET = "s3cret";
+    const ask = proof => s.call("/", { messages: [{ role: "user", content: "hi" }], human: proof });
+    for (const proof of [undefined, "", "bad", 7, "x".repeat(3000)]) {
+      assert.equal((await signup(s, "bot_one", { human: proof })).status, 403);
+      assert.equal((await ask(proof)).status, 403);
+    }
+    assert.equal((await signup(s, "real_kid", { human: "good" })).status, 200);
+    assert.equal((await ask("good")).status, 200);
+    assert.equal((await s.call("/account", { action: "login", name: "real_kid", key })).status, 200, "logging in needs no token");
+    assert.ok(seen.every(u => u === "https://challenges.cloudflare.com/turnstile/v0/siteverify"));
+    globalThis.fetch = async () => { throw new Error("down"); };
+    assert.equal((await ask("good")).status, 403, "if the check cannot be reached, nothing gets through");
+  } finally { globalThis.fetch = real; }
+});
+test("with no secret there is no bot check", async () => {
+  const s = await server();
+  assert.equal((await signup(s, "no_check")).status, 200);
+});
+
 let failed = 0;
 for (const [name, run] of tests) {
   try { await run(); console.log("ok  ", name); }

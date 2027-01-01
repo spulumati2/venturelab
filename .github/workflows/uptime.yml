@@ -17,7 +17,7 @@ jobs:
   uptime:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Check the live site
         id: check
         run: |
@@ -39,7 +39,7 @@ jobs:
           if [ "$ms" -gt 5000 ]; then echo "::warning::Home page is slow: ${ms} ms"; fi
       - name: Open an alert issue on failure
         if: steps.check.outputs.failed != '0'
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           script: |
             const title = "Outage: venturelab.pages.dev checks failed";
@@ -52,7 +52,7 @@ jobs:
             });
       - name: Close the alert when the site is back
         if: steps.check.outputs.failed == '0'
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           script: |
             const { data: open } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "outage" });

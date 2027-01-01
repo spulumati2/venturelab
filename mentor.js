@@ -63,8 +63,9 @@ const Mentor = (() => {
     let answer;
     if (url()) {
       try {
+        const human = await window.botCheck?.($("mentorForm").parentElement);
         const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
-        const res = await fetch(url(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-8), game: { ...getGame(), replyLanguage: document.documentElement.lang === "es" ? "Spanish" : "English" } }), signal: stop.signal });
+        const res = await fetch(url(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ human, messages: history.slice(-8), game: { ...getGame(), replyLanguage: document.documentElement.lang === "es" ? "Spanish" : "English" } }), signal: stop.signal });
         clearTimeout(timer);
         const data = await res.json();
         if (!res.ok || !data.reply) throw new Error();

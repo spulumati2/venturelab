@@ -95,4 +95,12 @@ r.ok(/\.sticky-cta\{[^}]*display:none/.test(read("styles.css")), "styles.css: th
 r.ok(/@media \(max-width:760px\)\{\.sticky-cta\{display:flex\}\}/.test(read("styles.css")), "styles.css: the sticky CTA shows on phones");
 r.ok(!/sticky-cta/.test(read("market.html")), "market.html: no sticky CTA over the trading buttons");
 
+// ---------- The deploy must not publish the repo itself ----------
+const assetsIgnore = (() => { try { return read(".assetsignore"); } catch { return ""; } })();
+r.ok(assetsIgnore.length > 0, ".assetsignore exists so wrangler does not publish the repo");
+for (const dir of ["tests/", "docs/", "scripts/", "worker/", ".github/"]) {
+  r.ok(assetsIgnore.includes(dir), ".assetsignore keeps " + dir + " out of the published site");
+}
+r.ok(!/^\.?\/?assets\/?$/m.test(assetsIgnore) && !/^styles\.css$/m.test(assetsIgnore), ".assetsignore does not exclude the site itself");
+
 r.done();

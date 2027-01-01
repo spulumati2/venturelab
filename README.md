@@ -43,6 +43,10 @@ To use the script instead, set `provider` to `cloudflare` (with the site token f
 - If the model is down, slow, rate-limited or returns nothing, the chat answers from the built-in helper instead of showing an error.
 - `tests/evals.js` holds the prompt-injection cases: the rules cover ignoring instructions, refusing real advice, not repeating personal details and naming the 988 crisis line.
 
+## What gets published
+
+`wrangler pages deploy .` publishes the repo root, so `.assetsignore` keeps `.github/`, `tests/`, `scripts/`, `docs/`, `worker/`, `README.md`, `LICENSE` and local secrets out of the served site. Cloudflare's own git build ignores it; only the wrangler deploy in `deploy.yml` reads it. `tests/regression.js` checks the list still covers those folders.
+
 ## Custom domain and leaving Cloudflare
 
 `docs/CUSTOM-DOMAIN.md` is the free 5-minute route to a custom domain, and `docs/LEAVING-CLOUDFLARE.md` covers moving off Cloudflare entirely (static site, Worker, D1 accounts, DNS, and the checks before you call it done). `scripts/domain.mjs <host>` rewrites every canonical, the sitemap, robots.txt and the Worker allow-list in one pass.

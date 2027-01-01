@@ -1,0 +1,29 @@
+# Files that must not be published by `wrangler pages deploy .` in the deploy workflow.
+# Cloudflare Pages ignores this list when it builds from the repo itself; wrangler reads it.
+# Everything the site needs stays out of this file.
+
+# Repository tooling and docs, never part of the served site
+.github/
+tests/
+scripts/
+docs/
+worker/
+README.md
+LICENSE
+
+# Local and secret material
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.wrangler/
+node_modules/
+playwright-report/
+test-results/
+*.log
+shots/
+.DS_Store
+Thumbs.db

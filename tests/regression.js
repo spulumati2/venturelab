@@ -116,4 +116,12 @@ for (const secret of ["tests", "docs", "scripts", "worker", ".github", "README.m
   r.ok(!siteList.includes(secret), "site-files leaves " + secret + " out of the published site");
 }
 
+// ---------- Paths left over from earlier deploys must not be readable ----------
+const redirects = (() => { try { return read("_redirects"); } catch { return ""; } })();
+r.ok(redirects.length > 0, "_redirects exists");
+for (const p of ["/tests/*", "/docs/*", "/scripts/*", "/worker/*", "/.github/*", "/README.md", "/LICENSE"]) {
+  r.ok(redirects.includes(p), "_redirects sends " + p + " to the 404 page");
+}
+r.ok(/\/404\.html\s+404/.test(redirects), "those paths answer with a real 404 status");
+
 r.done();

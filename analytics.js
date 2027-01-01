@@ -14,6 +14,7 @@
     window.__venturelabAnalyticsLoaded = true;
     var s = document.createElement("script");
     s.defer = true;
+    if (cfg.provider === "cloudflare") s.type = "module";
     if (cfg.provider === "plausible") {
       s.src = "https://plausible.io/js/script.js";
       s.dataset.domain = cfg.domain || location.hostname;

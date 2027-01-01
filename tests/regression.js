@@ -36,6 +36,12 @@ for (const f of fs.readdirSync(ROOT).filter(x => x.endsWith(".html") && x !== "s
 r.ok(/data-consent="yes"/.test(read("analytics.js")) && /data-consent="no"/.test(read("analytics.js")), "analytics.js: the banner has Accept and Essential only");
 r.ok(/Essential only/.test(read("analytics.js")), "analytics.js: declining is a real option");
 r.ok(/if \(choice === "yes"\) load\(\);/.test(read("analytics.js")), "analytics.js: nothing loads before a yes");
+// Cloudflare Web Analytics: the beacon is a module script and carries the token from config.js.
+r.ok(/cfg.provider === "cloudflare"/.test(read("analytics.js")), "analytics.js: knows the Cloudflare provider");
+r.ok(/s.type = "module"/.test(read("analytics.js")), "analytics.js: loads the beacon as a module script");
+r.ok(/s.dataset.cfBeacon = JSON\.stringify\(\{ token: cfg\.token \}\)/.test(read("analytics.js")), "analytics.js: passes the token in data-cf-beacon");
+r.ok(/if \(!cfg\.token\) return;/.test(read("analytics.js")), "analytics.js: loads nothing when the token is empty");
+r.ok(/provider: "cloudflare"/.test(read("config.js")), "config.js: the provider is set to Cloudflare Web Analytics");
 
 // ---------- 6. The worker used to have one catch-all; make sure each path still answers ----------
 const worker = read("worker/ai-mentor.js");

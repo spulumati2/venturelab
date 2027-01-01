@@ -35,9 +35,19 @@ jobs:
             echo "ready=no" >> "$GITHUB_OUTPUT"
             echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set; Cloudflare Pages publishes on push by itself."
           fi
+      - name: Build the folder that gets published
+        if: steps.cfg.outputs.ready == 'yes'
+        run: |
+          mkdir -p site
+          node -e "import('./scripts/site-files.mjs').then(m => console.log(m.SITE_FILES.join('\n')))" > /tmp/site-files.txt
+          while IFS= read -r f; do
+            [ -e "$f" ] || { echo "::error::site file $f is listed but missing"; exit 1; }
+            cp -r "$f" site/
+          done < /tmp/site-files.txt
+          echo "publishing $(find site -type f | wc -l) files"
       - name: Deploy
         if: steps.cfg.outputs.ready == 'yes'
-        run: npx wrangler pages deploy . --project-name=venturelab --branch=main
+        run: npx wrangler pages deploy site --project-name=venturelab --branch=main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

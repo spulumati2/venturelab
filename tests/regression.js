@@ -103,4 +103,17 @@ for (const dir of ["tests/", "docs/", "scripts/", "worker/", ".github/"]) {
 }
 r.ok(!/^\.?\/?assets\/?$/m.test(assetsIgnore) && !/^styles\.css$/m.test(assetsIgnore), ".assetsignore does not exclude the site itself");
 
+// ---------- The deploy folder must contain every file the site loads ----------
+const siteList = (() => {
+  try { return require("child_process").execFileSync(process.execPath, ["-e", "import('./scripts/site-files.mjs').then(m=>console.log(m.SITE_FILES.join('\\n')))"], { cwd: ROOT }).toString().trim().split("\n"); }
+  catch { return []; }
+})();
+r.ok(siteList.length > 40, "scripts/site-files.mjs lists the served files (" + siteList.length + " entries)");
+for (const needed of ["index.html", "styles.css", "sw.js", "assets", "modes", "_headers", "sitemap.xml", "robots.txt", "404.html", "500.html"]) {
+  r.ok(siteList.includes(needed), "site-files includes " + needed);
+}
+for (const secret of ["tests", "docs", "scripts", "worker", ".github", "README.md", "LICENSE"]) {
+  r.ok(!siteList.includes(secret), "site-files leaves " + secret + " out of the published site");
+}
+
 r.done();

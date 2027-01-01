@@ -41,7 +41,11 @@ r.ok(/cfg.provider === "cloudflare"/.test(read("analytics.js")), "analytics.js: 
 r.ok(/s.type = "module"/.test(read("analytics.js")), "analytics.js: loads the beacon as a module script");
 r.ok(/s.dataset.cfBeacon = JSON\.stringify\(\{ token: cfg\.token \}\)/.test(read("analytics.js")), "analytics.js: passes the token in data-cf-beacon");
 r.ok(/if \(!cfg\.token\) return;/.test(read("analytics.js")), "analytics.js: loads nothing when the token is empty");
-r.ok(/provider: "cloudflare"/.test(read("config.js")), "config.js: the provider is set to Cloudflare Web Analytics");
+// Analytics is switched on in the Cloudflare dashboard, so this script stays quiet: no provider, no beacon
+// of our own, and therefore no double count with Cloudflare's own injected beacon.
+r.ok(/provider: ""/.test(read("config.js")), "config.js: no provider, so the site loads no beacon of its own");
+r.ok(/VENTURELAB_ANALYTICS/.test(read("config.js")), "config.js: still carries the analytics settings");
+r.ok(/provider === "cloudflare"/.test(read("analytics.js")), "analytics.js: the Cloudflare path is still there for later");
 
 // ---------- 6. The worker used to have one catch-all; make sure each path still answers ----------
 const worker = read("worker/ai-mentor.js");

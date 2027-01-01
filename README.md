@@ -31,7 +31,9 @@ The tables are created on first use. The account button only appears once this i
 window.VENTURELAB_ANALYTICS = { provider: "plausible", domain: "venturelab.pages.dev" };
 ```
 
-Providers: `cloudflare` (Cloudflare Web Analytics, needs the site `token`), `plausible` (script from plausible.io), `umami` (needs `host` and `website`). `provider` is set to `cloudflare`; paste the token from **Web Analytics -> Manage site -> JS snippet** into `config.js`. With an empty token nothing is loaded. The beacon is a module script and only runs after a visitor presses Accept.
+`provider` is empty, so this script loads nothing. Cloudflare Web Analytics is switched on in the dashboard instead: **Workers & Pages -> venturelab -> Metrics -> Enable**. Cloudflare then injects its own beacon, so there is no double count.
+
+To use the script instead, set `provider` to `cloudflare` (with the site token from **Web Analytics -> Manage site -> JS snippet**), `plausible` (with `domain`) or `umami` (with `host` and `website`). The Cloudflare beacon loads as a module script and only after a visitor presses Accept.
 
 `contact.js` adds a real contact line to every page footer, next to the feedback form. The address is `window.VENTURELAB_CONTACT_EMAIL` in `config.js` (currently emailsridama@gmail.com), and the same address is in the privacy policy.
 

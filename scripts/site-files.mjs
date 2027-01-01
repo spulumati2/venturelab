@@ -17,7 +17,8 @@ export const SITE_FILES = [
   "weekly.js", "weekly.json", "pro.js", "coach.js", "challenge.js", "words.js",
   "class.js", "progress.js", "basics.js", "paycheck.js", "tools.js", "real.js",
   "mentor.js", "app.js", "back.js", "boot.js", "load.js", "switch.js", "lessons.js",
-  "data.js", "founder.js", "sw.js",
+  "data.js", "founder.js", "sw.js", "theme-init.js", "register.js", "home-tour.js", "home-saves.js",
+  "glossary.js", "home.css", "home3d.js", "figures.js",
   // Manifests and metadata
   "manifest.webmanifest", "robots.txt", "sitemap.xml", "_headers",
   // Folders

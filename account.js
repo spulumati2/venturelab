@@ -32,11 +32,18 @@
     return { status: res.status, ...out };
   }
   // The password never leaves the device: only this slow one-way scramble of it does.
-  async function scramble(name, password) {
+  async function scramble(name, password, rounds) {
     const enc = new TextEncoder(), key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
-    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("venturelab:" + name.toLowerCase()), iterations: 310000 }, key, 256);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("venturelab:" + name.toLowerCase()), iterations: rounds }, key, 256);
     return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, "0")).join("");
   }
+
+  // Ask how strongly this name is scrambled. A server that does not know the question uses the old number.
+  async function strength(name) {
+    const out = await call({ action: "rounds", name });
+    return out.status === 200 ? { now: out.rounds, best: 600000 } : { now: 310000, best: 310000 };
+  }
+  const EASY = ["password", "password1", "password123", "12345678", "123456789", "1234567890", "qwerty123", "qwertyuiop", "iloveyou", "11111111", "abc12345", "venturelab", "letmein1", "football1", "baseball1", "sunshine1"];
 
   let stopped = false, busy = null;
   // Put the account's progress on this device and reload so the page shows it.
@@ -92,7 +99,7 @@
 
   // ---------- screen ----------
   const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
-  const person = '<svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>';
+  const person = '<svg class="account-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg>';
   let button, box, view;
 
   function note(text) {
@@ -125,7 +132,7 @@
     signup: () => `${tabs("signup")}<form>${nameField}<p class="soft account-hint">Letters, numbers and _ only. Do not use your real name.</p>${passField("Password (8 or more characters)", "new-password")}<p class="note">Your progress on this device is saved to the new account. We keep only your username, a scrambled password, your game progress and your settings. <a href="privacy.html">Privacy</a></p><p class="account-error" role="alert"></p><button class="primary" type="submit">Create account</button></form>`,
     reset: () => `${tabs("reset")}<form>${nameField}${field("accCode", "Recovery code", "text", 'autocomplete="off" autocapitalize="none" spellcheck="false"')}${passField("New password", "new-password")}<p class="account-error" role="alert"></p><button class="primary" type="submit">Set new password</button></form>`,
     code: code => `<p>Write this recovery code down and keep it somewhere safe. It is the only way back in if you forget your password, and it is shown once.</p><p class="recovery noT">${code}</p><div class="account-actions"><button class="secondary" type="button" data-acc="copy">Copy code</button><button class="secondary" type="button" data-acc="download">Download as a file</button></div><button class="primary" type="button" data-acc="done">I saved it</button>`,
-    me: () => `<p class="soft">Your progress saves to this account while you play.</p><p class="account-error" role="alert"></p><div class="account-actions"><button class="primary" type="button" data-acc="save">Save now</button><button class="secondary" type="button" data-acc="logout">Log out</button></div><details class="account-delete"><summary>Get a new recovery code</summary><p>Use this if you lost your code. The old one stops working.</p><form data-form="code">${passField("Password", "current-password")}<button class="secondary" type="submit">Make a new code</button></form></details><details class="account-delete"><summary>Delete account</summary><p>This removes your username and saved progress from the server. Progress on this device stays.</p><form>${passField("Password", "current-password")}<button class="ghost danger" type="submit">Delete my account</button></form></details>`
+    me: () => `<p class="soft">Your progress saves to this account while you play.</p><p class="account-error" role="alert"></p><div class="account-actions"><button class="primary" type="button" data-acc="save">Save now</button><button class="secondary" type="button" data-acc="logout">Log out</button><button class="ghost" type="button" data-acc="everywhere">Log out on every device</button></div><details class="account-delete"><summary>Get a new recovery code</summary><p>Use this if you lost your code. The old one stops working.</p><form data-form="code">${passField("Password", "current-password")}<button class="secondary" type="submit">Make a new code</button></form></details><details class="account-delete"><summary>Delete account</summary><p>This removes your username and saved progress from the server. Progress on this device stays.</p><form>${passField("Password", "current-password")}<button class="ghost danger" type="submit">Delete my account</button></form></details>`
   };
 
   function show(name, extra) {
@@ -138,7 +145,7 @@
     if (!box.open) box.showModal();
   }
 
-  const problems = { name: "Use 3 to 20 letters, numbers or _. No email addresses or phone numbers.", password: "Use 8 or more characters.", taken: "That username is taken.", wrong: "That did not match. Check and try again.", locked: "Too many tries. Wait 15 minutes.", slow: "Too many new accounts from here. Try later.", big: "Your save is too large to upload.", session: "Please log in again." };
+  const problems = { name: "Use 3 to 20 letters, numbers or _. No email addresses or phone numbers.", password: "Use 8 or more characters.", taken: "That username is taken.", wrong: "That did not match. Check and try again.", locked: "Too many tries. Wait 15 minutes.", slow: "Too many new accounts from here. Try later.", big: "Your save is too large to upload.", easy: "That password is too easy to guess. Pick another.", session: "Please log in again." };
   const fail = out => { const p = box.querySelector(".account-error"); if (p) p.textContent = problems[out?.error] || "Could not reach the account server. Try again."; };
 
   async function submit(e) {
@@ -149,21 +156,24 @@
       const password = value("accPass");
       if (view === "me" && form.dataset.form === "code") {
         const s = session();
-        const out = await call({ action: "code", token: s.token, key: await scramble(s.name, password) });
+        const out = await call({ action: "code", token: s.token, key: await scramble(s.name, password, (await strength(s.name)).now) });
         if (out.status !== 200) return fail(out);
         box.load = () => box.close();
         return show("code", out.code);
       }
       if (view === "me") {
         const s = session();
-        const out = await call({ action: "delete", token: s.token, key: await scramble(s.name, password) });
+        const out = await call({ action: "delete", token: s.token, key: await scramble(s.name, password, (await strength(s.name)).now) });
         if (out.status !== 200) return fail(out);
         keep(null); draw(); box.close(); return note("Account deleted.");
       }
       const name = value("accName").trim();
       if (!/^[A-Za-z0-9_]{3,20}$/.test(name) || (name.match(/\d/g) || []).length >= 7) return fail({ error: "name" });
+      if (view !== "login" && (EASY.includes(password.toLowerCase()) || password.toLowerCase() === name.toLowerCase())) return fail({ error: "easy" });
+      const level = await strength(name), rounds = view === "login" ? level.now : level.best;
+      const newKey = view === "login" && level.now < level.best ? await scramble(name, password, level.best) : undefined;
       const data = snapshot(), sent = mark(data), sentPlay = mark(pack(playKeys()));
-      const out = await call({ action: view, name, key: await scramble(name, password), code: value("accCode"), data: view === "signup" ? data : undefined });
+      const out = await call({ action: view, name, key: await scramble(name, password, rounds), newKey, rounds, code: value("accCode"), data: view === "signup" ? data : undefined });
       if (out.status !== 200) return fail(out);
       const empty = view !== "signup" && out.data === "{}";
       keep({ name: out.name, token: out.token, version: out.version, ...(view === "signup" ? { mark: sent, play: sentPlay } : empty ? { mark: "", play: "" } : marks()), at: Date.now() });
@@ -190,10 +200,11 @@
       return;
     }
     if (what === "save") { if (await push()) { box.close(); note("Saved."); } else fail(); }
-    if (what === "logout") {
+    if (what === "everywhere" && !confirm(say("Log out on every device, including this one?"))) return;
+    if (what === "logout" || what === "everywhere") {
       if (!await push() && !confirm(say("Could not save your latest progress. Log out anyway?"))) return;
       const s = session(); stopped = true;
-      if (s) await call({ action: "logout", token: s.token }).catch(() => {});
+      if (s) await call({ action: what === "everywhere" ? "logoutall" : "logout", token: s.token }).catch(() => {});
       // Clear this device so the next person on a shared computer starts fresh.
       keep(null); playKeys().forEach(k => store.set(k, null)); location.reload();
     }

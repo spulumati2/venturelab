@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Dependency audit
+        run: npm audit --prefix scripts/home3d --audit-level=high
       - name: Money math
         run: node tests/money.js
       - name: Unit tests
@@ -37,6 +39,8 @@ jobs:
         run: node tests/context-cap.js
       - name: Worker tests
         run: node --experimental-sqlite tests/worker.mjs
+      - name: Security tests
+        run: node --experimental-sqlite tests/security.mjs
 
   browser:
     name: Browser tests (pages and slow network)

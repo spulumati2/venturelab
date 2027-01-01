@@ -97,7 +97,7 @@ The last two need Playwright. `tests/design.js` is the design-system guard: it f
 
 ## Good to know
 
-Educational simulation, not investment advice. Progress is saved in your browser, and also to your account if you make one. Fonts are Fraunces and Inter (licenses in `assets/fonts`); icons are from Lucide (ISC license).
+Educational simulation, not investment advice. Progress is saved in your browser, and also to your account if you make one. Fonts are Fraunces and Source Sans 3 (licenses in `assets/fonts`); icons are from Phosphor (MIT). The home page uses three.js and Hairline (both MIT), self-hosted.
 
 ## Beginner and Advanced
 

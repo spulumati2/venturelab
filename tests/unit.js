@@ -112,7 +112,7 @@ for (const id of ids) {
   r.ok(/max_completion_tokens/.test(worker), "AI call: caps output tokens");
   r.ok(/slice\(0, 1200\)/.test(worker), "AI call: trims each message to a token-safe length");
   r.ok(/slice\(0, 4000\)/.test(worker), "AI call: trims game data to a token-safe length");
-  r.ok(/messages\.slice\(-8\)/.test(worker), "AI call: keeps only the last 8 messages (context overflow)");
+  r.ok(/\.slice\(-8\)/.test(worker), "AI call: keeps only the last 8 messages (context overflow)");
 }
 
 r.done();

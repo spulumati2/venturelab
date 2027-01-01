@@ -437,6 +437,7 @@ $("exportBtn").addEventListener("click", () => {
 $("importBtn").addEventListener("click", () => $("importFile").click());
 $("importFile").addEventListener("change", async e => {
   try {
+    if (e.target.files[0].size > 1e6) throw new Error("too big");
     const data = JSON.parse(await e.target.files[0].text());
     if (typeof data.cash !== "number" || !Array.isArray(data.investments)) throw new Error();
     state = normalize(data); earned = null; save(); render(); toast("Save imported.");
@@ -466,6 +467,6 @@ function safe() {
   const share = Math.min(1, put / cap);
   $("safeOut").textContent = `Your SAFE is for ${(share * 100).toFixed(2)}% of the company. After a new round sells ${(sold * 100).toFixed(0)}% to new investors, you own about ${(share * (1 - sold) * 100).toFixed(2)}%.`;
 }
-$("safeForm").addEventListener("input", safe); safe();
+$("safeForm").addEventListener("input", safe); $("safeForm").addEventListener("submit", e => e.preventDefault()); safe();
 Weekly.get().then(applyWeekly);
 })();

@@ -38,7 +38,7 @@ const get = (p) => new Promise((resolve, reject) => {
   }
 
   // ---------- 2. Assets the pages depend on actually exist ----------
-  const assets = ["/styles.css", "/config.js", "/analytics.js", "/contact.js", "/account.js", "/market.js", "/sw.js", "/manifest.webmanifest", "/assets/icon.svg", "/assets/icon-180.png", "/assets/share.png", "/assets/fonts/inter-latin-wght-normal.woff2", "/modes/stocks.js", "/sitemap.xml", "/robots.txt", "/weekly.json"];
+  const assets = ["/styles.css", "/config.js", "/analytics.js", "/contact.js", "/account.js", "/market.js", "/sw.js", "/manifest.webmanifest", "/assets/icon.svg", "/assets/icon-180.png", "/assets/share.png", "/assets/fonts/source-sans-3-latin-wght-normal.woff2", "/modes/stocks.js", "/sitemap.xml", "/robots.txt", "/weekly.json"];
   for (const a of assets) {
     const res = await get(a);
     r.ok(res.status === 200, `GET ${a} answers 200`);

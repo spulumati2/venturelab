@@ -13,7 +13,7 @@
     p.innerHTML = "Questions or a problem with the site? " +
       (form ? '<a href="' + form + '" target="_blank" rel="noopener noreferrer">Send a message</a>' : "") +
       (email ? (form ? " or email <b>" + email.replace(/</g, "&lt;") + "</b>" : "Email <b>" + email.replace(/</g, "&lt;") + "</b>") : "") +
-      ' &middot; <a href="terms.html">Terms</a>';
+      (main.querySelector('footer a[href="terms.html"]') ? "" : ' &middot; <a href="terms.html">Terms</a>');
     main.appendChild(p);
   }
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", add);

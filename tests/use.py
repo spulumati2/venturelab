@@ -16,7 +16,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
 
-server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=ROOT))
+# A browser that closes mid-download is normal. Printing it from a server thread can crash Python on exit.
+class Server(http.server.ThreadingHTTPServer):
+    def handle_error(self, *a): pass
+
+server = Server(("127.0.0.1", 0), functools.partial(Handler, directory=ROOT))
 server.daemon_threads = True
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{server.server_port}/"

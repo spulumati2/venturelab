@@ -10,7 +10,7 @@ const Clock = (() => {
   const zone = () => picked || device();
   const format = (ms, options) => new Intl.DateTimeFormat("en-US", { timeZone: zone(), ...options }).format(ms);
   // 12/26/2026, 3:45 PM
-  const stamp = ms => ms > 0 ? `${format(ms, { month: "2-digit", day: "2-digit", year: "numeric" })}, ${format(ms, { hour: "numeric", minute: "2-digit" })}` : "";
+  const stamp = ms => ms > 0 ? `${format(ms, { month: "short", day: "numeric", year: "numeric" })}, ${format(ms, { hour: "numeric", minute: "2-digit" })}` : "";
   // 2026-12-26, for counting days.
   const today = (ms = Date.now()) => new Intl.DateTimeFormat("en-CA", { timeZone: zone(), year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
   const isWeekend = key => [0, 6].includes(new Date(key + "T12:00:00Z").getUTCDay());

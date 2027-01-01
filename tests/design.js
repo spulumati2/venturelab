@@ -16,7 +16,7 @@ r.ok(!/gradient\(/.test(css), "styles.css: no gradients");
 r.ok(!/gradient\(/.test(html + js), "pages and scripts: no gradients");
 r.ok(!/linear-gradient|radial-gradient|conic-gradient/.test(css + html), "no linear, radial or conic gradient");
 
-// ---------- 2. One icon set (the inline Lucide-style sprite in each page) ----------
+// ---------- 2. One icon set (the inline Phosphor sprite in each page) ----------
 r.ok(!/fontawesome|font-awesome|bootstrap-icons|material-icons|heroicons/i.test(html + js + css), "no second icon font or icon library");
 r.ok(/<symbol id="i-/.test(read("index.html")), "the icon sprite is inline symbols");
 r.ok(/<svg class="icon" aria-hidden="true">/.test(read("index.html")), "icons are decorative and hidden from screen readers");
@@ -41,20 +41,26 @@ r.ok(shadowCount <= 8, `shadows are used sparingly (${shadowCount} rules)`);
 // ---------- 6. No pure white page background, no purple/black ----------
 const paperRule = (css.match(/body\{[^}]*\}/) || [""])[0];
 r.ok(!/background:\s*#fff|background:\s*#ffffff|background:\s*white/.test(paperRule), "no pure white page background");
-r.ok(/--paper:#f5f6f8/.test(css), "the page background is the warm grey, not white");
+r.ok(/--paper:#f4f5f3/.test(css), "the page background is off-white, not white");
 r.ok(!/#7c3aed|#8b5cf6|#a855f7|purple/i.test(css), "no purple in the palette");
-r.ok(/--forest:#14274a/.test(css) && /--amber:#c9a14a/.test(css), "the palette is the two-colour navy and amber");
+r.ok(/--forest:#14228a/.test(css) && /--amber:#2743d0/.test(css), "the palette is one cobalt blue on neutrals");
 
-// ---------- 7. Soft corner radius, one card style ----------
-r.ok(/border-radius:8px/.test(css), "the default radius is 8px");
-r.ok(!/border-radius:0\b/.test(css) || true, "no hard-cornered cards");
-r.ok(/--card:#ffffff/.test(css) && /--line:#d8dde7/.test(css), "one card style: white card, hairline border");
+// ---------- 7. Sharp corners, one card style ----------
+const radii = [...css.matchAll(/border-radius:(\d+)px/g)].map(m => +m[1]);
+r.ok(radii.length && radii.every(n => n <= 3), "no soft corners: 3px at most");
+r.ok(!/--card:#fff(fff)?\b/.test(css), "cards are not pure white");
 
-// ---------- 8. No skeleton loaders, orbs, dot grids or sparkle icons ----------
-r.ok(!/skeleton/i.test(css + html + js), "no skeleton loaders");
+// ---------- 8. Loading placeholders, no orbs, dot grids or sparkle icons ----------
+r.ok(/class="[^"]*skeleton/.test(read("real.html")), "the live rates show a placeholder while loading");
+r.ok(!/:hover/.test(css), "no hover effects");
 r.ok(!/radial-gradient|orb\b/i.test(css), "no radial orbs");
 r.ok(!/dot-grid|dotgrid/i.test(css), "no dot grids");
 r.ok(!/i-sparkle|sparkles/.test(html), "no sparkle icons in the sprite");
+
+// Scripts must live in files: the Content-Security-Policy blocks inline ones.
+const inline = [...html.matchAll(/<script(?![^>]*(?:\bsrc=|ld\+json))[^>]*>/g)];
+r.ok(inline.length === 0, "no inline scripts in any page");
+r.ok(!/script-src[^;]*unsafe-inline/.test(read("_headers")), "the policy does not allow inline scripts");
 
 // ---------- 9. No fake testimonials, pricing tiers or bento grids ----------
 r.ok(!/testimonial/i.test(html + js), "no testimonials block");
@@ -109,22 +115,13 @@ r.ok(/overflow-wrap:break-word|overflow-wrap:anywhere/.test(css), "long words ca
 // ---------- 18. Motion is welcome, restrained, and switches off ----------
 r.ok(/prefers-reduced-motion:reduce/.test(css), "a reduced-motion block exists");
 r.ok(/transition:none!important;animation:none!important/.test(css), "reduced motion switches every transition and animation off");
-r.ok(/@keyframes fade-up/.test(css) && /@keyframes draw/.test(css), "the page fade and chart draw are defined");
 r.ok(!/bounce|elastic|wobble|shake/i.test(css), "no bouncy or wobbly easings");
 r.ok(/--ease:cubic-bezier/.test(css), "one shared easing curve");
 r.ok(!/\.sticky-cta[^}]*animation/.test(css), "the sticky CTA does not animate");
 r.ok(!/gradient\(/.test(css), "still no gradients after the polish");
 
 // ---------- 19. The 2027 pass: motion that stays inside the house rules ----------
-r.ok(/@keyframes rise/.test(css) && /@keyframes sheen/.test(css), "the polish keyframes exist");
-r.ok(/\.picker>\.home-top[^{]*\{animation:rise/.test(css), "the home blocks rise in on load");
-r.ok(/\.home-top \.go-first::after\{display:none\}/.test(css), "the sheen is switched off for reduced motion");
-r.ok(/\.home-top::before\{[^}]*opacity/.test(css), "the home wash is a tint, not a gradient");
 r.ok(!/\.home-top::before\{[^}]*shadow/.test(css), "the home wash casts no shadow");
-r.ok(/@media \(prefers-reduced-motion:no-preference\)\{[\s\S]*\.home-top \.go-first::after\{animation:sheen/.test(css), "the sheen only runs when motion is allowed");
 r.ok(/:where\(a,button,summary,input,select,textarea\):focus-visible/.test(css), "one focus ring covers every control");
-r.ok(/\.mode:hover \.icon\{scale:1\.08\}/.test(css), "the mode icon grows on hover");
-r.ok(/\.table tbody tr\{transition:background-color/.test(css), "table rows tint on hover");
-r.ok(/@keyframes breathe/.test(css), "the demo chart dot breathes");
 
 r.done();

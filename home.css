@@ -1,0 +1,87 @@
+/* Home page only: one cobalt family, flat colour, big type. Green and red are kept for up and down. */
+.landing{--n950:#0b1455;--n900:#14228a;--n800:#1b2fa6;--n700:#4557c0;--n300:#cbd3ff;--n100:#eef0ff;overflow-x:clip}
+.landing .picker{max-width:1180px}
+.landing .brand b{color:inherit;opacity:.6}
+.landing .picker-top{position:relative;z-index:1}
+.landing .picker-top,.landing .picker-top .brand,.landing .picker-top button{color:var(--n100)}
+
+/* The cobalt block runs edge to edge, whatever the width of the column. */
+.landing .home-top{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:40px;margin:0 0 96px;padding:56px 0 72px;color:var(--n100)}
+.landing .home-top::before{content:"";position:absolute;inset:-200px calc(50% - 50vw) 0;background:var(--n900);z-index:-2}
+
+.landing .hero-words{grid-column:1/-1}
+.landing .home-top h1{font-size:clamp(2.6rem,8.6vw,7rem);line-height:.98;letter-spacing:-.025em;max-width:12.5ch;margin:0 0 28px;color:#f6f7fa}
+.landing .hero-words p{max-width:30em;font-size:1.12rem;color:var(--n300)}
+.landing .hero-words a{color:var(--n100)}
+.landing .hero-words .go-first{background:#f6f7fa;border-color:#f6f7fa;color:var(--n900);padding:18px 30px;margin-right:20px;}
+
+/* The sample sits lower and to the right of the headline: picture wide, numbers narrow. */
+.landing .demo{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);column-gap:24px;align-items:end;background:none;border:0;border-radius:0;padding:0}
+.demo-stage{position:relative;aspect-ratio:16/9;align-self:center}
+.demo-stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;touch-action:pan-y}
+.demo-stage .demo-chart{position:absolute;inset:0;height:100%;margin:0;color:#55d39a}
+.demo-stage .demo-chart.down{color:#f0857c}
+.landing .demo-chart line{stroke:var(--n700)}
+.has3d .demo-stage canvas{opacity:1}
+.has3d .demo-stage .demo-chart{display:none}
+.demo-scale{grid-column:1;grid-row:2;margin:0;font-size:.85rem;color:var(--n300)}
+.has3d .demo-scale{visibility:visible}
+.demo:not(.has3d) .demo-scale{visibility:hidden}
+.landing .demo-panel{grid-column:2;grid-row:1/3;background:#ffffff0f;border:1px solid #ffffff1f;border-radius:3px;padding:24px;}
+.landing .demo dl{border-color:#ffffff26}
+.landing .demo dt,.landing .demo-why{color:var(--n300)}
+.landing .demo dd.up{color:#55d39a}
+.landing .demo dd.down{color:#f0857c}
+.landing .demo button{color:#f6f7fa;border-color:#ffffff66;background:transparent}
+.landing :focus-visible{outline-color:var(--n300)}
+
+/* Room to breathe below the block. */
+.landing .start,.landing .more{margin-bottom:20px}
+.landing .start summary h2,.landing .more>summary h2{font:600 clamp(1.5rem,3vw,2.2rem)/1.2 Fraunces,Georgia,serif}
+.landing .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:64px 0 48px}
+.landing .links>a{padding:24px}
+/* The market list: two to a row, one card style. */
+.landing .modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.landing .modes>.mode{grid-column:auto;padding:24px}
+.landing .mode .figure{width:100%;max-width:220px;aspect-ratio:5/4;margin-bottom:16px;--hairline-plate:var(--card);--hairline-hi:var(--ink);--hairline-edge:var(--soft);--hairline-mid:var(--soft);--hairline-lo:var(--line)}
+.landing .mode:has(.figure)>.icon{display:none}
+
+/* Wide screens: words on the left, the chart standing beside them, both in view at once. */
+@media(min-width:1000px){
+  .landing .home-top{padding-top:0;row-gap:0;align-items:start}
+  .landing .hero-words{grid-column:1/7;grid-row:1;position:relative;z-index:1;padding-top:40px}
+  .landing .hero-words p{max-width:27em}
+  .landing .home-top h1{font-size:clamp(3.4rem,5.4vw,4.6rem);max-width:none;text-wrap:balance}
+  .landing .demo{grid-column:7/13;grid-row:1;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .demo-stage{grid-column:1/-1;aspect-ratio:16/9}
+  .demo-scale{grid-column:1/-1;grid-row:2;margin-bottom:10px}
+  .landing .demo-panel{grid-column:1/-1;grid-row:3;padding:14px 20px}
+  .landing .demo-panel .demo-head{margin:0}
+  .landing .demo-panel .demo-news,.landing .demo-panel .demo-why{margin:2px 0;font-size:.92rem}
+  .landing .demo-panel dl{margin:8px 0;padding-top:6px}
+  .landing .demo-panel dd{margin:0}
+  .landing .demo-panel button{margin:0}
+}
+
+@media(max-width:999px){
+  .landing .modes{grid-template-columns:minmax(0,1fr);gap:8px}
+  .landing .modes>.mode{padding:16px}
+  .landing .mode .figure{display:none}
+  .landing .links{grid-template-columns:minmax(0,1fr);gap:8px;margin:40px 0 32px}
+  .landing .links>a{padding:16px}
+  .landing .home-top{padding:28px 0 40px;margin-bottom:48px;row-gap:28px}
+  .landing .hero-words .go-first{margin-right:0}
+  .landing .demo{grid-template-columns:minmax(0,1fr)}
+  .demo-stage{aspect-ratio:4/3}
+  .demo-scale{grid-row:2;margin-bottom:14px}
+  .landing .demo-panel{grid-column:1;grid-row:3;padding:18px}
+}
+
+/* Text on the cobalt block is always light, whatever the page theme says. */
+.landing .demo .demo-head b,.landing .demo .demo-head span,.landing .demo .demo-news{color:#f6f7fa}
+.landing .demo .demo-scale{color:var(--n300)}
+@media(max-width:600px){.landing .start summary h2,.landing .more>summary h2{font-size:1.25rem}}
+/* The drawings sit still: no reaction to the pointer. */
+.landing .mode .figure{pointer-events:none}
+/* Phones: name, line and amount stacked, not squeezed side by side. */
+@media(max-width:600px){.landing .mode{display:flex;flex-direction:column}.landing .mode>.icon{display:none}}

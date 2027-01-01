@@ -39,7 +39,8 @@
   }
 
   function banner() {
-    if (choice || document.getElementById("cookieBanner")) return;
+    // Nothing to ask about until a page counter is set up in config.js.
+    if (!cfg.provider || choice || document.getElementById("cookieBanner")) return;
     var bar = document.createElement("div");
     bar.id = "cookieBanner";
     bar.className = "cookie-banner";

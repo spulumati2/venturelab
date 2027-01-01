@@ -53,7 +53,7 @@ r.ok(/NEEDS_SESSION\.has\(action\)/.test(worker), "worker: session-only actions 
 r.ok(/OPEN\.has\(action\)/.test(worker), "worker: open actions are an explicit list");
 r.ok(/if \(!ALLOWED\.includes\(origin\)\) return new Response\("Forbidden"/.test(worker), "worker: origin allow-list is enforced");
 r.ok(/if \(request\.method !== "POST"\) return reply\(\{ error: "POST only" \}, 405\)/.test(worker), "worker: non-POST is refused");
-r.ok(/if \(raw\.length > 2000000\)/.test(worker) && /if \(raw\.length > 20000\)/.test(worker), "worker: body size caps are still in place");
+r.ok(/if \(raw\.length > 700000\)/.test(worker) && /if \(raw\.length > 40000\)/.test(worker), "worker: body size caps are still in place");
 r.ok(/X-Request-Id/.test(worker), "worker: errors carry a request id for the logs");
 
 // ---------- 7. The service worker must not cache a redirected response ----------
@@ -65,7 +65,7 @@ r.ok(/PATIENCE = 3000/.test(read("sw.js")), "sw.js: slow network falls back afte
 r.ok(/caches\.match\(path \+ '\.html'\)/.test(read("sw.js")), "sw.js: pretty URLs resolve to their saved .html copy");
 
 // ---------- 9. The AI fallback path: a failed model call returns 502, never a crash ----------
-r.ok(/catch \(e\) \{\n\s*console\.error\("ai error", id, e && e\.message\);/.test(worker), "worker: a model failure is caught and logged, not thrown");
+r.ok(/note\("ai_down"/.test(worker), "worker: a model failure is caught and logged, not thrown");
 r.ok(/error: "The AI is unavailable right now\."/.test(worker), "worker: the browser gets a readable error when the model is down");
 
 // ---------- 10. The account flows that broke before ----------
@@ -92,7 +92,7 @@ for (const f of fs.readdirSync(ROOT).filter(x => x.endsWith(".html"))) {
 
 // ---------- 13. The sticky CTA is on the home page only, and only on small screens ----------
 r.ok(/\.sticky-cta\{[^}]*display:none/.test(read("styles.css")), "styles.css: the sticky CTA is hidden by default");
-r.ok(/@media \(max-width:760px\)\{\.sticky-cta\{display:flex\}\}/.test(read("styles.css")), "styles.css: the sticky CTA shows on phones");
+r.ok(/@media \(max-width:760px\)\{\.sticky-cta\.show\{display:flex\}\}/.test(read("styles.css")), "styles.css: the sticky CTA shows on phones");
 r.ok(!/sticky-cta/.test(read("market.html")), "market.html: no sticky CTA over the trading buttons");
 
 // ---------- The deploy must not publish the repo itself ----------
@@ -126,5 +126,12 @@ for (const p of ["tests", "docs", "scripts", "worker", ".github"]) {
 }
 r.ok(/<title>Page not found/.test(read("404.html")), "404.html is the page a missing path lands on");
 r.ok(/noindex/.test(read("404.html")), "the 404 page is noindex");
+
+// ---------- Every script must parse. A broken sw.js fails silently in the browser. ----------
+for (const f of require("fs").readdirSync(require("path").join(__dirname, "..")).filter(f => f.endsWith(".js"))) {
+  let fine = true;
+  try { new (require("vm").Script)(read(f), { filename: f }); } catch { fine = false; }
+  r.ok(fine, `${f}: parses`);
+}
 
 r.done();

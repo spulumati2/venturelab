@@ -133,7 +133,48 @@
       `Every ${money(acquire)} you spend on winning customers returns about ${money(net + acquire)}.`;
   }
 
-  const runs = [["runway", runway], ["hire", hire], ["borrow", borrow], ["breakeven", breakeven], ["profit", profit]];
+
+  // ---------- 6. Dilution and cap table ----------
+  function dilution() {
+    const own = val("dOwn") / 100, pre = val("dPre"), raise = val("dRaise");
+    const rounds = Math.max(1, Math.round(val("dRounds")));
+    const out = $("dOut"), table = $("dTable");
+
+    if (pre <= 0 && raise <= 0) {
+      out.textContent = "Enter what the company is worth before the round and how much you raise.";
+      table.innerHTML = "";
+      return;
+    }
+    if (pre <= 0) {
+      out.textContent = "A round needs a value for the company before the round. Enter one to see the slice it costs.";
+      table.innerHTML = "";
+      return;
+    }
+
+    // Each round sells raise / (pre + raise) of the company, then the next round does the same again.
+    const sold = raise / (pre + raise);
+    let mine = own;
+    const rows = [];
+    for (let i = 1; i <= rounds; i++) {
+      mine = mine * (1 - sold);
+      rows.push("<tr><td>Round " + i + "</td><td>" + (sold * 100).toFixed(1) + "%</td><td>" + (mine * 100).toFixed(1) + "%</td></tr>");
+    }
+
+    if (raise <= 0) {
+      out.textContent = "Nothing is raised, so nothing is sold and you keep " + (own * 100).toFixed(1) + "% of the company.";
+    } else {
+      const cost = own - mine;
+      out.textContent = rounds === 1
+        ? "Raising " + money(raise) + " at a " + money(pre) + " value sells " + (sold * 100).toFixed(1) + "% of the company. You go from " + (own * 100).toFixed(1) + "% to " + (mine * 100).toFixed(1) + "%, a cost of " + (cost * 100).toFixed(1) + " points."
+        : "Each round sells " + (sold * 100).toFixed(1) + "% of the company. After " + rounds + " rounds at the same terms you go from " + (own * 100).toFixed(1) + "% to " + (mine * 100).toFixed(1) + "%, a cost of " + (cost * 100).toFixed(1) + " points.";
+    }
+
+    const head = '<table class="table"><caption class="sr-only">Your share after each round</caption><thead><tr><th scope="col">Round</th><th scope="col">Sold</th><th scope="col">You keep</th></tr></thead><tbody>';
+    const start = "<tr><td>Today</td><td></td><td>" + (own * 100).toFixed(1) + "%</td></tr>";
+    table.innerHTML = head + start + rows.join("") + "</tbody></table>";
+  }
+
+  const runs = [["runway", runway], ["hire", hire], ["borrow", borrow], ["breakeven", breakeven], ["profit", profit], ["dilution", dilution]];
   runs.forEach(([id, run]) => {
     const section = $(id);
     if (!section) return;
@@ -144,7 +185,8 @@
   // ---------- Keep the numbers between visits ----------
   const KEY = "venturelab-founder-inputs";
   const ids = ["rCash", "rSpend", "rRevenue", "rGrowth", "hSalary", "hOncost", "hMonths",
-    "bAmount", "bRate", "bYears", "eFixed", "ePrice", "eCost", "pPrice", "pCost", "pAcquire", "pYears"];
+    "bAmount", "bRate", "bYears", "eFixed", "ePrice", "eCost", "pPrice", "pCost", "pAcquire", "pYears",
+    "dOwn", "dPre", "dRaise", "dRounds"];
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
     let restored = false;

@@ -94,6 +94,20 @@
       <p class="soft">This is a simple version of what investors call lifetime value against cost of acquisition.</p>
     </section>
 
+    <section class="panel tool" id="dilution">
+      <h2>What does this round cost you?</h2>
+      <p>Raising money means selling a slice of the company. Work out the slice each round takes, and what you are left with.</p>
+      <div class="fields">
+        <div><label for="dOwn">Share you own today (%)</label><input id="dOwn" type="number" inputmode="decimal" min="0" max="100" step="any" value="80"></div>
+        <div><label for="dPre">Company value before the round ($)</label><input id="dPre" type="number" inputmode="decimal" min="0" max="10000000000" step="any" value="4000000"></div>
+        <div><label for="dRaise">Amount you raise ($)</label><input id="dRaise" type="number" inputmode="decimal" min="0" max="10000000000" step="any" value="1000000"></div>
+        <div><label for="dRounds">Rounds at the same terms</label><input id="dRounds" type="number" inputmode="decimal" min="0" max="10" step="1" value="1"></div>
+      </div>
+      <p class="answer" id="dOut" aria-live="polite"></p>
+      <div id="dTable"></div>
+      <p class="soft">The slice sold in a round is the amount raised divided by the value before the round plus the amount raised. It assumes no option pool is carved out and nobody is diluted by anything else.</p>
+    </section>
+
     <footer><a href="./">All modes</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
   </main>
   <script src="config.js"></script>

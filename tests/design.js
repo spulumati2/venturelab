@@ -83,4 +83,27 @@ r.ok(/min-height:46px/.test(css), "the sticky CTA is at least 46px tall for a th
 // ---------- 14. The forbidden writing pattern "it's not X, it's Y" ----------
 r.ok(!/it's not [^.]+, it's/i.test(html + js), "no 'it is not X, it is Y' construction");
 
+// ---------- 15. Every page is reachable by keyboard from the first tab stop ----------
+const pages = fs.readdirSync(ROOT).filter(f => f.endsWith(".html"));
+// stocks.html is a one-line redirect stub with no navigation, so it has nothing to skip past.
+const skipPages = pages.filter(f => f !== "stocks.html");
+const noSkip = skipPages.filter(f => !read(f).includes("class=\"skip\""));
+r.ok(noSkip.length === 0, "every page has a skip link" + (noSkip.length ? " (missing: " + noSkip.join(", ") + ")" : ""));
+const noMain = pages.filter(f => !/id="main"/.test(read(f)));
+r.ok(noMain.length === 0, "every page has a #main target for the skip link" + (noMain.length ? " (missing: " + noMain.join(", ") + ")" : ""));
+
+// ---------- 16. Unique titles and descriptions, and a real heading on each page ----------
+const titles = pages.map(f => (read(f).match(/<title>([^<]*)<\/title>/) || [])[1] || "");
+r.ok(titles.every(Boolean), "every page has a title");
+r.ok(new Set(titles).size === titles.length, "no two pages share a title");
+const descs = pages.map(f => (read(f).match(/<meta name="description" content="([^"]*)"/) || [])[1] || "");
+r.ok(descs.every(Boolean), "every page has a meta description");
+r.ok(new Set(descs).size === descs.length, "no two pages share a description");
+const noH1 = pages.filter(f => !/<h1/.test(read(f)));
+r.ok(noH1.length === 0, "every page has an h1" + (noH1.length ? " (missing: " + noH1.join(", ") + ")" : ""));
+
+// ---------- 17. In-page jump targets are not hidden behind the top bar ----------
+r.ok(/scroll-padding-top/.test(css), "scroll-padding keeps anchor targets clear of the top bar");
+r.ok(/overflow-wrap:break-word|overflow-wrap:anywhere/.test(css), "long words cannot overflow a card");
+
 r.done();

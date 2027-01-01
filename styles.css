@@ -31,11 +31,13 @@ button:disabled{cursor:default;opacity:.5}
 .spaced{margin-top:1.4em}
 .up{color:var(--good)}
 .down{color:var(--bad)}
-:root[data-theme="dark"] :is(.page .brand b,.picker .brand b,.guide-number,.grade b){color:var(--amber)}
+:root[data-theme="dark"] :is(.page .brand b,.picker .brand b,.guide-number,.grade b){color:#e6c37a}
+html{scroll-padding-top:84px}
 html.adv .adv-only{display:block!important}
 html.adv .adv-only[hidden]{display:none!important}
 html.adv .chain .adv-cell{display:table-cell}
-h1,h2,h3{text-wrap:balance}
+h1,h2,h3{text-wrap:balance;overflow-wrap:break-word}
+.mode h2,.real-link b,.startup-card h2{overflow-wrap:anywhere}
 p,li{text-wrap:pretty}
 
 /* links that stand alone get room for a thumb */
@@ -412,7 +414,9 @@ summary{min-height:44px;line-height:24px;padding-block:10px}
 .start summary h2{display:inline;font-size:1.15rem}
 .start details[open] summary{margin-bottom:12px}
 .deal summary{font-weight:650;cursor:pointer}
-.more>summary{cursor:pointer}
+.more>summary{cursor:pointer;display:flex;align-items:center;gap:10px}
+.more>summary::before{content:"+";font-weight:650;color:var(--amber)}
+.more[open]>summary::before{content:"–"}
 .more>summary h2{display:inline;margin:0;font-size:1.05rem}
 .review h3{margin:14px 0 4px;font-size:1rem}
 #modal .buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
@@ -438,6 +442,8 @@ main.page .brand{display:block;padding:0 0 20px;text-decoration:none}
 
 /* ===== Page frame: sidebar, top bar, tab bar, footer ===== */
 .page .brand b,.picker .brand b,.guide-number,.grade b{color:#7d5f14}
+:root[data-theme="dark"] .mode{background:#101c38}
+:root[data-theme="dark"] .sidebar .nav.active{background:#e8ecf6;color:#0f1c38}
 
 /* ===== Pop-ups, tour and accounts ===== */
 .account-inside h2{margin-top:0;padding-right:36px}

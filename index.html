@@ -21,7 +21,7 @@
   <link rel="preload" href="assets/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home.css">
-  <script>try{const t=localStorage.getItem("venturelab-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="theme-init.js"></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "VentureLab", "url": "https://venturelab.pages.dev/", "description": "Free investing game for beginners. Practice venture capital, stocks, bonds, crypto, currencies, real estate and options with pretend money. No sign-up.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
   <script src="lang.js"></script>
 </head>
@@ -93,44 +93,9 @@
   <script src="config.js"></script>
   <script src="feedback.js"></script>
   <script src="account.js"></script>
-  <script>
-    // The "explore" link opens the folded list before jumping to it.
-    document.querySelector('a[href="#more"]').addEventListener("click", () => { document.getElementById("more").open = true; });
-  </script>
-  <script>(() => {
-    const steps = [
-      [null, "Welcome to VentureLab", "A place to practice investing with pretend money. Nothing to pay and nothing to lose."],
-      [".start", "New to this?", "Open this for three steps that explain the basic ideas."],
-      [".more", "Other markets", "Open this for bonds, crypto, property and more."]
-    ];
-    document.getElementById("tourBtn").addEventListener("click", () => Tour.start("home", steps));
-  })();</script>
-  <script>(() => {
-    const rows = [];
-    document.querySelectorAll("[data-save]").forEach(el => {
-      try {
-        const k = el.dataset.save, d = JSON.parse(localStorage.getItem("venturelab-" + k));
-        const n = k === "save" ? d && d.cash : d && d.total;
-        if (!Number.isFinite(n)) return;
-        const card = el.closest("a");
-        el.textContent = (k === "save" ? "Cash in your fund: $" : "Your account: $") + Math.round(n).toLocaleString("en-US");
-        if (!d.trades?.length && !d.investments?.length) return;
-        rows.push([card.querySelector("h2").textContent, card.getAttribute("href"), "$" + Math.round(n).toLocaleString("en-US"), d.passed?.length || d.completed?.length || 0]);
-      } catch {}
-    });
-    if (!rows.length) return;
-    const box = document.getElementById("accounts");
-    box.querySelector("tbody").replaceChildren(...rows.map(([name, href, money, quizzes]) => {
-      const tr = document.createElement("tr");
-      [name, money, quizzes].forEach((v, i) => {
-        const td = tr.appendChild(document.createElement("td"));
-        if (i === 0) { const a = td.appendChild(document.createElement("a")); a.href = href; a.textContent = v; }
-        else { td.textContent = v; td.dataset.label = i === 1 ? "Money" : "Quizzes passed"; }
-      });
-      return tr;
-    }));
-    box.hidden = false;
-  })();</script>
-  <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))</script>
+  
+  <script src="home-tour.js"></script>
+  <script src="home-saves.js"></script>
+  <script src="register.js"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@
   <link rel="icon" href="assets/icon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon-180.png?v=2">
   <link rel="stylesheet" href="styles.css">
-  <script>try{const t=localStorage.getItem("venturelab-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="theme-init.js"></script>
   <script src="lang.js"></script>
 </head>
 <body>
@@ -79,13 +79,7 @@
   <script src="config.js"></script>
   <script src="feedback.js"></script>
   <script src="account.js"></script>
-  <script>
-    document.getElementById("find").addEventListener("input", e => {
-      const q = e.target.value.trim().toLowerCase(); let shown = 0;
-      document.querySelectorAll(".glossary div").forEach(d => { d.hidden = !d.textContent.toLowerCase().includes(q); if (!d.hidden) shown++; });
-      document.getElementById("none").hidden = shown > 0;
-    });
-  </script>
+  <script src="glossary.js"></script>
   <script src="back.js"></script>
 </body>
 </html>

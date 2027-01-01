@@ -466,6 +466,6 @@ function safe() {
   const share = Math.min(1, put / cap);
   $("safeOut").textContent = `Your SAFE is for ${(share * 100).toFixed(2)}% of the company. After a new round sells ${(sold * 100).toFixed(0)}% to new investors, you own about ${(share * (1 - sold) * 100).toFixed(2)}%.`;
 }
-$("safeForm").addEventListener("input", safe); safe();
+$("safeForm").addEventListener("input", safe); $("safeForm").addEventListener("submit", e => e.preventDefault()); safe();
 Weekly.get().then(applyWeekly);
 })();

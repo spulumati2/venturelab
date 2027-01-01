@@ -1086,3 +1086,10 @@ body:has(#cookieBanner) .tabbar{bottom:74px}
 
 /* On the cobalt surfaces the accent turns pale so it stays readable. */
 .sidebar,.mode,.chat-head,.tabbar,.ticker{--amber:#c3ceff;--amber-ink:#0a1250}
+
+/* Press feedback: answers the finger at once. Display type is set tighter as it gets larger. */
+button:not(:disabled),a.primary,a.secondary,.mode,.real-link{transition:scale 100ms ease-out}
+a.primary:active,a.secondary:active,.mode:active,.real-link:active{scale:.98}
+h1{letter-spacing:-.022em;line-height:1.08;text-wrap:balance}
+.stat-row strong,.demo-head span{letter-spacing:-.015em}
+@media(prefers-reduced-motion:reduce){button,a.primary,a.secondary,.mode,.real-link{transition:none}}

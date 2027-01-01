@@ -127,4 +127,11 @@ for (const p of ["tests", "docs", "scripts", "worker", ".github"]) {
 r.ok(/<title>Page not found/.test(read("404.html")), "404.html is the page a missing path lands on");
 r.ok(/noindex/.test(read("404.html")), "the 404 page is noindex");
 
+// ---------- Every script must parse. A broken sw.js fails silently in the browser. ----------
+for (const f of require("fs").readdirSync(require("path").join(__dirname, "..")).filter(f => f.endsWith(".js"))) {
+  let fine = true;
+  try { new (require("vm").Script)(read(f), { filename: f }); } catch { fine = false; }
+  r.ok(fine, `${f}: parses`);
+}
+
 r.done();

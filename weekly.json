@@ -1,5 +1,5 @@
 {
- "week": "2026-12-31",
+ "week": "2027-01-01",
  "rates": {
   "date": "2026-12-31",
   "y2": 4.98,
@@ -8,60 +8,60 @@
  "markets": {
   "stocks": [
    {
-    "text": "Pixelworks delays a big project",
+    "text": "Petrel Oil opens a new office and starts hiring",
     "moves": {
-     "PXL": -0.05
+     "PETR": 0.03
     }
    }
   ],
   "bonds": [
    {
-    "text": "Carewell finishes refinancing an old loan",
+    "text": "Trendline pays back a loan ahead of schedule",
     "moves": {
-     "CARE": -0.002
+     "TRND": -0.004
     }
    }
   ],
   "crypto": [
    {
-    "text": "Tax officials take a closer look at Blokcoin traders",
+    "text": "The Aether network stops for several hours",
     "moves": {
-     "BLOK": -0.06
+     "ETHR": -0.11
     }
    }
   ],
   "fx": [
    {
-    "text": "Coffee shops report record sales",
+    "text": "A cold winter lifts fuel demand",
     "moves": {
-     "COFF": 0.04
+     "OIL": 0.05
     }
    }
   ],
   "property": [
    {
-    "text": "A new park is approved beside Elm Street garage",
+    "text": "The flood map is redrawn to include Dockside studio",
     "moves": {
-     "GAR": 0.025
+     "STU": -0.03
     }
    }
   ],
   "derivatives": [
    {
-    "text": "Pixelworks delays a big project",
+    "text": "A big buyer cancels wheat orders",
     "moves": {
-     "PXL": -0.05
+     "WHT": -0.05
     }
    }
   ]
  },
  "startups": [
   {
-   "name": "Nova Labs",
-   "sector": "AI & Software",
-   "ask": 250000,
-   "valuation": 1250000,
-   "pick": 360
+   "name": "Bright Collective",
+   "sector": "Education",
+   "ask": 425000,
+   "valuation": 2550000,
+   "pick": 361
   }
  ]
 }

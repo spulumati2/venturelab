@@ -6,7 +6,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 const FLOOR = 75, SCALE = .34, GAP = 1;
-const COLORS = { past: 0x6f8fd0, up: 0x55d39a, down: 0xf0857c, empty: 0x2a3d6b, mark: 0xdbe4ff };
+const COLORS = { past: 0xaab8ff, up: 0x55d39a, down: 0xff9a8f, empty: 0x3447b8, mark: 0xdbe4ff };
 
 function start() {
   const demo = window.VentureDemo, canvas = document.getElementById("demo3d");

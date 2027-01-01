@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://venturelab.pages.dev/</loc></url>
-  <url><loc>https://venturelab.pages.dev/vc</loc></url>
-  <url><loc>https://venturelab.pages.dev/real</loc></url>
-  <url><loc>https://venturelab.pages.dev/glossary</loc></url>
-  <url><loc>https://venturelab.pages.dev/teach</loc></url>
-  <url><loc>https://venturelab.pages.dev/privacy</loc></url>
-  <url><loc>https://venturelab.pages.dev/market?m=stocks</loc></url>
-  <url><loc>https://venturelab.pages.dev/market?m=bonds</loc></url>
-  <url><loc>https://venturelab.pages.dev/market?m=crypto</loc></url>
-  <url><loc>https://venturelab.pages.dev/market?m=fx</loc></url>
-  <url><loc>https://venturelab.pages.dev/market?m=property</loc></url>
-  <url><loc>https://venturelab.pages.dev/market?m=derivatives</loc></url>
-  <url><loc>https://venturelab.pages.dev/progress</loc></url>
-  <url><loc>https://venturelab.pages.dev/tools</loc></url>
+  <url><loc>https://venturelab.pages.dev/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://venturelab.pages.dev/vc</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://venturelab.pages.dev/market?m=stocks</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://venturelab.pages.dev/market?m=bonds</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://venturelab.pages.dev/market?m=crypto</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://venturelab.pages.dev/market?m=fx</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://venturelab.pages.dev/market?m=property</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://venturelab.pages.dev/market?m=derivatives</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://venturelab.pages.dev/whats-real</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://venturelab.pages.dev/teach</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://venturelab.pages.dev/glossary</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://venturelab.pages.dev/basics</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://venturelab.pages.dev/paycheck</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://venturelab.pages.dev/tools</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://venturelab.pages.dev/progress</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://venturelab.pages.dev/real</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://venturelab.pages.dev/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://venturelab.pages.dev/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

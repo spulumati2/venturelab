@@ -57,3 +57,10 @@
     document.body.append(script);
   }, { once: true });
 })();
+
+// The bottom buttons on phones appear only once the main button has scrolled away.
+(() => {
+  const main = document.querySelector(".go-first"), bar = document.getElementById("stickyCta");
+  if (!main || !bar || !window.IntersectionObserver) return;
+  new IntersectionObserver(([e]) => bar.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0)).observe(main);
+})();

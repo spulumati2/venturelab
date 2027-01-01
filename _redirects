@@ -1,0 +1,13 @@
+# Paths that were published by an earlier deploy but are not part of the site.
+# Cloudflare accepts only 200, 301, 302, 303, 307 or 308 as a redirect status,
+# so these go to the 404 page with a 302. The page itself says "Page not found"
+# and is marked noindex, so the reader sees the same thing either way.
+/tests/*             /404.html   302
+/docs/*              /404.html   302
+/scripts/*           /404.html   302
+/worker/*            /404.html   302
+/.github/*           /404.html   302
+/README.md           /404.html   302
+/LICENSE             /404.html   302
+/.assetsignore       /404.html   302
+/.gitignore          /404.html   302

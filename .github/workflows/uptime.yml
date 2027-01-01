@@ -1,0 +1,70 @@
+name: Uptime check
+
+# Checks the live site every 15 minutes. A failed check opens a GitHub issue with the label "outage"
+# (GitHub emails it to you), so an outage is visible without a separate monitoring service.
+# Optional: set a webhook secret (DISCORD_WEBHOOK_URL, SLACK_WEBHOOK_URL or ALERT_WEBHOOK_URL) to also post there.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  uptime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the live site
+        id: check
+        run: |
+          failed=0
+          for p in / /vc.html /market.html?m=stocks /privacy.html /terms.html /sitemap.xml /robots.txt /assets/share.png; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://venturelab.pages.dev$p")
+            echo "$p -> $code"
+            [ "$code" = "200" ] || failed=$((failed+1))
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+          if [ "$failed" -gt 0 ]; then echo "::error::$failed checks failed"; fi
+      - name: Check response time
+        id: slow
+        run: |
+          ms=$(curl -s -o /dev/null -w "%{time_total}" --max-time 30 https://venturelab.pages.dev/)
+          ms=$(awk -v t="$ms" 'BEGIN { printf "%d", t * 1000 }')
+          echo "response_ms=$ms" >> "$GITHUB_OUTPUT"
+          echo "Home page took ${ms} ms"
+          if [ "$ms" -gt 5000 ]; then echo "::warning::Home page is slow: ${ms} ms"; fi
+      - name: Open an alert issue on failure
+        if: steps.check.outputs.failed != '0'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = "Outage: venturelab.pages.dev checks failed";
+            const { data: open } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "outage" });
+            if (open.some(i => i.title === title)) { console.log("An outage issue is already open."); return; }
+            await github.rest.issues.create({
+              owner: context.repo.owner, repo: context.repo.repo,
+              title, labels: ["outage"],
+              body: `The uptime check failed at ${new Date().toISOString()}.\n\nRun: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}\n\nCheck the Cloudflare dashboard and, if a deploy is the cause, use the Rollback workflow.`
+            });
+      - name: Close the alert when the site is back
+        if: steps.check.outputs.failed == '0'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: open } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "outage" });
+            for (const issue of open) {
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number, body: "The site answered again. Closing." });
+              await github.rest.issues.update({ owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number, state: "closed" });
+            }
+      - name: Post to a webhook if one is set
+        if: steps.check.outputs.failed != '0'
+        run: |
+          url="${{ secrets.ALERT_WEBHOOK_URL }}"
+          if [ -n "$url" ]; then
+            curl -sS -X POST "$url" -H "Content-Type: application/json" \
+              -d '{"text":"VentureLab uptime check failed: https://venturelab.pages.dev/ is not answering all checks."}'
+          fi

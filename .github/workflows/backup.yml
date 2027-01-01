@@ -1,0 +1,63 @@
+name: Database backup and restore test
+
+# Every night: export the D1 database and prove the export can be restored.
+# Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as repository secrets.
+# This repository is public, and anyone signed in to GitHub can download a public repository's
+# artifacts. So the backup is only kept if a BACKUP_PASSPHRASE secret is set, and only encrypted.
+# It is kept for 30 days, and the restore test runs on every backup
+# so a backup that cannot be restored is caught the same night, not on the day it is needed.
+
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the Cloudflare secrets are present
+        id: cfg
+        run: |
+          if [ -n "${{ secrets.CLOUDFLARE_API_TOKEN }}" ] && [ -n "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ]; then
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Cloudflare secrets; skipping the remote backup. D1 still keeps its own 30-day Time Travel backups."
+          fi
+      - name: Export the D1 database
+        if: steps.cfg.outputs.ready == 'yes'
+        run: npx wrangler d1 export venturelab --remote --output backup.sql
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Test that the backup restores
+        if: steps.cfg.outputs.ready == 'yes'
+        run: node tests/restore.mjs backup.sql
+      - name: Encrypt the backup
+        id: lock
+        if: steps.cfg.outputs.ready == 'yes'
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$PASS" ]; then
+            echo "::warning::BACKUP_PASSPHRASE is not set, so the backup is tested and then thrown away."
+          else
+            printf '%s' "$PASS" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 -o backup.sql.gpg backup.sql
+            echo "made=yes" >> "$GITHUB_OUTPUT"
+          fi
+          rm -f backup.sql
+      - name: Keep the encrypted backup for 30 days
+        if: steps.lock.outputs.made == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: d1-backup-${{ github.run_id }}
+          path: backup.sql.gpg
+          retention-days: 30

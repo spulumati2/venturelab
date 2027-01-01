@@ -437,6 +437,7 @@ $("exportBtn").addEventListener("click", () => {
 $("importBtn").addEventListener("click", () => $("importFile").click());
 $("importFile").addEventListener("change", async e => {
   try {
+    if (e.target.files[0].size > 1e6) throw new Error("too big");
     const data = JSON.parse(await e.target.files[0].text());
     if (typeof data.cash !== "number" || !Array.isArray(data.investments)) throw new Error();
     state = normalize(data); earned = null; save(); render(); toast("Save imported.");

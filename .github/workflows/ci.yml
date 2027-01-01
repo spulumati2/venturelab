@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Unit, smoke, regression and design tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Dependency audit
+        run: npm audit --prefix scripts/home3d --audit-level=high
+      - name: Money math
+        run: node tests/money.js
+      - name: Unit tests
+        run: node tests/unit.js
+      - name: Smoke tests
+        run: node tests/smoke.js
+      - name: Regression tests
+        run: node tests/regression.js
+      - name: Design system guards
+        run: node tests/design.js
+      - name: AI evals
+        run: node tests/evals.js
+      - name: Chat context cap
+        run: node tests/context-cap.js
+      - name: Worker tests
+        run: node --experimental-sqlite tests/worker.mjs
+      - name: Security tests
+        run: node --experimental-sqlite tests/security.mjs
+
+  browser:
+    name: Browser tests (pages and slow network)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python tests/pages.py
+      - run: python tests/use.py
+
+  audit:
+    name: Dependency audit and secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit Node dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm audit --audit-level=high; else echo "No package.json or lockfile: the site has no Node dependencies to audit."; fi
+      - name: Scan for committed secrets
+        run: |
+          if git grep -nE '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})' -- . ':!tests' ':!*.md'; then
+            echo "::error::A secret pattern was found in the repo."; exit 1
+          fi
+          echo "No secret patterns found."
+      - name: Check that .gitignore blocks local secrets
+        run: grep -q '^\.env$' .gitignore && echo ".gitignore blocks .env"

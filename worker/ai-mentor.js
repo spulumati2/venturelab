@@ -53,6 +53,9 @@ const TABLES = [
   // Short-lived counters for limits. The id is a one-way scramble, so no address is kept readable.
   "CREATE TABLE IF NOT EXISTS tries (id TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)"
 ];
+// Actions that need no session, and the actions that do. Anything not on either list is refused.
+const OPEN = new Set(["status", "rounds", "signup", "login", "reset"]);
+const NEEDS_SESSION = new Set(["load", "save", "logout", "logoutall", "code", "delete"]);
 const DAY = 86400000, MAX_SAVE = 500000, LIFE = 30 * DAY, ROUNDS = 600000, OLD_ROUNDS = 310000;
 let ready;
 const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -86,6 +89,7 @@ async function account(body, request, env) {
   if (!db) return [503, { error: "off" }];
   await setUp(db);
   const { action } = body, now = Date.now(), who = request.headers.get("CF-Connecting-IP") || "";
+  if (!OPEN.has(action) && !NEEDS_SESSION.has(action)) return [400, { error: "action" }];
   if (action === "status") return [200, { ok: true }];
 
   const newSession = async name => {
@@ -217,9 +221,10 @@ function recentChat(messages) {
 
 export default {
   async fetch(request, env) {
+    const id = random(4);
     const origin = request.headers.get("Origin") || "";
     const cors = { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
-    const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+    const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Request-Id": id } });
     const path = new URL(request.url).pathname;
 
     // For uptime checks. Says only whether the parts answer.

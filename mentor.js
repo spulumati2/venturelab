@@ -52,6 +52,10 @@ const Mentor = (() => {
     const mine = run;
     bubble(q, "user");
     history.push({ role: "user", content: q });
+    // Keep the conversation bounded: an hour of questions would otherwise grow without limit and
+    // every request would carry the whole transcript. The Worker also trims, but the browser should
+    // never send more than it needs.
+    if (history.length > 40) history = history.slice(-40);
     chips([]);
     const pending = bubble("", "assistant typing");
     pending.innerHTML = "<i></i><i></i><i></i>";

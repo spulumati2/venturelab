@@ -51,7 +51,8 @@ test("sign-ups are limited per address", async () => {
 });
 test("every account action needs a login", async () => {
   const s = await server(); await signup(s);
-  for (const action of ["load", "save", "logout", "logoutall", "code", "delete", "anything"]) {
+  assert.equal((await s.call("/account", { action: "anything" })).status, 400);
+  for (const action of ["load", "save", "logout", "logoutall", "code", "delete"]) {
     assert.equal((await s.call("/account", { action, name: "sam_1", key })).status, 401, action);
     assert.equal((await s.call("/account", { action, token: "f".repeat(64), name: "sam_1" })).status, 401, action);
   }

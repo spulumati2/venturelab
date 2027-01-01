@@ -1,11 +1,11 @@
-/* Home page only: one navy family, flat colour, big type. Green and red are kept for up and down. */
-.landing{--n950:#070d1f;--n900:#0b1430;--n800:#122251;--n700:#1c3168;--n300:#9fb2e3;--n100:#e3e9fb;overflow-x:clip}
+/* Home page only: one cobalt family, flat colour, big type. Green and red are kept for up and down. */
+.landing{--n950:#0b1455;--n900:#14228a;--n800:#1b2fa6;--n700:#4557c0;--n300:#cbd3ff;--n100:#eef0ff;overflow-x:clip}
 .landing .picker{max-width:1180px}
 .landing .brand b{color:inherit;opacity:.6}
 .landing .picker-top{position:relative;z-index:1}
 .landing .picker-top,.landing .picker-top .brand,.landing .picker-top button{color:var(--n100)}
 
-/* The navy block runs edge to edge, whatever the width of the column. */
+/* The cobalt block runs edge to edge, whatever the width of the column. */
 .landing .home-top{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:40px;margin:0 0 96px;padding:56px 0 72px;color:var(--n100)}
 .landing .home-top::before{content:"";position:absolute;inset:-200px calc(50% - 50vw) 0;background:var(--n900);z-index:-2}
 
@@ -76,3 +76,12 @@
   .demo-scale{grid-row:2;margin-bottom:14px}
   .landing .demo-panel{grid-column:1;grid-row:3;padding:18px}
 }
+
+/* Text on the cobalt block is always light, whatever the page theme says. */
+.landing .demo .demo-head b,.landing .demo .demo-head span,.landing .demo .demo-news{color:#f6f7fa}
+.landing .demo .demo-scale{color:var(--n300)}
+@media(max-width:600px){.landing .start summary h2,.landing .more>summary h2{font-size:1.25rem}}
+/* The drawings sit still: no reaction to the pointer. */
+.landing .mode .figure{pointer-events:none}
+/* Phones: name, line and amount stacked, not squeezed side by side. */
+@media(max-width:600px){.landing .mode{display:flex;flex-direction:column}.landing .mode>.icon{display:none}}

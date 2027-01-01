@@ -220,7 +220,7 @@
     button = el('<button type="button" class="ghost account-btn"></button>');
     const theme = document.getElementById("themeBtn");
     if (theme) theme.before(button); else document.querySelector("main")?.prepend(button);
-    box = el('<dialog class="modal account-modal" aria-labelledby="accountTitle"><button class="modal-close" type="button" data-acc="close" aria-label="Close">✕</button><div class="account-inside"><h2 id="accountTitle"></h2><div class="account-body"></div></div></dialog>');
+    box = el('<dialog class="modal account-modal" aria-labelledby="accountTitle"><button class="modal-close" type="button" data-acc="close" aria-label="Close">×</button><div class="account-inside"><h2 id="accountTitle"></h2><div class="account-body"></div></div></dialog>');
     document.body.append(box);
     box.addEventListener("click", click);
     box.addEventListener("submit", submit);

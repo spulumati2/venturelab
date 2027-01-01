@@ -16,3 +16,7 @@ Thumbs.db
 # Local screenshots and scratch output
 *.log
 shots/
+
+# The built folder the deploy workflow creates
+site/
+venturelab-site.zip

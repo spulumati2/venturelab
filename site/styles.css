@@ -1,0 +1,1096 @@
+/* VentureLab styles. Normal rules first, grouped by part of the site, then one block per screen size, then print.
+   A few blocks sit earlier because the rule after them has to win. */
+
+@font-face{font-family:Fraunces;src:url(assets/fonts/fraunces-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(assets/fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@keyframes blink{50%{opacity:.2}}
+
+/* ===== Motion ===== */
+@keyframes fade-up{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes grow-x{from{scale:0 1}to{scale:1 1}}
+:root{--ease:cubic-bezier(.22,.61,.36,1);--fast:140ms;--slow:340ms}
+
+/* ===== Colors and base ===== */
+:root{color-scheme:light;--paper:#f5f6f8;--card:#ffffff;--ink:#14203a;--soft:#525d75;--line:#d8dde7;--forest:#14274a;--forest-ink:#f2f4f9;--amber:#c9a14a;--amber-ink:#171204;--tint:#e9ecf3;--good:#1b6b45;--bad:#a5342b;--mixed:#80600f}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0d1220;--card:#151c2e;--ink:#e7eaf2;--soft:#a2abc0;--line:#2a3450;--forest:#0b1630;--forest-ink:#f2f4f9;--amber:#d9b25c;--amber-ink:#171204;--tint:#1d2640;--good:#6fcf9b;--bad:#f08b7c;--mixed:#e2b457}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;font-weight:650;letter-spacing:-.012em;line-height:1.18;margin:0 0 .5em}
+h1{font-size:clamp(2.1rem,4vw,2.6rem);margin:0;letter-spacing:-.022em}
+h2{font-size:clamp(1.5rem,2.4vw,1.85rem);letter-spacing:-.018em}
+h3{font-size:1.3rem}
+h4{font-size:1.05rem;margin-top:1.2em}
+p{margin:0 0 .85em;max-width:66ch}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+::selection{background:var(--amber);color:var(--amber-ink)}
+.icon{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--amber);color:var(--amber-ink);padding:8px 14px;border-radius:6px;z-index:50}
+.skip:focus{left:8px}
+.soft{color:var(--soft)}
+.center{text-align:center;margin:12px auto}
+.spaced{margin-top:1.4em}
+.up{color:var(--good)}
+.down{color:var(--bad)}
+:root[data-theme="dark"] :is(.page .brand b,.picker .brand b,.guide-number,.grade b){color:#e6c37a}
+html{scroll-padding-top:84px}
+html.adv .adv-only{display:block!important}
+html.adv .adv-only[hidden]{display:none!important}
+html.adv .chain .adv-cell{display:table-cell}
+h1,h2,h3{text-wrap:balance;overflow-wrap:break-word}
+.mode h2,.real-link b,.startup-card h2{overflow-wrap:anywhere}
+p,li{text-wrap:pretty}
+
+/* links that stand alone get room for a thumb */
+footer a,.back-link{display:inline-block;padding-block:8px}
+.links>a{flex:none}
+#progressList h2 a,.page .panel>h2>a{display:inline-block;padding-block:4px}
+
+/* ===== Buttons ===== */
+.primary,.secondary,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:10px 18px;font-weight:620;font-size:.94rem;border:1.5px solid transparent;min-height:44px;white-space:nowrap;letter-spacing:-.005em}
+.primary{background:var(--amber);color:var(--amber-ink)}
+.primary:hover:not(:disabled){filter:brightness(1.07);translate:0 -1px}
+.primary:active:not(:disabled){translate:0 0}
+.secondary{background:transparent;border-color:currentColor}
+.secondary:hover:not(:disabled){background:var(--tint);border-color:currentColor}
+.ghost{background:transparent;color:var(--soft)}
+.ghost:hover{background:var(--tint);color:var(--ink)}
+.text-button{border:0;background:none;font-weight:620;text-decoration:underline;text-underline-offset:4px;padding:6px}
+.card-foot .secondary{color:var(--ink)}
+.chat-head .ghost{color:#d5dbea}
+.chat-head .ghost:hover{background:#ffffff18;color:#fff}
+a.ghost,a.nav{text-decoration:none}
+#timeBar .primary{width:auto}
+.account-inside form>.primary{width:100%}
+.how .secondary{margin-top:10px}
+
+/* ===== Colors and base ===== */
+.icon-only{padding:9px 11px}
+
+/* ===== Page frame: sidebar, top bar, tab bar, footer ===== */
+.sidebar{position:fixed;inset:0 auto 0 0;width:236px;background:var(--forest);color:var(--forest-ink);padding:30px 16px;display:flex;flex-direction:column;overflow-y:auto;border-right:1px solid #ffffff14}
+.brand{font:400 1.55rem Fraunces,Georgia,serif;padding:0 12px 30px;letter-spacing:-.01em}
+.brand b{font-weight:700;color:var(--amber)}
+.sidebar nav{display:grid;gap:2px}
+.nav{display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;border-radius:10px;padding:11px 12px;color:#c3cbe0;font-size:.95rem;position:relative}
+.sidebar .nav:hover{background:#ffffff12;color:#fff}
+.sidebar .nav.active::before{content:"";width:3px;height:18px;border-radius:2px;background:var(--amber);margin-right:-6px}
+.sidebar .nav.active{background:#eef1f8;color:#14274a;font-weight:650;letter-spacing:-.005em}
+.sidebar-bottom{margin-top:auto;padding:20px 8px 0;font-size:.82rem}
+.side-note{color:#a9b4cf;margin-top:16px}
+.main{margin-left:236px;padding:0 clamp(18px,3.6vw,56px);max-width:1460px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:30px 0 20px;border-bottom:1px solid var(--line);margin-bottom:30px;flex-wrap:wrap}
+.topbar p{margin:2px 0 0;color:var(--soft);font-size:.9rem}
+.top-actions{display:flex;gap:4px}
+.view{display:none;padding-bottom:36px}
+.view.active{display:block;animation:fade-up var(--slow) var(--ease) both}
+.tabbar,.subtabs{display:none}
+.view>.intro-row h2{margin:0}
+footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line);padding:18px 0 26px;color:var(--soft);font-size:.85rem}
+.picker .brand{padding:0}
+a.brand{text-decoration:none}
+main.page footer{margin-top:28px}
+.topbar>div:first-child{min-width:0;flex:1 1 9rem}
+.topbar h1{overflow-wrap:anywhere;hyphens:auto}
+.picker-top .lang-btn{margin-left:auto}
+.account-btn span{max-width:11ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picker-top .account-btn{margin-left:auto}
+.picker-top .account-btn~.lang-btn,.picker-top .lang-btn~.account-btn{margin-left:0}
+.feedback a{display:inline-block;padding:10px 14px}
+.mode-switch i{font-style:normal}
+.mode-switch .short{display:none}
+.page>.lang-btn{position:absolute;top:0;right:12px}
+
+/* ===== Home page and mode picker ===== */
+.picker h1{font-size:clamp(2.2rem,5.6vw,3.6rem);margin-bottom:14px;line-height:1.04;letter-spacing:-.028em}
+.mode p{color:#c6cee2;flex:1;font-size:.96rem;max-width:32ch}
+.mode:hover b{filter:brightness(1.07)}
+.mode:hover{translate:0 -2px}
+.picker.wide{max-width:1120px}
+.real-link .icon{width:24px;height:24px;color:var(--forest)}
+.picker .modes{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.mode h2{font-size:1.42rem;letter-spacing:-.018em;margin-bottom:6px}
+.mode-menu::backdrop{background:#0a122499}
+.mode-menu li a:hover{background:var(--tint)}
+.mode-menu a[aria-current]::after{content:"✓";float:right}
+.home-top p{max-width:33em;color:var(--soft);font-size:1.02rem}
+.demo-chart polyline{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000;animation:draw 1.1s var(--ease) both}
+@keyframes draw{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+.demo-chart circle{fill:currentColor}
+.demo-chart line{stroke:var(--line);stroke-dasharray:4 4}
+.demo dl{display:grid;grid-template-columns:1fr 1fr;margin:6px 0 14px;border-top:1px solid var(--line);padding-top:10px}
+.demo dt{color:var(--soft);font-size:.85rem}
+.demo dd{margin:0;font-size:1.25rem;font-weight:650}
+.demo button{width:100%}
+
+/* ===== Pop-ups, tour and accounts ===== */
+.modal{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:0;width:min(600px,calc(100% - 24px));max-height:90dvh;box-shadow:0 30px 80px #0006}
+.modal::backdrop{background:#0a1224b3}
+#dialogContent{padding:28px}
+.modal-close{right:10px;border:0;padding:8px;font-size:1.2rem;display:flex}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+#dialogContent .invest-row{flex-wrap:wrap}
+#dialogContent .invest-row input{min-width:110px}
+#dialogContent .card-top>div{min-width:0}
+.accounts h2{font-size:1.35rem}
+.accounts td a{font-weight:650}
+.accounts.panel{margin-top:26px}
+#dialogContent .invest-row button{white-space:normal;min-width:0;max-width:100%}
+.account-error:empty{display:none}
+.account-actions button{flex:1}
+.account-delete summary{cursor:pointer;color:var(--soft)}
+dialog.tour{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden}
+dialog.tour::backdrop{background:transparent}
+dialog.tour.plain{background:#0a1224b3}
+.tour.plain .tour-card{top:50%;transform:translate(-50%,-50%)}
+.tour-card .tour-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#dialogContent .invest-row.qty-row{flex-wrap:nowrap}
+#dialogContent .qty-row input{flex:1 1 auto;min-width:0}
+#dialogContent .card-top{position:sticky;top:0;z-index:2;background:var(--card);padding:10px 48px 10px 0}
+.toast button{display:block;margin-top:8px;background:var(--amber);color:var(--amber-ink);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:650;cursor:pointer}
+#dialogContent #tradeForm,#dialogContent #tradeForm~*,#dialogContent .note{scroll-margin-top:130px}
+#dialogContent .card-top span:not(.ticker){line-height:1.35}
+
+/* ===== Home page and mode picker ===== */
+.mode-menu li a{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:620}
+
+/* ===== Charts ===== */
+.chart{width:100%;height:auto;display:block}
+.chart polyline{fill:none;stroke:var(--amber);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.chart circle{fill:var(--amber)}
+.chart line{stroke:var(--line)}
+.chart line.base{stroke:var(--soft);stroke-dasharray:4 4}
+.chart text{fill:var(--soft);font-size:13px}
+.chart polyline.second{stroke:var(--soft);stroke-width:2;stroke-dasharray:6 4}
+.ranges button{background:none;border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:.85rem}
+.ranges button.on{background:var(--ink);color:var(--paper)}
+#worthChart .chart{max-height:300px}
+.chart.stock{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;overflow:visible}
+.chart.stock.up{color:var(--good)}
+.chart.stock.down{color:var(--bad)}
+.chart.stock polyline{stroke:currentColor;stroke-width:2.2}
+.chart.stock line.base{stroke:var(--soft);stroke-dasharray:3 5;opacity:.6}
+.chart.stock #scrub line{stroke:var(--ink);stroke-width:1}
+.chart.stock #scrub circle{fill:currentColor;stroke:var(--card);stroke-width:2}
+.chart.stock circle.dot{stroke:var(--card);stroke-width:2}
+.chart.stock circle.dot.up{fill:var(--good)}
+.chart.stock circle.dot.down{fill:var(--bad)}
+.chart-change b{margin-right:4px}
+.chart-change.up b{color:var(--good)}
+.chart-change.down b{color:var(--bad)}
+.chart-news li::before{content:"▲";color:var(--good);font-size:.7rem;line-height:1.9}
+.chart-news li.down::before{content:"▼";color:var(--bad)}
+.chart-news small{color:var(--soft)}
+.spark{width:56px;height:24px;flex:none}
+.spark polyline{fill:none;stroke:var(--good);stroke-width:1.6;stroke-linejoin:round}
+.spark.down polyline{stroke:var(--bad)}
+.level .ranges button{min-width:104px}
+.compare-box summary{font-weight:650;cursor:pointer}
+.compare i.second{border-top:2px dashed var(--soft)}
+
+/* ===== Markets: lists, buying, news, orders ===== */
+.level-top{display:flex;justify-content:space-between;gap:8px}
+.card-top span:not(.monogram):not(.ticker){color:var(--soft);font-size:.85rem}
+.toolbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.toolbar div{display:flex;flex-wrap:wrap;gap:4px}
+#investForm label{display:block;font-weight:620;font-size:.93rem;margin-bottom:8px}
+.invest-row input{flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:1.1rem}
+.quotes button{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 4px;text-align:left}
+.quotes button:hover{background:var(--tint)}
+.quote{text-align:right;line-height:1.35;font-variant-numeric:tabular-nums}
+.quote b,.quote small{display:block}
+.quotes li.group:first-child{padding-top:0}
+.index-help summary{cursor:pointer;font-weight:650}
+.history li.order{display:grid;grid-template-columns:11.5em 1fr auto;gap:4px 14px;align-items:baseline}
+.order time{font-variant-numeric:tabular-nums;color:var(--soft)}
+.order small{color:var(--soft)}
+.level small{color:var(--soft)}
+.why-said q{font-style:italic;overflow-wrap:anywhere}
+#market .market-cols{margin-bottom:16px}
+.impact{white-space:nowrap}
+.ladder th,.chain th{font-weight:600;font-size:.78rem;color:var(--soft);padding:6px;border-bottom:1.5px solid var(--ink)}
+.ladder td{border-bottom:1px solid var(--line)}
+.ladder td:first-child,.ladder th:first-child{text-align:left}
+.ladder tr.up td:last-child{color:var(--good)}
+.ladder tr.down td:last-child{color:var(--bad)}
+.chain-wrap{overflow-x:auto}
+.chain tbody th{font-size:.9rem;color:var(--ink);background:var(--tint);text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.chain button{width:100%;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 6px;font:inherit;cursor:pointer}
+.chain .adv-cell{display:none}
+.price-history .scroll{overflow-x:auto}
+#market:has(.next-step:not([hidden])) #listHint{display:none}
+
+/* ===== Startups ===== */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:34px}
+.hero-copy{padding:clamp(24px,3.5vw,46px);align-self:center}
+.hero h2{font-size:clamp(2rem,3.6vw,3.1rem);line-height:1.08;font-weight:500}
+.hero p{color:var(--soft)}
+.ledger{margin:18px;padding:8px 24px;background:var(--tint);border-radius:8px;align-self:center;font-variant-numeric:tabular-nums}
+.ledger div{display:flex;justify-content:space-between;align-items:center;gap:12px;height:62px;border-bottom:1px solid var(--line)}
+.ledger div:nth-child(3){border:0}
+.ledger dt{color:var(--soft)}
+.ledger dd{margin:0;font:600 1.55rem Inter,system-ui,sans-serif}
+.ledger .total{border-top:3px double var(--ink);border-bottom:0}
+.ledger .total dt{font-weight:700;color:var(--ink)}
+.ledger .total dd{font-size:2.1rem}
+.startup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.startup-card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.startup-card:hover{border-color:var(--amber)}
+.startup-card p{margin-bottom:6px}
+.achievements{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.achievements li{display:flex;gap:12px;align-items:center;padding:8px 0;color:var(--soft);border-bottom:1px solid var(--line)}
+.achievements li:last-child{border:0}
+.achievements b{display:block;line-height:1.3}
+.achievements span{font-size:.85rem}
+.achievements li.got{color:var(--ink)}
+.achievements li.got .icon{color:var(--amber)}
+.achievements .icon{width:22px;height:22px}
+
+/* ===== Portfolio, lessons, progress ===== */
+.progress{height:6px;background:#ffffff26;border-radius:6px;margin:8px 0;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--amber);transition:width var(--slow) var(--ease)}
+.progress-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.progress-row span{color:var(--soft)}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);margin-bottom:18px}
+.stat-row div{padding:0 20px 18px;border-left:1px solid var(--line)}
+.stat-row div:first-child{border:0;padding-left:0}
+.stat-row span{display:block;color:var(--soft);font-size:.9rem}
+.stat-row strong{font:600 clamp(1.6rem,2.2vw,2rem) Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bar{height:8px;background:var(--tint);border-radius:8px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;transform-origin:left;animation:grow-x var(--slow) var(--ease) both}
+.bar i:not([class]){background:var(--amber)}
+.history{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto;font-size:.93rem}
+.history li{padding:8px 0;border-bottom:1px solid var(--line)}
+.lesson-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+.lesson,.guide-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.lesson:hover,.guide-card:hover{border-color:var(--amber)}
+.lesson summary{cursor:pointer;font-weight:620;margin-bottom:4px}
+.market-cols .history{max-height:640px}
+.history li.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.glossary div{break-inside:avoid;border-top:1px solid var(--line);padding:10px 0}
+.glossary dt{font:600 1.1rem Inter,system-ui,sans-serif}
+.glossary dd{margin:0;color:var(--soft)}
+.learn-top .bar{max-width:320px;margin-bottom:10px}
+.missions summary span{color:var(--soft);font-weight:400;margin-left:8px}
+.missions ul{list-style:none;padding:0;margin:10px 0 0}
+.missions li .icon{flex:none;opacity:.2}
+.missions li.done .icon{opacity:1;color:var(--amber)}
+.missions li b,.missions li small{display:block}
+.missions li small{color:var(--soft)}
+#sheet li{margin-bottom:10px}
+#sheet .line{display:block;border-bottom:1px solid var(--line);height:28px}
+#sheet .line.short{display:inline-block;width:9em;height:1em}
+.stats dt .word{text-align:left}
+
+/* ===== Ask AI ===== */
+.chat-panel.panel{padding:0}
+.chat-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;background:var(--forest);color:var(--forest-ink)}
+.chat-head b{font:600 1.2rem Inter,system-ui,sans-serif;display:block}
+.chat-head small{color:#b9c3dc}
+.chat-messages{flex:1;overflow-y:auto;padding:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 8px;flex:none}
+.chips button{white-space:nowrap;background:none;border:1px solid var(--line);border-radius:20px;padding:6px 13px;font-size:.87rem}
+.chips button:hover{border-color:var(--amber);background:var(--tint)}
+.chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chat-form input{flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+
+/* ===== Shared boxes, tables and forms ===== */
+.button-row{display:flex;gap:10px;flex-wrap:wrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,2.4vw,28px);margin-bottom:20px}
+.section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.count{font:500 .9rem Inter,sans-serif;color:var(--soft)}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px;align-items:start}
+.two-col.wide-left{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);margin-top:0;align-items:stretch}
+.empty{padding:26px;text-align:center;color:var(--soft)}
+.empty p{margin-inline:auto}
+.intro-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+.intro-row p{margin:0;color:var(--soft)}
+.filter-row{display:flex;gap:10px;margin-bottom:18px}
+.search-box{flex:1;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 14px}
+.search-box:focus-within{border-color:var(--amber)}
+.search-box input{border:0;background:none;outline:0;width:100%;padding:11px 0}
+.filter-row select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.card-top{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.card-top h2,.card-top h3{margin:0}
+.monogram{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;font:650 1.35rem Inter,system-ui,sans-serif;color:#fff}
+.s0{background:#3d5a98}
+.s1{background:#a8485c}
+.s2{background:#2f7a55}
+.s3{background:#7a5a9e}
+.s4{background:#b0622a}
+.s5{background:#2b7488}
+.cash{background:#9a9482}
+.traction{color:var(--soft);font-size:.9rem;flex:1}
+.card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px dashed var(--line);padding-top:14px;margin-top:8px;color:var(--soft);font-size:.9rem}
+.card-foot b{color:var(--ink)}
+.quarter-report{background:var(--tint);border-left:4px solid var(--amber);border-radius:6px;padding:12px 16px;margin-bottom:18px}
+.alloc{margin-bottom:12px}
+.alloc>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:.9rem}
+.table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;font-size:.95rem}
+.table th{font-weight:600;font-size:.8rem;color:var(--soft);padding:8px;border-bottom:1px solid var(--ink);letter-spacing:.02em;text-transform:uppercase}
+.table td{padding:14px 8px;border-bottom:1px solid var(--line)}
+.table tbody tr:hover{background:var(--tint)}
+.table small{display:block;color:var(--soft)}
+.table tr.failed td:first-child b{text-decoration:line-through}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:16px;margin:0 0 18px}
+.guide-number{display:inline-block;font:600 1.6rem Inter,system-ui,sans-serif;color:var(--amber);margin-bottom:6px}
+.game-connection{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);color:var(--soft);font-size:.93rem}
+.rules-list{padding-left:20px}
+.bubble{width:fit-content;max-width:85%;padding:11px 15px;border-radius:16px;margin-bottom:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.assistant{background:var(--tint);border-bottom-left-radius:4px}
+.bubble.user{background:var(--forest);color:var(--forest-ink);margin-left:auto;border-bottom-right-radius:4px}
+.typing i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--soft);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+#modalTitle{padding-right:36px}
+.terms{display:grid;grid-template-columns:1fr 1fr;margin:16px 0;border-block:1px solid var(--line)}
+.terms div{padding:10px 0}
+.terms dt{color:var(--soft);font-size:.85rem}
+.terms dd{margin:0;font:600 1.4rem Inter,system-ui,sans-serif;font-size:1.2rem}
+.research li{display:grid}
+.research li[class]{grid-column:1/-1;border-left:4px solid;background:var(--tint);border-radius:6px;padding:10px 14px}
+.research li.good{border-color:var(--good)}
+.research li.bad{border-color:var(--bad)}
+.research li.mixed{border-color:var(--mixed)}
+.research p{margin:2px 0 0}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:620;margin-bottom:8px;padding:0}
+.choice input{accent-color:var(--amber)}
+.grade b{font:700 4.5rem/1 Inter,system-ui,sans-serif;color:var(--amber)}
+main.page{margin:40px auto;max-width:760px;padding:0 20px;position:relative}
+.who{flex:1;min-width:0;line-height:1.35}
+.who b,.who small{display:block}
+.who small{color:var(--soft)}
+.big-price small{font:500 .95rem Inter,sans-serif}
+.key span::before{content:"";display:inline-block;width:18px;border-top:3px solid var(--amber);margin-right:7px;vertical-align:middle}
+.key .theirs::before{border-top:2px dashed var(--soft)}
+.table th:not(:first-child),.table td:not(:first-child){text-align:right}
+.table tbody tr:hover{background:var(--tint)}
+.start h2{font-size:1.35rem}
+.start ol{list-style:none;counter-reset:s;padding:0;margin:14px 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.start li::before{content:counter(s);font:600 1.4rem Inter,system-ui,sans-serif;margin-right:8px}
+.start li a{font-weight:650}
+.start li span{display:block;color:var(--soft);font-size:.92rem}
+.start p{margin:0;font-size:.93rem}
+.start p+p{margin-top:10px}
+.how summary{cursor:pointer;font-weight:620}
+.how ol{margin:10px 0 0;padding-left:20px}
+.how.panel{padding:14px 18px;padding-block:6px}
+main.page h1{margin-bottom:16px}
+main.page h2{font-size:1.35rem;margin-top:1.4em}
+#find{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 14px;margin-bottom:18px}
+main.page .table th:not(:first-child),main.page .table td:not(:first-child){text-align:left}
+.panel>h2,.section-heading>h2,.lesson>h2,.startup-card h2{font-size:1.25rem}
+.start.panel>h2,.accounts.panel>h2{font-size:1.35rem}
+.stock-ranges button{flex:1;min-width:0;padding:6px 0;border-color:transparent;font-weight:600}
+.field input{width:100%;box-sizing:border-box;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:1.05rem}
+.fresh ul{margin:0;padding-left:18px}
+.fresh li+li{margin-top:6px}
+.changes b{white-space:nowrap}
+.rules li{margin-bottom:12px}
+.rules li b,.rules li span,.rules li small{display:block}
+.rules li small{color:var(--soft)}
+.fields input{width:100%;min-height:44px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:1.05rem;color:inherit}
+main.page .panel>h2{margin-top:0}
+#classCode{font-size:1.6rem;letter-spacing:.12em}
+.tz-line select{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
+.adv-only{display:none!important}
+.report h3{margin:0 0 8px}
+.report dd small{display:block;font:400 .78rem/1.35 Inter,system-ui,sans-serif;color:var(--soft);margin-top:2px}
+.later summary{cursor:pointer;font-weight:620}
+.later label{display:block;margin-top:10px;font-size:.9rem}
+.later select,.later input,.why-note input{display:block;width:100%;box-sizing:border-box;margin-top:4px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
+.payoff polyline{fill:none;stroke:var(--ink);stroke-width:2.5}
+.payoff circle{fill:var(--ink)}
+.payoff text{font-size:11px}
+.safe-fields label{font-size:.9rem}
+.safe-fields input{display:block;width:100%;box-sizing:border-box;margin-top:4px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
+#csvBtn,.guide-panel button{white-space:normal;max-width:100%}
+summary{min-height:44px;line-height:24px;padding-block:10px}
+.report-game h3{margin:0 0 6px}
+.report-game ul{margin:6px 0;padding-left:20px}
+.report-game table{width:100%;border-collapse:collapse;margin:6px 0}
+.report-game td{padding:3px 0}
+.report-game td+td{text-align:right;font-weight:650}
+.reflect textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+.reflect label{display:block;margin:12px 0 4px}
+.changes li>span{display:block}
+#game dd{margin:0}
+#game .button-row{display:flex;flex-wrap:wrap;gap:8px}
+#tradePreview{margin:6px 0 10px;font-weight:600;color:var(--ink)}
+.start summary{cursor:pointer}
+.start summary h2{display:inline;font-size:1.15rem}
+.start details[open] summary{margin-bottom:12px}
+.deal summary{font-weight:650;cursor:pointer}
+.more>summary{cursor:pointer;display:flex;align-items:center;gap:10px}
+.more>summary::before{content:"+";font-weight:650;color:var(--amber)}
+.more[open]>summary::before{content:"–"}
+.more>summary h2{display:inline;margin:0;font-size:1.05rem}
+.review h3{margin:14px 0 4px;font-size:1rem}
+#modal .buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.table td[data-label]:first-child::before{content:attr(data-label) " "}
+#makeCode+#classBox+p,#classBox[hidden]+p{margin-top:12px}
+
+/* ===== Buttons ===== */
+.account-actions+.primary{margin-top:14px}
+
+/* ===== Page frame: sidebar, top bar, tab bar, footer ===== */
+main.page .brand{display:block;padding:0 0 20px;text-decoration:none}
+.lang-btn b{font-weight:inherit}
+.lang-btn i{display:none;font-style:normal}
+.mode-switch b{font-weight:650}
+
+/* ===== Home page and mode picker ===== */
+.mode .icon{width:32px;height:32px;color:var(--amber);margin-bottom:16px}
+.mode b{align-self:flex-start;background:var(--amber);color:var(--amber-ink);border-radius:10px;padding:10px 18px;font-size:.94rem}
+.real-link b{display:block;font:600 1.08rem Inter,system-ui,sans-serif;letter-spacing:-.012em;margin-bottom:2px}
+.mode small{color:#e9c98f;font-variant-numeric:tabular-nums;margin-bottom:16px;font-size:.86rem}
+.mode-menu ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.more .modes{margin-top:10px}
+
+/* ===== Page frame: sidebar, top bar, tab bar, footer ===== */
+.page .brand b,.picker .brand b,.guide-number,.grade b{color:#7d5f14}
+:root[data-theme="dark"] .mode{background:#101c38}
+:root[data-theme="dark"] .sidebar .nav.active{background:#e8ecf6;color:#0f1c38}
+
+/* ===== Pop-ups, tour and accounts ===== */
+.account-inside h2{margin-top:0;padding-right:36px}
+.tour-card h2{margin:0 0 6px;font-size:1.3rem}
+.tour-card p{margin:0 0 16px;line-height:1.55}
+
+/* ===== Charts ===== */
+.chart-news b{display:block;font-weight:550}
+.level .ranges{margin:0;flex:none}
+.compare-box .table{margin-top:4px}
+
+/* ===== Markets: lists, buying, news, orders ===== */
+.quotes li.group{font-weight:650;padding:16px 4px 4px;border-bottom:1.5px solid var(--ink)}
+.why h2,.certificate-form h2,.tool h2{font-size:1.25rem;margin:0 0 6px}
+.impact b{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);font-size:.85rem;font-variant-numeric:tabular-nums}
+.ladder td,.ladder th{text-align:right;padding:7px 6px}
+.chain td{text-align:center;padding:4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.price-history summary{cursor:pointer;font-weight:620}
+
+/* ===== Portfolio, lessons, progress ===== */
+.lesson.done{border-color:var(--good)}
+.rates li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;font-variant-numeric:tabular-nums}
+.learn-top p{margin:0 0 6px}
+.missions li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.progress-grid h2{font-size:1.2rem;margin:0}
+.progress-grid p{margin:10px 0 4px}
+.certificate h2{font-size:1.8rem;margin:4px 0 14px}
+.stats dd{font-size:1.05rem}
+
+/* ===== Home page and mode picker ===== */
+.real-link:hover{border-color:var(--amber);translate:0 -2px}
+
+/* ===== Charts ===== */
+.chart-news li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+
+/* ===== Markets: lists, buying, news, orders ===== */
+.why h2,.certificate-form h2,.tool h2,.progress-grid h2{margin-top:0}
+
+/* ===== Ask AI ===== */
+.chat-panel{display:flex;flex-direction:column;padding:0;overflow:hidden;height:min(660px,calc(100dvh - 210px));min-height:420px;max-width:860px;margin:0 auto}
+
+/* ===== Shared boxes, tables and forms ===== */
+.research{list-style:none;padding:0;margin:0 0 20px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{background:var(--tint);border-radius:8px;padding:12px 14px}
+.choice{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:9px 13px;margin-bottom:6px;cursor:pointer}
+.choice:has(:checked){border-color:var(--amber);background:var(--tint)}
+.start{margin-top:26px}
+.start li{counter-increment:s;border-top:3px solid var(--amber);padding-top:10px}
+.fresh h2{margin:0 0 6px}
+.changes li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--line)}
+main.page .panel.challenge h2,.challenge h2{margin:0 0 6px;font-size:1.25rem}
+.challenge p{margin:6px 0}
+.review p{margin:0 0 8px}
+
+/* ===== Home page and mode picker ===== */
+.mode{display:flex;flex-direction:column;background:var(--forest);color:var(--forest-ink);border-radius:20px;padding:clamp(24px,2.6vw,30px);text-decoration:none}
+.demo p{margin:0}
+
+/* ===== Pop-ups, tour and accounts ===== */
+.tour-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+.toast{position:fixed;bottom:20px;right:20px;max-width:min(420px,calc(100% - 32px));background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:8px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:20}
+.tour .spot{position:fixed;border-radius:12px;border:2px solid var(--amber);box-shadow:0 0 0 200vmax #0a1224b3;pointer-events:none}
+
+/* ===== Page frame: sidebar, top bar, tab bar, footer ===== */
+.page>.account-btn{position:absolute;top:0;right:76px;float:none}
+
+/* ===== Charts ===== */
+.spark-hint{font-size:.8rem;margin-top:-6px}
+
+/* ===== Markets: lists, buying, news, orders ===== */
+.invest-row{display:flex;gap:8px;margin-bottom:8px}
+.ticker.index{background:var(--amber);color:var(--amber-ink)}
+.index-help p{margin:6px 0 2px}
+
+/* ===== Portfolio, lessons, progress ===== */
+.learn-top{margin-bottom:18px}
+
+/* ===== Shared boxes, tables and forms ===== */
+.grade{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.market-cols{align-items:start}
+.big-price{font:600 clamp(1.9rem,3vw,2.3rem) Inter,system-ui,sans-serif;margin:0 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-.024em}
+.key{display:flex;gap:18px;font-size:.9rem;margin:8px 0 0}
+.share-row{display:flex;justify-content:flex-end;margin-bottom:12px}
+
+/* ===== Home page and mode picker ===== */
+.picker{max-width:860px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px 32px}
+.picker-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:44px}
+.real-link{display:flex;gap:16px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:20px 22px;text-decoration:none}
+
+/* ===== Charts ===== */
+.ranges{display:flex;gap:6px;margin:8px 0 14px;flex-wrap:wrap}
+.chart-change{margin:0 0 8px;color:var(--soft);font-size:.92rem;font-variant-numeric:tabular-nums}
+.chart-news{list-style:none;margin:0;padding:0}
+
+/* ===== Markets: lists, buying, news, orders ===== */
+.quotes{list-style:none;padding:0;margin:0}
+.ticker{display:inline-grid;place-items:center;min-width:58px;height:34px;flex:none;border-radius:6px;background:var(--forest);color:var(--forest-ink);font-weight:700;font-size:.82rem}
+.news-head{margin:18px 0 6px;font-size:1.05rem}
+
+/* ===== Pop-ups, tour and accounts ===== */
+.account-error{color:var(--bad);font-weight:600}
+
+/* ===== Portfolio, lessons, progress ===== */
+.glossary{columns:2 280px;column-gap:28px;margin:0}
+
+/* ===== Shared boxes, tables and forms ===== */
+.stock-ranges{flex-wrap:nowrap;justify-content:space-between;gap:2px}
+
+@media (max-width:1050px){
+  /* Markets: lists, buying, news, orders */
+  .recap:not([hidden]){display:flex}
+  /* Startups */
+  .hero,.two-col,.two-col.wide-left{grid-template-columns:minmax(0,1fr)}
+  /* Shared boxes, tables and forms */
+  .two-col.wide-left{gap:0}
+}
+
+@media (max-width:760px){
+  /* Colors and base */
+  h1{font-size:1.55rem}
+  /* Buttons */
+  .toolbar .primary{width:100%}
+  /* Page frame: sidebar, top bar, tab bar, footer */
+  .sidebar{display:none}
+  .main{margin:0;padding:0 16px calc(86px + env(safe-area-inset-bottom))}
+  .topbar{padding:calc(14px + env(safe-area-inset-top)) 0 12px}
+  .top-actions span{display:none}
+}
+
+/* ===== Shared boxes, tables and forms ===== */
+.field span{display:block;font-weight:620;margin-bottom:5px}
+
+/* ===== Home page and mode picker ===== */
+.demo-head span{font-size:1.6rem;font-weight:650}
+
+@media (max-width:760px){
+  /* Page frame: sidebar, top bar, tab bar, footer */
+  .tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;background:var(--forest);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10}
+  .tabbar .nav{flex-direction:column;justify-content:center;gap:2px;padding:7px 0;font-size:.72rem}
+  .tabbar .nav .icon{width:21px;height:21px}
+  .tabbar .nav.active{background:#eef1f8;color:#14274a;font-weight:650}
+  .view#mentor .center{display:none}
+  .account-btn span{display:none}
+  .top-actions .account-btn,.picker-top .account-btn{padding-inline:8px;min-width:38px}
+}
+
+/* ===== Page frame: sidebar, top bar, tab bar, footer ===== */
+.top-actions .mode-switch{border-color:var(--amber);padding-inline:12px}
+
+@media (max-width:760px){
+  /* Pop-ups, tour and accounts */
+  #dialogContent{padding:22px 16px}
+  .toast{left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom))}
+  #dialogContent .invest-row button{flex:1 1 40%}
+}
+
+/* ===== Pop-ups, tour and accounts ===== */
+#dialogContent .qty-row button{flex:0 0 auto;min-width:76px}
+
+@media (max-width:760px){
+  /* Charts */
+  #sparkHint{display:none}
+  /* Markets: lists, buying, news, orders */
+  .invest-row{flex-wrap:wrap}
+  .invest-row input{flex:1 1 100%}
+  .invest-row button{flex:1}
+  .history li.order{grid-template-columns:1fr auto}
+  .order span{grid-column:1/-1;grid-row:2}
+  .why-said{grid-row:3}
+  #levelBar .level{margin:18px 0 8px}
+  #timeBar{flex-wrap:nowrap;gap:6px;margin-bottom:12px}
+  #timeBar>div{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #timeBar>div button{width:auto;padding:8px 4px;font-size:.84rem;line-height:1.2;min-height:44px}
+  #timeBar>div .icon{display:none}
+  #timeBar #resetBtn{flex:none;width:44px;padding:0;font-size:0;justify-content:center}
+  #timeBar #resetBtn .icon{width:20px;height:20px}
+  #timeBar>div #yearBtn{grid-column:1/-1;width:100%}
+  .index-help summary{font-size:.9rem}
+  /* Startups */
+  .hero-copy{padding:24px 20px 8px}
+  .ledger{margin:12px;padding:4px 16px}
+  .ledger dd{font-size:1.3rem}
+  .ledger .total dd{font-size:1.7rem}
+  /* Portfolio, lessons, progress */
+  .stat-row{grid-template-columns:1fr 1fr}
+  .stat-row div{padding:0 12px 12px}
+  .stat-row div:nth-child(odd){border:0;padding-left:0}
+  .stat-row strong{font-size:1.5rem}
+  /* Ask AI */
+  .chat-panel{height:calc(100dvh - 190px);min-height:380px}
+  /* Shared boxes, tables and forms */
+  .subtabs{display:flex;gap:4px;background:var(--tint);border-radius:10px;padding:4px;margin-bottom:18px}
+  .subtabs button{flex:1;border:0;background:none;border-radius:7px;padding:8px 2px;font-size:.85rem;font-weight:600;color:var(--soft)}
+}
+
+/* ===== Charts ===== */
+.compare button{padding:6px 14px}
+
+@media (max-width:760px){
+  /* Shared boxes, tables and forms */
+  .subtabs button.on{background:var(--card);color:var(--ink)}
+  .intro-row{flex-direction:column;align-items:stretch}
+  .filter-row{flex-direction:column}
+  .search-box{flex:none}
+  .panel{padding:16px}
+  .table,.table tbody,.table tr,.table td{display:block}
+  .table thead{display:none}
+  .table tr{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+  .table td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:12px}
+  .table td:first-child{display:block}
+  .table td[data-label]::before{content:attr(data-label);color:var(--soft)}
+  .table td.actions{justify-content:flex-end;margin-top:8px}
+  .research{grid-template-columns:1fr}
+}
+
+/* ===== Home page and mode picker ===== */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:26px 0 36px}
+
+/* ===== Pop-ups, tour and accounts ===== */
+.account-tabs{margin:0 0 18px}
+
+/* ===== Portfolio, lessons, progress ===== */
+.rates{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));column-gap:24px}
+
+/* ===== Shared boxes, tables and forms ===== */
+.field{display:block;margin-bottom:12px}
+
+/* ===== Pop-ups, tour and accounts ===== */
+.account-hint{font-size:.85rem;margin:-6px 0 14px}
+
+@media (max-width:1150px){
+  /* Portfolio, lessons, progress */
+  .stat-row{grid-template-columns:1fr 1fr}
+}
+
+@media (min-width:760px){
+  /* Home page and mode picker */
+  .mode.feature{grid-column:1/-1}
+  .mode.feature p{flex:0}
+}
+
+@media (max-width:600px){
+  /* Home page and mode picker */
+  .picker h1{font-size:1.7rem}
+}
+
+/* ===== Home page and mode picker ===== */
+.home-top h1{font:600 clamp(2rem,4.6vw,3.2rem)/1.1 Fraunces,Georgia,serif;margin:0 0 16px;text-wrap:balance}
+
+@media (max-width:600px){
+  /* Home page and mode picker */
+  .picker .mode{display:grid;grid-template-columns:auto 1fr;column-gap:12px;padding:14px 16px;border-radius:12px}
+  .picker .mode .icon{width:24px;height:24px;margin:2px 0 0;grid-row:span 3}
+  .picker .mode small{margin:0;font-size:.82rem}
+  .picker .real-link{padding:12px 16px;font-size:.88rem}
+  .picker .real-link b{font-size:1rem}
+}
+
+@media (min-width:481px){
+  /* Page frame: sidebar, top bar, tab bar, footer */
+  .page>.account-btn{right:128px}
+}
+
+@media (max-width:480px){
+  /* Buttons */
+  .top-actions .ghost,.picker .lang-btn{padding-inline:8px;min-width:38px}
+  /* Page frame: sidebar, top bar, tab bar, footer */
+  .lang-btn b{display:none}
+  .lang-btn i{display:inline}
+}
+
+/* ===== Charts ===== */
+.compare i{display:inline-block;width:18px;border-top:3px solid currentColor;margin-right:6px;vertical-align:middle}
+
+@media (max-width:480px){
+  /* Page frame: sidebar, top bar, tab bar, footer */
+  .top-actions{gap:0}
+  .topbar{gap:6px}
+}
+
+/* ===== Pop-ups, tour and accounts ===== */
+.account-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===== Shared boxes, tables and forms ===== */
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+
+@media (max-width:480px){
+  /* Page frame: sidebar, top bar, tab bar, footer */
+  .topbar h1{overflow-wrap:normal;font-size:1.15rem}
+  .mode-switch .long{display:none}
+  .mode-switch .short{display:inline}
+  .topbar>div:first-child{flex:1 1 7rem;flex-basis:5rem}
+  .top-actions .mode-switch{padding-inline:8px}
+  /* Markets: lists, buying, news, orders */
+  #timeBar>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+  #timeBar>div button{width:auto;min-width:0;padding-inline:4px;white-space:normal;line-height:1.2;font-size:.85rem}
+}
+
+@media (max-width:420px){
+  /* Page frame: sidebar, top bar, tab bar, footer */
+  .mode-switch .short{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .topbar>div:first-child{flex:1 1 0;min-width:0}
+  .top-actions{flex:none}
+  .topbar h1{font-size:1.05rem;overflow-wrap:normal}
+}
+
+@media (max-width:400px){
+  /* Pop-ups, tour and accounts */
+  #dialogContent h2{font-size:1.35rem}
+  #dialogContent .ticker{min-width:46px}
+  /* Charts */
+  .spark{width:36px}
+}
+
+/* ===== Page frame: sidebar, top bar, tab bar, footer ===== */
+.account-btn svg,.account-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+@media (max-width:400px){
+  /* Markets: lists, buying, news, orders */
+  .quotes button{gap:9px}
+  /* Portfolio, lessons, progress */
+  .stat-row>div{min-width:0}
+  .stat-row strong{font-size:1.2rem}
+  /* Shared boxes, tables and forms */
+  .stock-ranges button{font-size:.75rem}
+}
+
+@media (max-width:380px){
+  /* Buttons */
+  .picker-top .top-actions a.ghost{font-size:0;gap:0}
+  .picker-top .top-actions a.ghost .icon{font-size:1rem}
+  /* Page frame: sidebar, top bar, tab bar, footer */
+  .picker-top .brand{font-size:1.35rem}
+}
+
+/* ===== Portfolio, lessons, progress ===== */
+.stats .meaning{font:400 .9rem/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+
+/* ===== Home page and mode picker ===== */
+.home-top .go-first{margin-right:14px;font-size:1.1rem}
+.demo-chart.down{color:var(--bad)}
+
+@media (max-width:760px){
+  /* Markets: lists, buying, news, orders */
+  .ladder.days{font-size:.78rem}
+}
+
+@media (max-width:640px){
+  /* Home page and mode picker */
+  .home-top .go-first{display:block;margin:0 0 12px}
+}
+
+@media (max-width:380px){
+  /* Home page and mode picker */
+  .picker{padding-inline:16px}
+}
+
+/* ===== Pop-ups, tour and accounts ===== */
+.account-inside{padding:28px}
+.account-delete{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+
+/* ===== Shared boxes, tables and forms ===== */
+.danger{color:var(--bad);border-color:var(--bad)}
+
+/* ===== Pop-ups, tour and accounts ===== */
+.recovery{font:700 1.35rem ui-monospace,monospace;letter-spacing:.04em;text-align:center;background:var(--tint);border:1px dashed var(--line);border-radius:10px;padding:14px 8px;user-select:all;overflow-wrap:anywhere}
+
+/* ===== Home page and mode picker ===== */
+.demo-news{min-height:3.2em;font-weight:600}
+
+/* ===== Shared boxes, tables and forms ===== */
+.welcome{margin:0 0 6px;font-size:1.05rem}
+.fresh{border-left:4px solid var(--amber)}
+.cert-brand{font:600 1.1rem Fraunces,Georgia,serif}
+.cert-name{font:600 2rem Inter,system-ui,sans-serif;border-bottom:1px solid var(--line);display:inline-block;min-width:60%;overflow-wrap:anywhere;min-height:1.7em}
+
+/* ===== Pop-ups, tour and accounts ===== */
+.account-note{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:60;background:var(--ink);color:var(--paper);border-radius:10px;padding:11px 18px;box-shadow:0 10px 30px #0004;max-width:calc(100% - 32px);margin:0}
+.tour-buttons{display:flex;gap:6px;margin-left:auto}
+
+/* ===== Portfolio, lessons, progress ===== */
+.progress-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;margin:18px 0}
+
+/* ===== Shared boxes, tables and forms ===== */
+.cert-small{font-size:.82rem;color:var(--soft)}
+.tool{margin:18px 0}
+.answer{font:600 1.15rem Inter,system-ui,sans-serif;margin:14px 0}
+
+@media (max-width:760px){
+  /* Pop-ups, tour and accounts */
+  .account-inside{padding:22px 16px}
+}
+
+/* ===== Pop-ups, tour and accounts ===== */
+.tour-card{position:fixed;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 20px 60px #0006;max-height:calc(100dvh - 24px);overflow:auto}
+
+/* ===== Portfolio, lessons, progress ===== */
+.certificate{margin:18px 0;padding:32px 20px;text-align:center;border:6px double var(--amber);border-radius:12px;background:var(--card)}
+
+/* ===== Shared boxes, tables and forms ===== */
+.changes{list-style:none;padding:0;margin:8px 0}
+.tip{border-left:4px solid var(--amber);background:var(--card);border-radius:8px;padding:10px 14px;margin:12px 0 0}
+.word{font:inherit;color:inherit;background:none;border:0;border-bottom:2px dotted var(--amber);padding:0;cursor:pointer;display:inline}
+.meaning{display:block;border-left:4px solid var(--amber);background:var(--paper);border-radius:8px;padding:8px 12px;margin:6px 0;font-size:.95rem}
+.challenge{border-left:4px solid var(--amber)}
+.tz-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--soft);font-size:.9rem;margin:0 0 16px}
+.report{margin:18px 0}
+.later{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.later-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+
+/* ===== Home page and mode picker ===== */
+.demo-why{min-height:3em;color:var(--soft);font-size:.9rem}
+
+/* ===== Markets: lists, buying, news, orders ===== */
+.index-help{background:var(--tint);border-radius:8px;padding:10px 14px;margin:0 0 10px}
+.level{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px}
+.why-note{display:block;font-size:.85rem;color:var(--soft);margin:4px 0 8px}
+.why-said{grid-column:1/-1;margin:2px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.recap{display:none;width:100%;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:var(--tint);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin-bottom:10px;font:inherit;font-size:.92rem;cursor:pointer}
+.ladder,.chain{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}
+
+/* ===== Page frame: sidebar, top bar, tab bar, footer ===== */
+.top-actions{margin-left:auto;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+
+/* ===== Home page and mode picker ===== */
+.demo-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+
+/* ===== Shared boxes, tables and forms ===== */
+.safe-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.side>*{margin:0}
+.report-game{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+.print-only{display:none}
+.jump{width:100%;margin:0 0 12px}
+.go-first{display:inline-block;text-decoration:none;border-radius:8px;padding:14px 22px;font-size:1.05rem;white-space:normal}
+
+/* ===== Page frame: sidebar, top bar, tab bar, footer ===== */
+.feedback{max-width:none;text-align:center;margin:24px 0 8px;font-size:.9rem}
+.back-link{display:inline-block;margin:-10px 0 14px;font-weight:620}
+
+/* ===== Home page and mode picker ===== */
+.mode-menu{width:min(360px,calc(100vw - 32px));max-height:85vh;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;font-variant-numeric:tabular-nums}
+
+/* ===== Pop-ups, tour and accounts ===== */
+.modal-close{position:sticky;top:8px;float:right;margin:10px 10px -48px 0;z-index:3;background:var(--card);border-radius:8px}
+
+/* ===== Markets: lists, buying, news, orders ===== */
+.next-step{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:11px 14px;margin:0 0 12px;font-weight:600;max-width:none}
+.big-news{font-size:1.25rem;font-weight:650;border-left:4px solid var(--amber);padding:6px 0 6px 14px}
+
+@media (max-width:1050px){
+  /* Shared boxes, tables and forms */
+  .side{margin-top:16px}
+}
+
+@media (max-width:760px){
+  /* Page frame: sidebar, top bar, tab bar, footer */
+  .topbar{margin-bottom:10px}
+}
+
+@media (max-width:600px){
+  /* Home page and mode picker */
+  .picker-top{margin-bottom:20px}
+  .modes{gap:10px;margin:18px 0 24px}
+}
+
+/* ===== Shared boxes, tables and forms ===== */
+.deal{margin:0 0 14px}
+.more{margin-bottom:12px}
+
+/* ===== Home page and mode picker ===== */
+.home-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;margin:8px 0 36px}
+.demo-chart{display:block;width:100%;height:auto;margin:8px 0;color:var(--good)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:24px 0 36px}
+
+@media (max-width:860px){
+  /* Home page and mode picker */
+  .home-top{grid-template-columns:minmax(0,1fr);gap:22px}
+}
+
+@media (max-width:600px){
+  /* Shared boxes, tables and forms */
+  .go-first{display:block;text-align:center}
+}
+
+@media (max-width:480px){
+  /* Page frame: sidebar, top bar, tab bar, footer */
+  .top-actions{flex-wrap:nowrap}
+  /* Shared boxes, tables and forms */
+  .go-first{padding-inline:12px}
+}
+
+@media (max-width:420px){
+  /* Page frame: sidebar, top bar, tab bar, footer */
+  .topbar{flex-wrap:nowrap}
+}
+
+@media (max-width:360px){
+  /* Markets: lists, buying, news, orders */
+  .ladder.days{font-size:.7rem}
+}
+
+@media (prefers-color-scheme:dark){
+  /* Colors and base */
+  :root:not([data-theme="light"]){color-scheme:dark;--paper:#0d1220;--card:#151c2e;--ink:#e7eaf2;--soft:#a2abc0;--line:#2a3450;--forest:#0b1630;--forest-ink:#f2f4f9;--amber:#d9b25c;--amber-ink:#171204;--tint:#1d2640;--good:#6fcf9b;--bad:#f08b7c;--mixed:#e2b457}
+  :root:not([data-theme="light"]) :is(.page .brand b,.picker .brand b,.guide-number,.grade b){color:var(--amber)}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  /* Colors and base */
+  button:not(:disabled):active{scale:.97}
+  a,button,.nav,.mode,.real-link,.startup-card,.lesson,.guide-card,.primary,.secondary,.ghost{transition:translate var(--fast) var(--ease),border-color var(--fast) var(--ease),background-color var(--fast) var(--ease),color var(--fast) var(--ease),filter var(--fast) var(--ease)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  /* Colors and base */
+  *{transition:none!important;animation:none!important}
+  .real-link:hover,.mode:hover,.primary:hover:not(:disabled){translate:none}
+}
+
+@media print{
+  /* Page frame: sidebar, top bar, tab bar, footer */
+  .feedback{display:none}
+  .back-link{display:none}
+}
+
+/* ===== Charts ===== */
+.compare{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:10px 0;font-size:.9rem}
+
+/* ===== Markets: lists, buying, news, orders ===== */
+.price-history{margin-top:14px}
+
+/* ===== Portfolio, lessons, progress ===== */
+.missions{margin-top:16px}
+
+@media (max-width:760px){
+  /* Markets: lists, buying, news, orders */
+  .next-step{padding:8px 12px;font-size:.92rem}
+}
+
+@media print{
+  /* Portfolio, lessons, progress */
+  body:has(#certificate) .page>:not(#certificate){display:none}
+  body:has(#certificate),body:has(#certificate) .page{background:#fff;margin:0;padding:0;min-height:0}
+}
+
+/* ===== Shared boxes, tables and forms ===== */
+#game dl .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+
+@media print{
+  /* Portfolio, lessons, progress */
+  #certificate{margin:0;background:#fff;color:#000;break-inside:avoid}
+  #certificate .cert-small{color:#333}
+  body:has(#certificate) .page{max-width:none;width:auto}
+  body.print-sheet .page>*{display:none!important}
+  body.print-sheet .page>#sheet{display:block!important;border:0;box-shadow:none;background:#fff;color:#000;padding:0;margin:0}
+  body.print-sheet #printSheet{display:none}
+  /* Shared boxes, tables and forms */
+  body.print-report .page>*{display:none!important}
+  body.print-report .page>#report{display:block!important;border:0;box-shadow:none;background:#fff;color:#000;padding:0}
+  /* Portfolio, lessons, progress */
+  body.print-sheet #sheet .line{border-color:#555}
+  /* Shared boxes, tables and forms */
+  body.print-report,body.print-report .page{background:#fff;color:#000;max-width:none;margin:0;padding:0}
+}
+
+/* ===== Home page and mode picker ===== */
+.mode-menu a[aria-current]{border:2px solid var(--amber);background:var(--tint)}
+
+@media (max-width:1150px){
+  /* Portfolio, lessons, progress */
+  .stat-row>div:nth-child(odd){border:0;padding-left:0}
+}
+
+@media (max-width:600px){
+  /* Home page and mode picker */
+  .picker .mode h2{font-size:1.1rem;margin:0 0 2px}
+  .picker .mode p{font-size:.88rem;margin:0 0 4px}
+}
+
+@media print{
+  /* Portfolio, lessons, progress */
+  body.print-sheet,body.print-sheet .page{background:#fff;color:#000;max-width:none;margin:0;padding:0}
+}
+
+/* ===== Markets: lists, buying, news, orders ===== */
+.chain button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ladder.days td,.ladder.days th{padding:6px 4px;white-space:nowrap}
+.ladder td.up{color:var(--good)}
+.ladder td.down{color:var(--bad)}
+
+@media (max-width:360px){
+  /* Markets: lists, buying, news, orders */
+  .ladder.days td,.ladder.days th{padding:6px 2px}
+}
+
+@media print{
+  /* Shared boxes, tables and forms */
+  body.print-report .no-print{display:none}
+  body.print-report .print-only{display:block}
+  body.print-report .reflect textarea{border-color:#999;background:#fff;color:#000}
+}
+
+@media (max-width:640px){
+  /* Charts */
+  body[data-mode=property] .spark{display:none}
+}
+
+@media (max-width:600px){
+  /* Home page and mode picker */
+  .picker .mode b{display:none}
+}
+
+/* ===== Cookie banner, contact line, sticky mobile CTA ===== */
+.cookie-banner{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;padding:12px 16px;background:var(--card);border-top:1px solid var(--line);font-size:.86rem}
+.cookie-banner p{margin:0;max-width:52ch}
+.cookie-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.contact-line{font-size:.82rem;color:var(--soft);margin-top:18px}
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:55;display:none;gap:10px;padding:10px 14px;background:var(--card);border-top:1px solid var(--line);}
+.sticky-cta .primary,.sticky-cta .secondary{flex:1;min-height:46px;font-size:.95rem}
+@media (max-width:760px){.sticky-cta{display:flex}}
+body:has(#cookieBanner) .tabbar{bottom:74px}
+@media (max-width:480px){body:has(#cookieBanner) .tabbar{bottom:96px}}
+@media (max-width:480px){.cookie-banner{padding:10px 12px}.cookie-banner p{max-width:none}}
+@media print{.sticky-cta,.cookie-banner{display:none}}
+
+/* ===== Loading, error and empty states ===== */
+.loading{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:.9rem;padding:14px 0}
+.loading::before{content:"";width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--forest);border-radius:50%;animation:vlspin .8s linear infinite;flex:0 0 auto}
+@keyframes vlspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loading::before{animation:none}}
+[aria-busy="true"]{cursor:progress}
+.state-error{display:block;border-left:3px solid var(--bad);background:var(--card);padding:10px 12px;margin:10px 0;color:var(--ink);font-size:.9rem}
+.state-empty{color:var(--soft);font-size:.9rem;padding:10px 0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

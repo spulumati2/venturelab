@@ -1,0 +1,67 @@
+{
+ "week": "2026-12-31",
+ "rates": {
+  "date": "2026-12-31",
+  "y2": 4.98,
+  "y10": 5.21
+ },
+ "markets": {
+  "stocks": [
+   {
+    "text": "Pixelworks delays a big project",
+    "moves": {
+     "PXL": -0.05
+    }
+   }
+  ],
+  "bonds": [
+   {
+    "text": "Carewell finishes refinancing an old loan",
+    "moves": {
+     "CARE": -0.002
+    }
+   }
+  ],
+  "crypto": [
+   {
+    "text": "Tax officials take a closer look at Blokcoin traders",
+    "moves": {
+     "BLOK": -0.06
+    }
+   }
+  ],
+  "fx": [
+   {
+    "text": "Coffee shops report record sales",
+    "moves": {
+     "COFF": 0.04
+    }
+   }
+  ],
+  "property": [
+   {
+    "text": "A new park is approved beside Elm Street garage",
+    "moves": {
+     "GAR": 0.025
+    }
+   }
+  ],
+  "derivatives": [
+   {
+    "text": "Pixelworks delays a big project",
+    "moves": {
+     "PXL": -0.05
+    }
+   }
+  ]
+ },
+ "startups": [
+  {
+   "name": "Nova Labs",
+   "sector": "AI & Software",
+   "ask": 250000,
+   "valuation": 1250000,
+   "pick": 360
+  }
+ ]
+}

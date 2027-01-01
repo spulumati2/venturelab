@@ -47,7 +47,7 @@ jobs:
           echo "publishing $(find site -type f | wc -l) files"
       - name: Deploy
         if: steps.cfg.outputs.ready == 'yes'
-        run: npx wrangler pages deploy site --project-name=venturelab --branch=main
+        run: npx wrangler pages deploy site --project-name="${{ vars.PAGES_PROJECT || venturelab }}" --branch=main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

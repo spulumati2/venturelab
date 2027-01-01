@@ -117,12 +117,14 @@ for (const secret of ["tests", "docs", "scripts", "worker", ".github", "README.m
 }
 
 // ---------- Paths left over from earlier deploys must not be readable ----------
-const redirects = (() => { try { return read("_redirects"); } catch { return ""; } })();
-r.ok(redirects.length > 0, "_redirects exists");
-for (const p of ["/tests/*", "/docs/*", "/scripts/*", "/worker/*", "/.github/*", "/README.md", "/LICENSE"]) {
-  r.ok(redirects.includes(p), "_redirects sends " + p + " to the 404 page");
+// The published folder is built from an allow-list, so a path that is not in it is not
+// uploaded at all and Pages answers its own 404. There is no redirect rule: Cloudflare
+// rejects a 404 status in _redirects, and a 302 is not the same thing as a 404.
+r.ok(!siteList.includes("_redirects"), "no redirect rule stands in for a real 404");
+for (const p of ["tests", "docs", "scripts", "worker", ".github"]) {
+  r.ok(!fs.existsSync(path.join("site", p)), "the built site has no " + p + " folder");
 }
-r.ok(/\/404\.html\s+302/.test(redirects), "those paths redirect to the 404 page");
-r.ok(!/\s404\s*$/m.test(redirects), "_redirects uses no 404 status (Cloudflare rejects it)");
+r.ok(/<title>Page not found/.test(read("404.html")), "404.html is the page a missing path lands on");
+r.ok(/noindex/.test(read("404.html")), "the 404 page is noindex");
 
 r.done();

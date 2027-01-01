@@ -18,7 +18,7 @@ export const SITE_FILES = [
   "mentor.js", "app.js", "back.js", "boot.js", "load.js", "switch.js", "lessons.js",
   "data.js", "sw.js",
   // Manifests and metadata
-  "manifest.webmanifest", "robots.txt", "sitemap.xml", "_headers", "_redirects",
+  "manifest.webmanifest", "robots.txt", "sitemap.xml", "_headers",
   // Folders
   "assets", "modes",
 ];

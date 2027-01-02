@@ -1137,3 +1137,8 @@ button,.nav,.tabbar{touch-action:manipulation;-webkit-user-select:none;user-sele
   .chart.stock polyline.draw{stroke-dasharray:1;animation:chart-draw .7s cubic-bezier(.22,.61,.36,1)}
 }
 @keyframes chart-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* Keep room for parts that scripts fill in, so the page does not jump while it loads. */
+#market.view.active,.progress-grid:empty,#overview.view.active{min-height:100vh}
+#dateLabel{min-height:1.5em}
+#featuredGrid:empty,#basics:empty,#game:empty{min-height:100vh}

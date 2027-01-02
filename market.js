@@ -665,7 +665,6 @@ function startMarket() {
       if (done) { record(done); state.moves = (state.moves || 0) + 1; save(); $("modal").close(); render(); toast(done); missions(); drawCoach(); }
     }
   });
-  $("weekBtn").insertAdjacentHTML("beforebegin", `<button class="primary" id="dayBtn">${icon("next")}Next day</button>`);
   $("weekBtn").className = "secondary";
   $("weekBtn").textContent = `Next ${period}`;
   $("resetBtn").setAttribute("aria-label", "Start over");

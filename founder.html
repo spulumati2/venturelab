@@ -17,6 +17,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon-180.png?v=2">
+  <link rel="preload" href="assets/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="theme-init.js"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Founder finance calculators","url":"https://venturelab.pages.dev/founder","description":"Five calculators for founders: runway, hiring cost, loan repayment, break-even and profit per customer.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
@@ -36,10 +38,10 @@
       <h2>How long does the cash last?</h2>
       <p>Runway is the number of months before the money in the bank runs out, at the rate you are spending it.</p>
       <div class="fields">
-        <div><label for="rCash">Cash in the bank ($)</label><input id="rCash" type="number" inputmode="decimal" min="0" max="100000000" step="any" value="120000"></div>
-        <div><label for="rSpend">Spent each month ($)</label><input id="rSpend" type="number" inputmode="decimal" min="0" max="10000000" step="any" value="15000"></div>
-        <div><label for="rRevenue">Revenue each month ($)</label><input id="rRevenue" type="number" inputmode="decimal" min="0" max="10000000" step="any" value="4000"></div>
-        <div><label for="rGrowth">Revenue growth each month (%)</label><input id="rGrowth" type="number" inputmode="decimal" min="0" max="100" step="any" value="0"></div>
+        <div><label for="rCash">Cash in the bank ($)</label><input id="rCash" type="number" inputmode="decimal" min="0" max="100000000" step="any" value="120000" autocomplete="off"></div>
+        <div><label for="rSpend">Spent each month ($)</label><input id="rSpend" type="number" inputmode="decimal" min="0" max="10000000" step="any" value="15000" autocomplete="off"></div>
+        <div><label for="rRevenue">Revenue each month ($)</label><input id="rRevenue" type="number" inputmode="decimal" min="0" max="10000000" step="any" value="4000" autocomplete="off"></div>
+        <div><label for="rGrowth">Revenue growth each month (%)</label><input id="rGrowth" type="number" inputmode="decimal" min="0" max="100" step="any" value="0" autocomplete="off"></div>
       </div>
       <p class="answer" id="rOut" aria-live="polite"></p>
       <div id="rChart"></div>
@@ -50,9 +52,9 @@
       <h2>What does a hire really cost?</h2>
       <p>The salary is the number people quote. The cost to the business is higher once you add the costs that come with employing someone.</p>
       <div class="fields">
-        <div><label for="hSalary">Yearly salary ($)</label><input id="hSalary" type="number" inputmode="decimal" min="0" max="10000000" step="any" value="70000"></div>
-        <div><label for="hOncost">Other costs as a share of salary (%)</label><input id="hOncost" type="number" inputmode="decimal" min="0" max="100" step="any" value="22"></div>
-        <div><label for="hMonths">Months to hire and train</label><input id="hMonths" type="number" inputmode="decimal" min="0" max="24" step="any" value="3"></div>
+        <div><label for="hSalary">Yearly salary ($)</label><input id="hSalary" type="number" inputmode="decimal" min="0" max="10000000" step="any" value="70000" autocomplete="off"></div>
+        <div><label for="hOncost">Other costs as a share of salary (%)</label><input id="hOncost" type="number" inputmode="decimal" min="0" max="100" step="any" value="22" autocomplete="off"></div>
+        <div><label for="hMonths">Months to hire and train</label><input id="hMonths" type="number" inputmode="decimal" min="0" max="24" step="any" value="3" autocomplete="off"></div>
       </div>
       <p class="answer" id="hOut" aria-live="polite"></p>
       <p class="soft">The share of salary covers things like payroll taxes, benefits, equipment and software. Twenty to thirty percent is a common range for a salaried role.</p>
@@ -62,9 +64,9 @@
       <h2>What does borrowed money cost?</h2>
       <p>A loan or a revenue-based advance. You get the money now and pay it back with interest over the term.</p>
       <div class="fields">
-        <div><label for="bAmount">Amount borrowed ($)</label><input id="bAmount" type="number" inputmode="decimal" min="0" max="50000000" step="any" value="50000"></div>
-        <div><label for="bRate">Yearly interest rate (%)</label><input id="bRate" type="number" inputmode="decimal" min="0" max="60" step="any" value="11"></div>
-        <div><label for="bYears">Years to pay back</label><input id="bYears" type="number" inputmode="decimal" min="0" max="30" step="any" value="4"></div>
+        <div><label for="bAmount">Amount borrowed ($)</label><input id="bAmount" type="number" inputmode="decimal" min="0" max="50000000" step="any" value="50000" autocomplete="off"></div>
+        <div><label for="bRate">Yearly interest rate (%)</label><input id="bRate" type="number" inputmode="decimal" min="0" max="60" step="any" value="11" autocomplete="off"></div>
+        <div><label for="bYears">Years to pay back</label><input id="bYears" type="number" inputmode="decimal" min="0" max="30" step="any" value="4" autocomplete="off"></div>
       </div>
       <p class="answer" id="bOut" aria-live="polite"></p>
     </section>
@@ -73,9 +75,9 @@
       <h2>How much do you have to sell to break even?</h2>
       <p>Break-even is the sales level where the money coming in covers the money going out. Below it you lose money, above it you make some.</p>
       <div class="fields">
-        <div><label for="eFixed">Fixed costs each month ($)</label><input id="eFixed" type="number" inputmode="decimal" min="0" max="100000000" step="any" value="12000"></div>
-        <div><label for="ePrice">Price per sale ($)</label><input id="ePrice" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="40"></div>
-        <div><label for="eCost">Cost to deliver one sale ($)</label><input id="eCost" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="12"></div>
+        <div><label for="eFixed">Fixed costs each month ($)</label><input id="eFixed" type="number" inputmode="decimal" min="0" max="100000000" step="any" value="12000" autocomplete="off"></div>
+        <div><label for="ePrice">Price per sale ($)</label><input id="ePrice" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="40" autocomplete="off"></div>
+        <div><label for="eCost">Cost to deliver one sale ($)</label><input id="eCost" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="12" autocomplete="off"></div>
       </div>
       <p class="answer" id="eOut" aria-live="polite"></p>
       <p class="soft">If the cost to deliver a sale is higher than the price, no amount of selling breaks even. The tool says so when that happens.</p>
@@ -85,10 +87,10 @@
       <h2>What is one customer worth?</h2>
       <p>Revenue per customer per year, against what it costs to win and keep them.</p>
       <div class="fields">
-        <div><label for="pPrice">Paid each year ($)</label><input id="pPrice" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="240"></div>
-        <div><label for="pCost">Cost to serve each year ($)</label><input id="pCost" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="60"></div>
-        <div><label for="pAcquire">Cost to win one customer ($)</label><input id="pAcquire" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="150"></div>
-        <div><label for="pYears">Years a customer stays</label><input id="pYears" type="number" inputmode="decimal" min="0" max="30" step="any" value="3"></div>
+        <div><label for="pPrice">Paid each year ($)</label><input id="pPrice" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="240" autocomplete="off"></div>
+        <div><label for="pCost">Cost to serve each year ($)</label><input id="pCost" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="60" autocomplete="off"></div>
+        <div><label for="pAcquire">Cost to win one customer ($)</label><input id="pAcquire" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="150" autocomplete="off"></div>
+        <div><label for="pYears">Years a customer stays</label><input id="pYears" type="number" inputmode="decimal" min="0" max="30" step="any" value="3" autocomplete="off"></div>
       </div>
       <p class="answer" id="pOut" aria-live="polite"></p>
       <p class="soft">This is a simple version of what investors call lifetime value against cost of acquisition.</p>
@@ -98,10 +100,10 @@
       <h2>What does this round cost you?</h2>
       <p>Raising money means selling a slice of the company. Work out the slice each round takes, and what you are left with.</p>
       <div class="fields">
-        <div><label for="dOwn">Share you own today (%)</label><input id="dOwn" type="number" inputmode="decimal" min="0" max="100" step="any" value="80"></div>
-        <div><label for="dPre">Company value before the round ($)</label><input id="dPre" type="number" inputmode="decimal" min="0" max="10000000000" step="any" value="4000000"></div>
-        <div><label for="dRaise">Amount you raise ($)</label><input id="dRaise" type="number" inputmode="decimal" min="0" max="10000000000" step="any" value="1000000"></div>
-        <div><label for="dRounds">Rounds at the same terms</label><input id="dRounds" type="number" inputmode="decimal" min="0" max="10" step="1" value="1"></div>
+        <div><label for="dOwn">Share you own today (%)</label><input id="dOwn" type="number" inputmode="decimal" min="0" max="100" step="any" value="80" autocomplete="off"></div>
+        <div><label for="dPre">Company value before the round ($)</label><input id="dPre" type="number" inputmode="decimal" min="0" max="10000000000" step="any" value="4000000" autocomplete="off"></div>
+        <div><label for="dRaise">Amount you raise ($)</label><input id="dRaise" type="number" inputmode="decimal" min="0" max="10000000000" step="any" value="1000000" autocomplete="off"></div>
+        <div><label for="dRounds">Rounds at the same terms</label><input id="dRounds" type="number" inputmode="decimal" min="0" max="10" step="1" value="1" autocomplete="off"></div>
       </div>
       <p class="answer" id="dOut" aria-live="polite"></p>
       <div id="dTable"></div>

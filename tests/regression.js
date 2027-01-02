@@ -134,4 +134,10 @@ for (const f of require("fs").readdirSync(require("path").join(__dirname, ".."))
   r.ok(fine, `${f}: parses`);
 }
 
+// ---------- Fonts load early, so text does not jump when they arrive ----------
+for (const f of require("fs").readdirSync(require("path").join(__dirname, "..")).filter(f => f.endsWith(".html"))) {
+  const page = read(f);
+  if (page.includes("styles.css")) r.ok((page.match(/rel="preload"[^>]*as="font"[^>]*crossorigin/g) || []).length === 2, `${f}: preloads both fonts`);
+}
+
 r.done();

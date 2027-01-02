@@ -19,6 +19,8 @@
   <link rel="icon" href="assets/icon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon-180.png?v=2">
   <link rel="preload" href="assets/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="theme-init.js"></script>
   <script src="switch.js" defer></script>
@@ -71,13 +73,13 @@
 
     <section id="marketplace" class="view">
       <div class="intro-row"><p>Open a pitch and pick two things to research before you decide.</p><button class="secondary" id="generateBtn">Find a new startup</button></div>
-      <div class="filter-row"><label class="search-box"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="searchInput" placeholder="Search startups" aria-label="Search startups"></label><select id="sectorFilter" aria-label="Industry"><option value="All">All industries</option><option>AI &amp; Software</option><option>Healthcare</option><option>Climate</option><option>Fintech</option><option>Consumer</option><option>Education</option></select></div>
+      <div class="filter-row"><label class="search-box"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="searchInput" placeholder="Search startups" aria-label="Search startups" autocomplete="off" spellcheck="false"></label><select id="sectorFilter" aria-label="Industry"><option value="All">All industries</option><option>AI &amp; Software</option><option>Healthcare</option><option>Climate</option><option>Fintech</option><option>Consumer</option><option>Education</option></select></div>
       <div id="marketGrid" class="startup-grid"></div>
     </section>
 
     <section id="portfolio" class="view">
       <div class="stat-row"><div><span>Cash</span><strong id="cashPortfolio"></strong></div><div><span>Invested</span><strong id="investedMetric"></strong></div><div><span>Paper value</span><strong id="paperMetric"></strong></div><div><span>Gain or loss</span><strong id="gainMetric"></strong></div></div>
-      <div class="toolbar"><button class="primary" id="advanceBtn"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>Advance one quarter</button><button class="secondary" id="jumpBtn">Jump ahead 1 year</button><div><button class="ghost" id="shareBtn">Share my result</button><button class="ghost" id="csvBtn">Download spreadsheet</button><button class="ghost" id="exportBtn">Export save</button><button class="ghost" id="importBtn">Import save</button><button class="ghost" id="resetBtn"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
+      <div class="toolbar"><button class="primary" id="advanceBtn"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>Advance one quarter</button><button class="secondary" id="jumpBtn">Jump ahead 1 year</button><div><button class="ghost" id="shareBtn">Share my result</button><button class="ghost" id="csvBtn">Download spreadsheet</button><button class="ghost" id="exportBtn">Export save</button><button class="ghost" id="importBtn">Import save</button><button class="ghost" id="resetBtn"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button><input id="importFile" type="file" accept="application/json" hidden aria-label="Choose a saved file"></div></div>
       <div id="quarterReport" class="quarter-report" role="status" hidden></div>
       <div class="two-col wide-left">
         <article class="panel"><h2>Fund value over time</h2><div id="chart"></div></article>
@@ -116,7 +118,7 @@
           <article class="guide-card"><h2>Dilution</h2><p>Dilution happens when a company issues additional shares, often during a later funding round. Earlier investors usually own a smaller percentage afterward, even if the company has become more valuable.</p><div class="game-connection"><b>In the game:</b> When a company raises a new round, your share goes down. Try the calculator below.</div></article>
         </div>
         <div class="panel guide-panel"><h2>SAFEs and dilution</h2><p>Very young startups often raise money with a <b>SAFE</b>, a Simple Agreement for Future Equity. You pay now and get your shares later, when the company raises a round with a set price. With a post-money SAFE, your share is the amount you put in divided by the valuation cap. Later rounds then shrink that share. This is dilution.</p>
-          <form id="safeForm" class="safe-fields"><label>You invest ($)<input id="safeAmount" type="number" min="0" step="1000" value="500000"></label><label>Valuation cap ($)<input id="safeCap" type="number" min="1" step="100000" value="6700000"></label><label>Next round sells (%)<input id="safeNext" type="number" min="0" max="90" value="20"></label></form>
+          <form id="safeForm" class="safe-fields"><label>You invest ($)<input id="safeAmount" type="number" min="0" step="1000" value="500000" autocomplete="off" inputmode="decimal"></label><label>Valuation cap ($)<input id="safeCap" type="number" min="1" step="100000" value="6700000" autocomplete="off" inputmode="decimal"></label><label>Next round sells (%)<input id="safeNext" type="number" min="0" max="90" value="20" autocomplete="off" inputmode="decimal"></label></form>
           <p class="answer" id="safeOut" aria-live="polite"></p><p class="soft">Simplified. Source: <a href="https://www.ycombinator.com/safe/" target="_blank" rel="noopener">Y Combinator's SAFE page</a>. In Advanced, you can buy into a new round to keep your share.</p></div>
         <div class="panel guide-panel"><h2>How an investment can work</h2><p>Imagine a fictional startup has a <b>$4 million pre-money valuation</b>. You invest <b>$1 million</b>. Its post-money valuation becomes $5 million, so your estimated ownership is $1 million ÷ $5 million = <b>20%</b>.</p><p>This is a simplified example. Real investment agreements can include additional terms that affect ownership and returns.</p><button class="primary" data-go="marketplace">Practice in the startup marketplace</button></div>
     </section>

@@ -145,7 +145,7 @@
     if (!box.open) box.showModal();
   }
 
-  const problems = { name: "Use 3 to 20 letters, numbers or _. No email addresses or phone numbers.", password: "Use 8 or more characters.", taken: "That username is taken.", wrong: "That did not match. Check and try again.", locked: "Too many tries. Wait 15 minutes.", slow: "Too many new accounts from here. Try later.", big: "Your save is too large to upload.", easy: "That password is too easy to guess. Pick another.", session: "Please log in again." };
+  const problems = { name: "Use 3 to 20 letters, numbers or _. No email addresses or phone numbers.", password: "Use 8 or more characters.", taken: "That username is taken.", wrong: "That did not match. Check and try again.", locked: "Too many tries. Wait 15 minutes.", slow: "Too many new accounts from here. Try later.", big: "Your save is too large to upload.", easy: "That password is too easy to guess. Pick another.", session: "Please log in again.", human: "The bot check did not pass. Reload the page and try again." };
   const fail = out => { const p = box.querySelector(".account-error"); if (p) p.textContent = problems[out?.error] || "Could not reach the account server. Try again."; };
 
   async function submit(e) {
@@ -173,7 +173,8 @@
       const level = await strength(name), rounds = view === "login" ? level.now : level.best;
       const newKey = view === "login" && level.now < level.best ? await scramble(name, password, level.best) : undefined;
       const data = snapshot(), sent = mark(data), sentPlay = mark(pack(playKeys()));
-      const out = await call({ action: view, name, key: await scramble(name, password, rounds), newKey, rounds, code: value("accCode"), data: view === "signup" ? data : undefined });
+      const human = view === "signup" ? await window.botCheck?.(form) : undefined;
+      const out = await call({ action: view, human, name, key: await scramble(name, password, rounds), newKey, rounds, code: value("accCode"), data: view === "signup" ? data : undefined });
       if (out.status !== 200) return fail(out);
       const empty = view !== "signup" && out.data === "{}";
       keep({ name: out.name, token: out.token, version: out.version, ...(view === "signup" ? { mark: sent, play: sentPlay } : empty ? { mark: "", play: "" } : marks()), at: Date.now() });

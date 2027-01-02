@@ -1,9 +1,8 @@
 {
   "private": true,
-  "description": "Only used to rebuild home3d.js and figures.js. The site itself has no dependencies.",
+  "description": "Only used to rebuild figures.js. The site itself has no dependencies.",
   "devDependencies": {
     "@lucasmarkes/hairline": "0.5.1",
-    "esbuild": "0.28.2",
-    "three": "0.188.0"
+    "esbuild": "0.28.2"
   }
 }

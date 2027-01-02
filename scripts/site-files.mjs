@@ -19,7 +19,7 @@ export const SITE_FILES = [
   "mentor.js", "app.js", "back.js", "boot.js", "load.js", "switch.js", "lessons.js",
   "data.js", "founder.js", "sw.js", "theme-init.js", "register.js", "home-tour.js", "home-saves.js",
   "sheet.js",
-  "glossary.js", "home.css", "home3d.js", "figures.js",
+  "glossary.js", "home.css", "figures.js",
   // Manifests and metadata
   "manifest.webmanifest", "robots.txt", "sitemap.xml", "_headers",
   // Folders

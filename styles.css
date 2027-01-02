@@ -1132,3 +1132,8 @@ button,.nav,.tabbar{touch-action:manipulation;-webkit-user-select:none;user-sele
 @media (prefers-contrast:more) and (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){--line:#8d96ad;--soft:#d7dbe6}
 }
+
+@media (prefers-reduced-motion:no-preference){
+  .chart.stock polyline.draw{stroke-dasharray:1;animation:chart-draw .7s cubic-bezier(.22,.61,.36,1)}
+}
+@keyframes chart-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}

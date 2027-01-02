@@ -46,7 +46,8 @@ change both together.
 
 ## Motion
 
-- No hover effects, no entrance animations, no shine or looping decoration.
+- No hover effects, no entrance animations, no shine or looping decoration. The one
+  exception: a price chart may draw its line when it appears and when new data arrives.
 - A press answers at once: a slight scale in 100ms.
 - Reduced motion switches it off.
 

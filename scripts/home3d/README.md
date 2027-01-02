@@ -1,10 +1,7 @@
-`home3d.js` at the top of the repo is built from `scene.mjs`. The site itself has no build step.
-After changing the scene:
+`figures.js` at the top of the repo is built from `figures.mjs`. The site itself has no build step.
+After changing it:
 
-    npm i three esbuild
-    npx esbuild scripts/home3d/scene.mjs --bundle --minify --format=iife --legal-comments=eof \
-      --banner:js='/* Includes three.js (MIT License), https://threejs.org */' --outfile=home3d.js
+    npm ci --prefix scripts/home3d
+    scripts/home3d/node_modules/.bin/esbuild scripts/home3d/figures.mjs --bundle --minify --format=iife --legal-comments=eof --outfile=figures.js
 
-three.js is MIT licensed, Copyright 2010-2026 three.js authors.
-
-`figures.js` is built the same way from `figures.mjs` (needs `@lucasmarkes/hairline`, MIT).
+`@lucasmarkes/hairline` is MIT licensed.

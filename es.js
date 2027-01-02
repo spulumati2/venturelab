@@ -1,5 +1,7 @@
 // Spanish text. Keys are the English strings, with {} where numbers and names go.
 window.ES = {
+"Pause":"Pausar",
+"Play all weeks":"Ver todas las semanas",
 "Founder finance":"Finanzas para fundadores",
 "Runway, hiring cost, break-even and what one customer is worth.":"Meses de caja, costo de contratar, punto de equilibrio y cuánto vale un cliente.",
 "Share price, week by week":"Precio de la acción, semana a semana",

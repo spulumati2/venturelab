@@ -21,7 +21,7 @@
 .demo-move{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:.9rem;color:var(--soft);font-variant-numeric:tabular-nums}
 .demo-move .up{color:var(--good)}
 .demo-move .down{color:var(--bad)}
-.demo-stage{height:220px;margin:14px 0 10px}
+.demo-stage{height:240px;margin:14px 0 10px;touch-action:pan-y;cursor:crosshair}
 .demo-stage .demo-chart{display:block;width:100%;height:100%;margin:0;overflow:visible;color:var(--good)}
 .demo-stage .demo-chart.down{color:var(--bad)}
 .demo-chart polygon{fill:currentColor;fill-opacity:.09}
@@ -65,7 +65,6 @@
   .landing .home-top{padding:28px 0 40px;margin-bottom:48px;row-gap:28px}
   .landing .hero-words .go-first{margin-right:0}
   .landing .demo{padding:18px 16px}
-  .demo-stage{height:200px}
 }
 
 @media(max-width:600px){.landing .start summary h2,.landing .more>summary h2{font-size:1.25rem}}
@@ -89,3 +88,15 @@
 /* Dark mode: pale line work, so the drawings do not vanish into the navy cards. */
 :root[data-theme="dark"] .landing .mode .figure{--hairline-plate:#1a2875;--hairline-hi:#fff;--hairline-edge:#c3ceff;--hairline-mid:#c3ceff;--hairline-lo:#6575c4}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .landing .mode .figure{--hairline-plate:#1a2875;--hairline-hi:#fff;--hairline-edge:#c3ceff;--hairline-mid:#c3ceff;--hairline-lo:#6575c4}}
+
+.demo-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.landing .demo .demo-buttons button{margin:0;flex:1 1 130px;color:var(--ink);border-color:var(--line)}
+.landing .demo .demo-buttons button.primary{color:var(--paper);border-color:var(--amber)}
+.demo-chart .news{stroke:var(--card);stroke-width:2}
+.demo-chart .news.up{fill:var(--good)}
+.demo-chart .news.down{fill:var(--bad)}
+.demo-chart .ping{fill:none;stroke:currentColor;stroke-width:2}
+.demo-chart .cross{stroke:var(--ink);stroke-width:1}
+.demo-chart .pick{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.demo-chart text.tip{fill:var(--ink);font-weight:650}
+.landing .demo .demo-buttons button.primary{flex:3 1 150px}

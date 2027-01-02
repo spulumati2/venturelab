@@ -62,6 +62,8 @@ function start() {
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let grown = 0, pointer = 0, scroll = 0, queued = false;
+  // The view glides after the pointer on a critically damped spring, so it never jumps.
+  let lean = 0, speed = 0, last = 0;
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
 
   function set() {
@@ -87,14 +89,20 @@ function start() {
       m.scale.y = Math.max(.02, m.userData.from + (m.userData.to - m.userData.from) * e);
       m.position.y = m.scale.y / 2;
     });
-    const turn = still.matches ? -.3 : -.34 + pointer * .12 + scroll * .5;
+    const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60, w = 2 * Math.PI / .4;
+    const gap = lean - pointer, push = speed + w * gap, fade = Math.exp(-w * dt);
+    lean = pointer + (gap + push * dt) * fade;
+    speed = (speed - w * push * dt) * fade;
+    const gliding = !still.matches && (Math.abs(lean - pointer) > .001 || Math.abs(speed) > .01);
+    last = gliding ? now : 0;
+    const turn = still.matches ? -.3 : -.34 + lean * .12 + scroll * .5;
     // Far enough back for every block to fit, on narrow screens too.
     const half = Math.tan(camera.fov * Math.PI / 360);
     const far = Math.max((slots * GAP * .56) / (half * camera.aspect), 9);
     camera.position.set(Math.sin(turn) * far, look.y + far * (.24 + (still.matches ? 0 : scroll * .2)), Math.cos(turn) * far);
     camera.lookAt(look);
     renderer.render(scene, camera);
-    if (t < 1) ask();
+    if (t < 1 || gliding) ask();
   }
 
   function size() {

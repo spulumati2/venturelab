@@ -131,9 +131,8 @@ const StockChart = (() => {
       <p class="chart-change ${way}"><b id="chartChange">${moved(data[0], data[n - 1])}</b> <span id="chartWhen">${shownRange === "All" ? "all time" : shownRange === "YTD" ? "this year so far" : "past " + ({ "1M": "month", "3M": "3 months", "6M": "6 months", "1Y": "year", "2Y": "2 years", "5Y": "5 years", "10Y": "10 years", "20Y": "20 years" })[shownRange]}</span></p>
       ${cur.under ? `<p class="soft chart-under">${cur.under}</p>` : ""}
       <svg class="chart stock ${way}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" tabindex="0">
-        <defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
         ${[hi, (hi + lo) / 2, lo].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${W - R + 6}" y="${y(v) + 4}">${short(v)}</text>`).join("")}
-        <polygon fill="url(#fade)" points="${L},${H - B} ${line} ${W - R},${H - B}"/>
+        <polygon fill="currentColor" fill-opacity=".08" points="${L},${H - B} ${line} ${W - R},${H - B}"/>
         <line class="base" x1="${L}" x2="${W - R}" y1="${y(data[0])}" y2="${y(data[0])}"/>
         <polyline points="${line}"/>${other ? `<polyline class="second" points="${path(other)}"/>` : ""}${dots}
         <g id="scrub" hidden><line class="cross" y1="${T}" y2="${H - B}"/><circle r="5"/></g>

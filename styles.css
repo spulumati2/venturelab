@@ -1093,3 +1093,42 @@ a.primary:active,a.secondary:active,.mode:active,.real-link:active{scale:.98}
 h1{letter-spacing:-.022em;line-height:1.08;text-wrap:balance}
 .stat-row strong,.demo-head span{letter-spacing:-.015em}
 @media(prefers-reduced-motion:reduce){button,a.primary,a.secondary,.mode,.real-link{transition:none}}
+
+/* ===== App feel ===== */
+button,.nav,.tabbar{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.modal{overscroll-behavior:contain}
+.grabber{display:none}
+
+/* Phones: pop-ups sit at the bottom, within reach of a thumb. */
+@media (max-width:760px){
+  dialog.modal{margin:auto auto 0;width:100%;max-width:100%;max-height:92dvh;border-width:1px 0 0;border-radius:3px 3px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .modal>.grabber{display:block;position:sticky;top:0;z-index:4;height:28px;background:var(--card);touch-action:none;cursor:grab}
+  .modal>.grabber::after{content:"";position:absolute;left:50%;top:10px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line)}
+  .modal>.modal-close{top:28px;margin-top:0}
+  #dialogContent{padding-top:4px}
+  #dialogContent .card-top{top:28px;touch-action:none}
+}
+
+/* Anything a finger presses is at least 44px. */
+@media (pointer:coarse){
+  .skip,.back-link,.brand,footer a,.contact-line a{min-height:44px;min-width:44px;display:inline-flex;align-items:center}
+  .lang-btn,.icon-only,.mode-switch,.top-actions button,.picker-top button,.modal-close{min-height:44px;min-width:44px;justify-content:center}
+  .stock-ranges button,.ranges button,.account-tabs button{min-height:44px}
+  .panel h2>a{min-height:44px;display:inline-flex;align-items:center}
+  .text-button{min-height:44px;min-width:44px}
+  .top-actions .ghost.lang-btn,.picker-top .ghost.lang-btn,.top-actions .ghost.icon-only,.picker .ghost.lang-btn,.top-actions .ghost{min-width:44px}
+  a.feedback,.feedback a,[class*="feedback"]{min-height:44px;display:inline-flex;align-items:center}
+}
+
+/* Nothing smaller than 13px. */
+.chart-news li::before,.ladder th,.chain th,.stock-ranges button,.ladder.days,.report dd small,.tabbar .nav{font-size:.82rem}
+.payoff text{font-size:13px}
+
+/* Stronger lines and secondary text for people who ask for more contrast. */
+@media (prefers-contrast:more){
+  :root{--line:#5b6377;--soft:#262d3f}
+  :root[data-theme="dark"]{--line:#8d96ad;--soft:#d7dbe6}
+}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--line:#8d96ad;--soft:#d7dbe6}
+}

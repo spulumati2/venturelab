@@ -1,5 +1,17 @@
 // Spanish text. Keys are the English strings, with {} where numbers and names go.
 window.ES = {
+"Pause":"Pausar",
+"Play all weeks":"Ver todas las semanas",
+"Founder finance":"Finanzas para fundadores",
+"Runway, hiring cost, break-even and what one customer is worth.":"Meses de caja, costo de contratar, punto de equilibrio y cuánto vale un cliente.",
+"Share price, week by week":"Precio de la acción, semana a semana",
+"6 weeks ago":"Hace 6 semanas",
+"You bought":"Compraste",
+"6 weeks on":"6 semanas después",
+"You just bought":"Acabas de comprar",
+"{}% this week":"{}% esta semana",
+"+{}% this week":"+{}% esta semana",
+"-{}% this week":"-{}% esta semana",
 "Cloudflare Web Analytics counts page visits and how fast pages load, without cookies (see":"Cloudflare Web Analytics cuenta las visitas a las páginas y lo rápido que cargan, sin cookies (consulta",
 "Bot check":"Control antibots",
 "Creating an account or asking the AI may run a check by Cloudflare Turnstile to tell people from bots.":"Al crear una cuenta o preguntar a la IA puede hacerse un control de Cloudflare Turnstile para distinguir personas de bots.",

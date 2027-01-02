@@ -134,7 +134,7 @@ const StockChart = (() => {
         ${[hi, (hi + lo) / 2, lo].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${W - R + 6}" y="${y(v) + 4}">${short(v)}</text>`).join("")}
         <polygon fill="currentColor" fill-opacity=".08" points="${L},${H - B} ${line} ${W - R},${H - B}"/>
         <line class="base" x1="${L}" x2="${W - R}" y1="${y(data[0])}" y2="${y(data[0])}"/>
-        <polyline points="${line}"/>${other ? `<polyline class="second" points="${path(other)}"/>` : ""}${dots}
+        <polyline class="draw" pathLength="1" points="${line}"/>${other ? `<polyline class="second" points="${path(other)}"/>` : ""}${dots}
         <g id="scrub" hidden><line class="cross" y1="${T}" y2="${H - B}"/><circle r="5"/></g>
         <text x="${L}" y="${H - 6}">${since(n - 1)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">Today</text></svg>
       <div class="ranges stock-ranges" role="group" aria-label="Time range">${list.map(([k]) => `<button type="button" data-span="${k}" class="${shownRange === k ? "on" : ""}" aria-pressed="${shownRange === k}">${k}</button>`).join("")}</div>

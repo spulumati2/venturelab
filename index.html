@@ -39,17 +39,12 @@
         <p><a class="primary go-first" href="market.html?m=stocks">Start investing</a> <a href="whats-real.html">What is real here?</a></p>
       </div>
       <div class="demo" aria-labelledby="demoName">
-        <div class="demo-stage">
-          <canvas id="demo3d" aria-hidden="true"></canvas>
-          <svg id="demoChart" class="demo-chart up" viewBox="0 0 360 120" aria-hidden="true"><line id="demoBase" x1="6" x2="354"/><polyline id="demoLine"/><circle id="demoDot" r="4.5"/></svg>
-        </div>
-        <p class="demo-scale">One block is one week. Blocks start at $75, so small changes are easy to see.</p>
-        <div class="demo-panel">
-          <p class="demo-head"><b id="demoName">Calder Chips</b><span id="demoPrice">$88.00</span></p>
-          <div aria-live="polite"><p class="demo-news" id="demoNews"></p><p class="demo-why" id="demoWhy"></p>
-            <dl><div><dt>Your 10 shares</dt><dd id="demoHeld">$880.00</dd></div><div><dt>Since you bought</dt><dd id="demoGain">$0.00</dd></div></dl></div>
-          <button type="button" class="secondary" id="demoNext">Next week</button>
-        </div>
+        <p class="demo-head"><b id="demoName">Calder Chips</b><span id="demoPrice">$88.00</span></p>
+        <p class="demo-move"><span class="noT">CLDR</span><span id="demoMove"></span></p>
+        <div class="demo-stage"><svg id="demoChart" class="demo-chart up" role="img" aria-label="Share price, week by week"></svg></div>
+        <div class="demo-news-box" aria-live="polite"><p class="demo-news" id="demoNews"></p><p class="demo-why" id="demoWhy"></p></div>
+        <dl><div><dt>Your 10 shares</dt><dd id="demoHeld">$880.00</dd></div><div><dt>Since you bought</dt><dd id="demoGain">$0.00</dd></div></dl>
+        <div class="demo-buttons"><button type="button" class="primary" id="demoNext">Next week</button><button type="button" class="secondary" id="demoPlay">Play all weeks</button></div>
       </div>
     </section>
     <section class="panel accounts" id="accounts" hidden aria-labelledby="accountsTitle">

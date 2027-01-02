@@ -6,7 +6,7 @@ window.VENTURELAB_FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLScfMs
 
 // Bot check (Cloudflare Turnstile): paste the widget's SITE key between the quotes. The site key is
 // public. The SECRET key goes only into the Worker as TURNSTILE_SECRET. Do this one first, secret second.
-window.VENTURELAB_TURNSTILE_KEY = "";
+window.VENTURELAB_TURNSTILE_KEY = "0x4AAAAAAHOLi960jMJkO5FX";
 
 // Analytics: cookieless, aggregate page counts, loaded ONLY after the visitor presses Accept.
 // Empty provider means this script loads nothing. Cloudflare Web Analytics is turned on in the dashboard
